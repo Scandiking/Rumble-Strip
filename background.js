@@ -40,7 +40,7 @@ const DEFAULT_SITES = [
 const DEFAULTS = {
   model: "qwen3.5:4b", budgetMinutes: 20, allowChannels: "", blockChannels: "", nudges: DEFAULT_NUDGES,
   trustedChannels: DEFAULT_TRUSTED,
-  sites: DEFAULT_SITES, pauseMinutes: 5, adultNudges: DEFAULT_ADULT_NUDGES,
+  sites: DEFAULT_SITES, pauseMinutes: 5, showTime: "on", adultNudges: DEFAULT_ADULT_NUDGES,
   mode: "auto" // auto: the speed test decides | model | ask
 };
 const SLOW_SECONDS = 5;
@@ -261,6 +261,7 @@ async function siteTick(host, active) {
     paused: !!pass && pass.left <= 0,
     today: saved + (unsavedSiteSeconds[key] || 0),
     minutes: settings.pauseMinutes,
+    showTime: settings.showTime === "on",
     nudges: (site.adult ? settings.adultNudges : settings.nudges).split("\n").map((line) => line.trim()).filter(Boolean)
   };
 }

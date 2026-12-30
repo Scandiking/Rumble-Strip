@@ -23,7 +23,25 @@ function stopMedia() {
 
 function hide() {
   shown = null;
-  removeOverlay();
+  fadeOverlay();
+}
+
+// Time spent today, never time left: this must not feel like a countdown.
+// Whole minutes only, and nothing during the first one.
+function drawTime(site) {
+  const minutes = site?.showTime ? Math.floor(site.today / 60) : 0;
+  let label = document.getElementById("dt-time");
+  if (!minutes) {
+    label?.remove();
+    return;
+  }
+  if (!label) {
+    label = element("div");
+    label.id = "dt-time";
+    document.documentElement.append(label);
+  }
+  const text = `${duration(minutes * 60)} today`;
+  if (label.textContent !== text) label.textContent = text;
 }
 
 function duration(seconds) {
@@ -50,10 +68,13 @@ function show(kind, site = {}) {
   });
   slide.enable(true);
   drawOverlay(kind === "pause" ? "Time for a break." : "Do you want to be here?", hint, [today, slide.track, leave]);
+  // Only the break fades in. On the way in, a fade would show the feed first.
+  if (kind === "pause") document.getElementById("dt-overlay").classList.add("dt-fade-in");
 }
 
 async function check() {
   if (!isFeed(location.hostname)) {
+    drawTime(null);
     if (overlayUp()) hide();
     return;
   }
@@ -61,6 +82,7 @@ async function check() {
   const site = await browser.runtime.sendMessage({ type: "siteTick", host: location.hostname, active });
   const wanted = site.mode === "off" ? null : site.mode === "block" ? "block"
     : site.open ? null : site.paused ? "pause" : "enter";
+  drawTime(wanted === null ? site : null);
   if (wanted === null) {
     if (overlayUp()) hide();
   } else if (wanted !== shown || !document.getElementById("dt-overlay")) {

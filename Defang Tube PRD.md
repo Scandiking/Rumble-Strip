@@ -56,6 +56,8 @@ Works on whole sites, without the model. Each site is Off, Limit or Block, and t
 
 - **Limit** (default): slide to get in, then a break every 5 minutes with a hint and today's total. Slide for 5 more. There is no hard daily stop: a wall makes people remove the extension.
 - **Block** is a choice, never the default.
+- The break fades in over 250 ms.
+- A small label shows minutes spent today. Never time left, no running seconds, no warning colours. It can be turned off.
 - Instagram only limits the feed, Reels and Explore. Messages and profiles stay open.
 - Adult sites have their own hints. Their addresses are not logged, only total minutes.
 - The browser asks for access to each site. Private windows must be allowed by the user in about:addons.

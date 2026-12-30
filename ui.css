@@ -32,3 +32,21 @@
   background: #ffd54f; touch-action: none;
 }
 #dt-overlay .dt-enabled .dt-thumb { cursor: grab; }
+
+/* The break on other sites fades in, and the overlay fades away again. */
+@keyframes dt-appear { from { opacity: 0; } }
+@keyframes dt-vanish { to { opacity: 0; } }
+#dt-overlay.dt-fade-in { animation: dt-appear 250ms ease-out; }
+.dt-overlay-out {
+  position: fixed; inset: 0; z-index: 2147483647; background: #0f0f0f; pointer-events: none;
+  animation: dt-vanish 250ms ease-in forwards;
+}
+.dt-overlay-out > * { visibility: hidden; }
+@media (prefers-reduced-motion: reduce) {
+  #dt-overlay.dt-fade-in { animation: none; }
+  .dt-overlay-out { display: none; }
+}
+#dt-time {
+  position: fixed; left: 12px; bottom: 12px; z-index: 2147483646; padding: 4px 10px; border-radius: 4px;
+  background: rgb(15 15 15 / 60%); color: #ddd; font: 13px sans-serif; pointer-events: none;
+}

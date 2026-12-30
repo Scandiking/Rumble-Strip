@@ -1,7 +1,7 @@
 <!doctype html>
 <meta charset="utf-8">
 <title>Defang Tube</title>
-<style>body{font:14px sans-serif;max-width:480px;margin:32px auto}input,textarea,select{width:100%;margin:4px 0 16px}button{margin-right:8px}.site{display:flex;gap:8px;align-items:center}.site input,.site select{margin:4px 0}.site input[type=checkbox]{width:auto}.site label{white-space:nowrap}</style>
+<style>html{scroll-padding-bottom:72px}body{font:14px sans-serif;max-width:640px;margin:32px auto}input,textarea,select{width:100%;margin:4px 0 16px}button{margin-right:8px}.site{display:flex;gap:8px;align-items:center}.site input,.site select{margin:4px 0}.site input[type=checkbox]{width:auto}.site label,.site span{white-space:nowrap}#private{font-weight:bold}input:not([type=checkbox]),textarea,select{box-sizing:border-box}#bar{position:sticky;bottom:0;padding:12px 0;background:#fff;border-top:1px solid #ccc}</style>
 <h1>Defang Tube</h1>
 <label>Ollama model<input id="model"></label>
 <label>Who judges a video?<select id="mode">
@@ -17,14 +17,19 @@
 <label>Always block<textarea id="blockChannels" rows="6"></textarea></label>
 <label>Offline hints (one per line, empty for none)<textarea id="nudges" rows="12"></textarea></label>
 <h2>Other sites</h2>
-<p>Limit: slide to get in, with a break every few minutes. Click Save to approve access. Then reload the site.</p>
+<p>Limit: slide to get in, with a break every few minutes. This list saves itself. Reload a site that is already open.</p>
 <div id="sites"></div>
-<p><button id="addSite">Add a site</button></p>
+<p><button id="addSite">Add a site</button><button id="approveAll">Approve all sites</button></p>
 <p id="private"></p>
 <label>Minutes between breaks<input id="pauseMinutes" type="number" min="1"></label>
 <label>Hints on adult sites (one per line)<textarea id="adultNudges" rows="8"></textarea></label>
-<button id="save">Save</button><button id="clear">Forget cached verdicts</button> <button id="clearLabels">Forget my labels</button>
-<p id="status"></p>
+<label>Show time spent in the corner of these sites<select id="showTime"><option value="on">On</option><option value="off">Off</option></select></label>
+<div id="bar"><button id="save">Save settings</button> <span id="status"></span></div>
+<h2>Backup</h2>
+<p>Settings, lists, labels and statistics. Do this before you uninstall.</p>
+<p><button id="export">Export</button><button id="import">Import</button><input id="importFile" type="file" accept=".json" hidden></p>
+<h2>Clean up</h2>
+<button id="clear">Forget cached verdicts</button> <button id="clearLabels">Forget my labels</button>
 <h2>Your reasons</h2>
 <p>Stored only on this PC. The newest 1000 are kept.</p>
 <button id="exportReasons">Export as JSON</button><button id="clearReasons">Delete all reasons</button>

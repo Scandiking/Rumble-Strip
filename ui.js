@@ -12,6 +12,14 @@ function element(tag, text) {
   return node;
 }
 
+function fadeOverlay() {
+  const overlay = document.getElementById("dt-overlay");
+  if (!overlay) return;
+  overlay.removeAttribute("id"); // a new overlay may open while this one fades
+  overlay.className = "dt-overlay-out";
+  setTimeout(() => overlay.remove(), 250);
+}
+
 function drawOverlay(heading, nudge, children) {
   removeOverlay();
   // A fullscreen video would cover the overlay.

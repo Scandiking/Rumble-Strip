@@ -1,7 +1,7 @@
 {
   "manifest_version": 2,
   "name": "Defang Tube",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Kills Shorts and gates YouTube videos with a local LLM.",
   "browser_specific_settings": { "gecko": { "id": "defang-tube@local" } },
   "permissions": ["storage", "*://*.youtube.com/*", "http://127.0.0.1/*"],
