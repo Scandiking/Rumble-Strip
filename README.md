@@ -15,7 +15,7 @@ The grooves along the edge of a motorway do not stop your car. They make enough 
 
 You do the sorting. There is no account, no subscription and no server. If you get tired of answering, an [optional helper](#the-optional-helper) on your own computer can do it for you.
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="assets/filler_dark.png"><img src="assets/filler.png" alt="The filler screen: &quot;This is filler. Aim for action. Have you been outside today?&quot;"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/asphalt_dark.jpg"><img src="assets/asphalt.jpg" alt="A yellow road sign on tarmac: &quot;In between. Have you been outside today?&quot; Below it, a metal slider: &quot;Slide to watch, 20 min left today&quot;"></picture>
 
 <details>
 <summary><b>Table of contents</b></summary>
@@ -45,6 +45,8 @@ Videos are sorted by subject, never by political side. Music only needs a slide,
 
 You have the final word. Every filler screen has a **This is not filler** button, and next to each video you can mark it as Useful, In between or Filler. Your choice counts from the next time you open the video, and can also count for similar videos from the same channel.
 
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/filler_dark.png"><img src="assets/filler.png" alt="The filler screen: &quot;This is filler. Aim for action. Have you been outside today?&quot;"></picture>
+
 | In between | The question |
 |:---:|:---:|
 | <picture><source media="(prefers-color-scheme: dark)" srcset="assets/in-between_dark.png"><img src="assets/in-between.png" alt="The in-between screen asks why you are watching, with a slider and the minutes left today"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="assets/ask-me_dark.png"><img src="assets/ask-me.png" alt="You see the title and description, and are asked: Does this seem useful to you?"></picture> |
@@ -59,15 +61,17 @@ You have the final word. Every filler screen has a **This is not filler** button
 
 **Two looks**
 
-Flat, or Asphalt: road signs, metal knobs and tarmac.
+**Flat** is plain and quiet. **Asphalt** is road signs, metal knobs and tarmac, from when buttons looked like buttons. It covers the stop screens, the player, the panel and the settings page, where the scrollbar is a knob that rattles over the grooves. Both have a light and a dark version.
 
-![The Asphalt look: a yellow road sign on tarmac, with a metal slider](assets/asphalt.png)
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/asphalt-player_dark.jpg"><img src="assets/asphalt-player.jpg" alt="YouTube in the Asphalt look: a tarmac control bar with a lane line for progress, and a dark blue sign with minutes left today next to the video"></picture>
 
 **On other sites**
 
-TikTok, Instagram and any site you add can have **Breaks**: slide to get in, then a pause every five minutes. You can always continue. **Closed** shuts a site completely. On Instagram only the feed, Reels and Explore are affected, so messages stay open. Rumble Strip works on a site only after you allow it there.
+TikTok, Instagram and any site you add can have **Breaks**: slide to get in, then a pause every five minutes. You can always continue. **Closed** shuts a site completely. On Instagram only the feed, Reels and Explore are affected, so messages stay open. Turn a site on with its switch in the settings. Your browser then asks if Rumble Strip may access it.
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="assets/break_dark.png"><img src="assets/break.png" alt="The break screen: &quot;Time for a break. Here today: 25 min.&quot;"></picture>
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/asphalt-sites_dark.jpg"><img src="assets/asphalt-sites.jpg" alt="The list of other sites in the settings, in the Asphalt look. Each site has a choice between Breaks and Closed, and a yellow switch"></picture>
 
 You can change the limits, the sites and nearly all the messages in the settings. The stop screens follow YouTube's light or dark theme, and your browser's theme on other sites.
 
@@ -113,6 +117,9 @@ Easily. It is your browser, and you can remove the extension in two clicks. The 
 
 **The helper got it wrong. What now?**
 Click **This is not filler**, or change the sorting next to the video. If it does not answer at all, the video is treated as In between, so nothing is stopped because of an error.
+
+**Does it work in private windows?**
+Yes, but browsers keep extensions off there until you allow them. Press Ctrl + Shift + A, click **Rumble Strip** and set **Run in Private Windows** to **Allow**. Nothing you do there is saved.
 
 **Why is there a look with road signs and metal knobs?**
 Flat design won because it suits the companies that sell your attention: on a plain grey page, the ad is the thing that pops. That is my view, not a law of nature. Asphalt is a nod to a web that was more than six corporate sites full of ads and endless feeds, when people passed on Badger Badger Badger because it was funny, not because a feed pushed it.
