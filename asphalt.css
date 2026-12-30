@@ -3,6 +3,9 @@
    light and dark setting as the flat look. Text contrast is at least 7:1. */
 html[data-dt-theme="asphalt"] {
   --dt-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 1.6 0 0 0 -.55'/%3E%3C/filter%3E%3Crect width='256' height='256' filter='url(%23n)'/%3E%3C/svg%3E");
+  --dt-strip:
+    linear-gradient(90deg, transparent 68px, rgb(255 255 255 / 80%) 68px 78px, transparent 78px),
+    repeating-linear-gradient(rgb(0 0 0 / 55%) 0 3px, rgb(0 0 0 / 30%) 3px 16px, rgb(255 255 255 / 22%) 16px 18px, transparent 18px 36px) 10px 0 / 52px 100% no-repeat;
   --dt-metal: linear-gradient(#fafafa, #c9c9cc 45%, #a3a3a8 55%, #d2d2d6);
 }
 
@@ -12,13 +15,12 @@ html[data-dt-theme="asphalt"] :is(#dt-overlay, .dt-overlay-out) {
   color-scheme: light dark;
   background: var(--dt-grain), var(--dt-page);
 }
-/* The edge of the road: a painted line, and the milled grooves that wake you up. */
-html[data-dt-theme="asphalt"] #dt-overlay::before {
-  content: ""; position: absolute; inset: 0 auto 0 0; width: 128px; pointer-events: none;
-  background:
-    linear-gradient(90deg, transparent 100px, rgb(255 255 255 / 80%) 100px 114px, transparent 114px),
-    repeating-linear-gradient(rgb(0 0 0 / 55%) 0 3px, rgb(0 0 0 / 30%) 3px 16px, rgb(255 255 255 / 22%) 16px 18px, transparent 18px 36px) 28px 0 / 52px 100% no-repeat;
+/* The edges of the road: a painted line, and the milled grooves that wake you up. */
+html[data-dt-theme="asphalt"] #dt-overlay::before,
+html[data-dt-theme="asphalt"] #dt-overlay::after {
+  content: ""; position: absolute; inset: 0 auto 0 0; width: 84px; background: var(--dt-strip); pointer-events: none;
 }
+html[data-dt-theme="asphalt"] #dt-overlay::after { inset: 0 0 0 auto; transform: scaleX(-1); }
 html[data-dt-theme="asphalt"] #dt-overlay .dt-box {
   position: relative; margin: 16px; padding: 44px 48px; border-radius: 14px;
   background:
@@ -74,4 +76,5 @@ html[data-dt-theme="asphalt"] #movie_player :is(.ytp-scrubber-button, .ytp-volum
 }
 html[data-dt-theme="asphalt"] #movie_player .ytp-volume-slider-handle::before { background: var(--dt-yellow) !important; }
 
-@media (max-width: 1000px) { html[data-dt-theme="asphalt"] #dt-overlay::before { display: none; } }
+/* No room for the road next to the sign */
+@media (max-width: 1279px) { html[data-dt-theme="asphalt"] #dt-overlay::before, html[data-dt-theme="asphalt"] #dt-overlay::after { display: none; } }

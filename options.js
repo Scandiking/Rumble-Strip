@@ -83,14 +83,37 @@ function make(tag, text, props = {}) {
 const gigabytes = (bytes) => (bytes / 1e9).toFixed(1);
 const UNTIL_THEN = "Until then, you are asked about each video.";
 
-// What the panel under "My computer" shows for each state from background.js.
+// Ollama's own links to its latest installer. Linux only has a command, so it gets the website.
+const INSTALLERS = {
+  win: {
+    url: "https://ollama.com/download/OllamaSetup.exe", size: "about 2.1 GB",
+    open: "Open OllamaSetup.exe from your downloads and click Install."
+  },
+  mac: {
+    url: "https://ollama.com/download/Ollama.dmg", size: "about 250 MB",
+    open: "Open Ollama.dmg from your downloads, drag Ollama to Applications and start it."
+  }
+};
+
+// What the panel under "A helper on my computer" shows for each state from background.js.
 const SETUP = {
-  noOllama: () => [
-    make("p", `Not ready yet. ${UNTIL_THEN}`),
-    make("p", "The helper runs in a free program called Ollama. No account needed."),
-    steps(["Get Ollama from its website and install it.", "Start Ollama, if it does not start by itself.", "Come back here. This page notices it by itself."]),
-    make("button", "Open ollama.com", { className: "main", onclick: () => browser.tabs.create({ url: "https://ollama.com/download" }) })
-  ],
+  noOllama: ({ os }) => {
+    const installer = INSTALLERS[os];
+    return [
+      make("p", `Not ready yet. ${UNTIL_THEN}`),
+      make("p", "The helper runs in a free program called Ollama. You install it like any other program:"),
+      steps([
+        installer ? `Click the button below. The file is ${installer.size}.` : "Get Ollama from its website and install it.",
+        installer ? installer.open : "Start Ollama, if it does not start by itself.",
+        "Come back here. This page notices it by itself."
+      ]),
+      installer
+        ? make("a", "Download the Ollama installer", { className: "button main", href: installer.url })
+        : make("a", "Open ollama.com", { className: "button main", href: "https://ollama.com/download", target: "_blank" }),
+      make("p", (os === "win" ? "Ollama's website may tell you to paste a command into PowerShell. You can skip that: this is their ordinary installer. " : "") +
+        "You do not need an Ollama account. If it asks you to sign in, just close that window.", { className: "quiet" })
+    ];
+  },
   noModel: ({ model, isDefault }) => [
     make("p", `Ollama is running. One step left: download the helper itself. It is free. ${UNTIL_THEN}`),
     make("button", `Download the helper${isDefault ? " (3.3 GB)" : ` (${model})`}`, { className: "main", onclick: () => send("pullModel").then(showSetup) })
@@ -138,7 +161,7 @@ async function showSetup() {
   byId("aiDetails").hidden = !computer;
   if (!computer) return; // leave Ollama alone until the user has chosen the helper
   if (!drawn) byId("setup").textContent = "Checking whether the helper is ready...";
-  const setup = await send("setup");
+  const setup = { ...await send("setup"), os: (await browser.runtime.getPlatformInfo()).os };
   byId("speedTest").disabled = setup.state === "testing" || setup.installed === null;
   byId("speed").textContent = setup.error ? `Last answer from Ollama: ${setup.error}` : "";
   // Only redraw when something changed, or keyboard focus and screen readers are disturbed.
@@ -200,9 +223,9 @@ confirmed("clearReasons", async () => {
 
 const originOf = (host) => `*://*.${host}/*`;
 
-// The site list saves itself, row by row. The button is needed because the browser
-// only lets us ask for access right after a click.
-function addSiteRow({ host = "", mode = "limit", adult = false } = {}) {
+// The site list saves itself, row by row. The switch is on when the site has a mode and the
+// browser has given access. kind remembers Breaks or Closed while the site is off.
+function addSiteRow({ host = "", mode = "limit", kind = mode === "block" ? "block" : "limit", adult = false } = {}) {
   const row = document.createElement("div");
   row.className = "site";
   const handle = document.createElement("button");
@@ -217,46 +240,57 @@ function addSiteRow({ host = "", mode = "limit", adult = false } = {}) {
   name.setAttribute("aria-label", "Site address");
   name.readOnly = !!host;
   const select = document.createElement("select");
-  for (const [value, text] of [["off", "Off"], ["limit", "Breaks"], ["block", "Closed"]]) {
-    select.append(new Option(text, value, false, value === mode));
-  }
-  select.setAttribute("aria-label", "What to do on this site");
-  const button = document.createElement("button");
-  const status = document.createElement("span");
-  const remove = document.createElement("button");
-  remove.textContent = "Remove";
-  row.append(handle, name, select, status, button, remove);
+  for (const [value, text] of [["limit", "Breaks"], ["block", "Closed"]]) select.append(new Option(text, value, false, value === kind));
+  select.setAttribute("aria-label", `What to do on ${host || "this site"}`);
+  const toggle = make("button", "", { className: "switch" });
+  toggle.setAttribute("role", "switch");
+  const add = make("button", "Add");
+  const status = make("span", "");
+  status.setAttribute("role", "status");
+  const remove = make("button", "Remove");
+  row.append(handle, name, select, host ? toggle : add, remove, status);
   byId(adult ? "adultSites" : "sites").append(row);
 
+  let on = false;
   const refresh = async () => {
-    const off = select.value === "off";
-    const allowed = !!host && await browser.permissions.contains({ origins: [originOf(host)] });
-    button.textContent = host ? "Allow" : "Add";
-    button.hidden = !!host && (off || allowed);
-    status.textContent = host && !off && allowed ? "Active" : "";
+    on = !!host && mode !== "off" && await browser.permissions.contains({ origins: [originOf(host)] });
+    toggle.setAttribute("aria-checked", String(on));
+    toggle.setAttribute("aria-label", `Rumble Strip on ${host}`);
   };
-  const store = () => saveSite({ host, mode: select.value, adult });
-  button.addEventListener("click", async () => {
-    const wanted = host || cleanHost(name.value.trim());
-    if (!wanted) {
+  const store = () => saveSite({ host, mode, kind: select.value, adult });
+  // Nothing may be awaited before the request, or the browser refuses to ask.
+  const turnOn = async () => {
+    const asked = browser.permissions.request({ origins: [originOf(host)] });
+    mode = select.value;
+    await store();
+    const allowed = await asked.catch(() => false);
+    status.textContent = allowed ? "" : "Still off: the browser did not get a yes. Try again to be asked once more.";
+    await refresh();
+  };
+  toggle.addEventListener("click", async () => {
+    if (!on) return turnOn();
+    mode = "off";
+    await store();
+    refresh();
+  });
+  add.addEventListener("click", async () => {
+    host = cleanHost(name.value.trim());
+    if (!host) {
       status.textContent = "Write an address, such as example.com. YouTube is already covered.";
       return;
     }
-    // Nothing may be awaited before this, or the browser refuses to ask.
-    const asked = select.value === "off" ? null : browser.permissions.request({ origins: [originOf(wanted)] });
-    host = wanted;
     name.value = host;
     name.readOnly = true;
     handle.setAttribute("aria-label", `Move ${host}. Use the up and down arrow keys.`);
-    await store();
+    select.setAttribute("aria-label", `What to do on ${host}`);
+    add.replaceWith(toggle);
+    await turnOn();
     await saveOrder();
-    await asked?.catch(() => {});
-    refresh();
+    toggle.focus();
   });
-  select.addEventListener("change", async () => {
-    if (!host) return;
-    await store();
-    refresh();
+  select.addEventListener("change", () => {
+    if (mode !== "off") mode = select.value;
+    if (host) store();
   });
   remove.addEventListener("click", async () => {
     row.remove();
@@ -333,16 +367,23 @@ function cleanHost(text) {
 
 byId("approveAll").addEventListener("click", async () => {
   // Read from the page: nothing may be awaited before the request.
-  const origins = [...document.querySelectorAll(".site")]
-    .filter((row) => row.querySelector("input").readOnly && row.querySelector("select").value !== "off")
-    .map((row) => originOf(row.querySelector("input").value));
-  if (origins.length && await browser.permissions.request({ origins }).catch(() => false)) location.reload();
+  const origins = [...document.querySelectorAll(".site input:read-only")].map((input) => originOf(input.value));
+  if (!origins.length || !await browser.permissions.request({ origins }).catch(() => false)) return;
+  const { sites } = await send("settings");
+  await browser.storage.local.set({ sites: sites.map((site) =>
+    site.mode === "off" ? { ...site, mode: site.kind || "limit" } : site) });
+  location.reload();
 });
 
 byId("addSite").addEventListener("click", () => addSiteRow());
 byId("addAdultSite").addEventListener("click", () => addSiteRow({ adult: true }));
 
-browser.extension.isAllowedIncognitoAccess().then((allowed) => { byId("private").hidden = allowed; });
+browser.extension.isAllowedIncognitoAccess().then((allowed) => {
+  byId("privateOn").hidden = !allowed;
+  byId("privateOff").hidden = allowed;
+  byId("privateHint").hidden = allowed;
+});
+browser.runtime.getPlatformInfo().then(({ os }) => { if (os === "mac") byId("addonsKeys").textContent = "Cmd + Shift + A"; });
 
 async function getReasons() {
   return (await browser.storage.local.get("reasons")).reasons || [];
@@ -351,9 +392,12 @@ async function getReasons() {
 async function showReasons() {
   const items = (await getReasons()).reverse().map((entry) => {
     const outcome = { watched: "Watched", home: "Went home", no: "Not useful" }[entry.outcome];
-    return make("li", `${new Date(entry.time).toLocaleString()} | ${outcome} | ` +
-      `${entry.title || entry.id} (${entry.channel || "unknown channel"})` +
-      (entry.reason ? `: ${entry.reason}` : ""));
+    const about = `${new Date(entry.time).toLocaleString()} | ${outcome} | ` +
+      `${entry.title || entry.id} (${entry.channel || "unknown channel"})`;
+    const item = document.createElement("li");
+    item.append(make("div", about, { className: "about", title: about })); // cut off if it is too long for one line
+    if (entry.reason) item.append(make("div", entry.reason, { className: "reason" }));
+    return item;
   });
   byId("reasons").replaceChildren(...(items.length ? items : [make("li", "Nothing yet.")]));
 }
@@ -399,4 +443,52 @@ byId("importFile").addEventListener("change", async () => {
   } catch (error) {
     say(`Could not load the copy: ${error.message}.`);
   }
+});
+
+// Asphalt: the road runs along both sides of the page, and a knob on the right side works as
+// the scrollbar. It rattles over the grooves, and the whole page does while you drag it.
+const road = byId("road");
+const knob = byId("knob");
+const GROOVE = 36; // pixels from one groove to the next, as in asphalt.css
+const still = matchMedia("(prefers-reduced-motion: reduce)");
+const root = document.documentElement;
+let groove = 0;
+let shake = 1.5;
+let settle = 0;
+
+const roomToScroll = () => root.scrollHeight - innerHeight;
+const roomForKnob = () => road.clientHeight - knob.offsetHeight;
+
+function placeKnob() {
+  const share = roomToScroll() > 0 ? scrollY / roomToScroll() : 0;
+  const top = share * roomForKnob();
+  knob.hidden = roomToScroll() <= 0;
+  knob.style.top = `${top}px`;
+  const now = Math.floor((scrollY + top) / GROOVE);
+  if (now === groove) return;
+  groove = now;
+  if (still.matches) return;
+  shake = -shake;
+  root.style.setProperty("--shake", `${shake}px`);
+  clearTimeout(settle);
+  settle = setTimeout(() => root.style.setProperty("--shake", "0px"), 70);
+}
+addEventListener("scroll", placeKnob, { passive: true });
+addEventListener("resize", placeKnob);
+new ResizeObserver(placeKnob).observe(document.body);
+
+let grip = null; // where on the knob the pointer holds it
+const drive = ({ clientY }) => scrollTo({ top: (clientY - grip) / roomForKnob() * roomToScroll(), behavior: "instant" });
+road.addEventListener("pointerdown", (event) => {
+  if (event.button !== 0) return;
+  event.preventDefault();
+  grip = event.target === knob ? event.clientY - knob.getBoundingClientRect().top : knob.offsetHeight / 2;
+  road.setPointerCapture(event.pointerId);
+  root.classList.add("driving");
+  drive(event);
+});
+road.addEventListener("pointermove", (event) => { if (grip !== null) drive(event); });
+road.addEventListener("lostpointercapture", () => {
+  grip = null;
+  root.classList.remove("driving");
 });

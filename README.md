@@ -88,16 +88,20 @@ The helper is a small AI model that sorts videos so you don't have to. It is **o
 
 - **$0 for the model, $0 for the subscription.** There is no subscription.
 - **No account and no API key.** Nothing to sign up for, and no key to bring.
-- **An open-weight model on your own computer.** It works by reading the title and description. What you watch is not sent to an AI company.
+- **An open-weight model on your own computer.** It works by reading the title and description. The sorting happens on your computer, and Rumble Strip does not send any of it out.
 - **One job.** It sorts videos. It does not chat, write or nag you to upgrade.
 
-What it does cost: a 3.3 GB download and a fairly powerful computer. To turn it on, choose **A helper on my computer** in the settings, install [Ollama](https://ollama.com/download) (free, runs the model), and click **Download the helper**.
+What it does cost: about 5.5 GB of downloads on Windows (2.1 GB for Ollama, the free program that runs the model, and 3.3 GB for the model) and a fairly powerful computer.
+
+To turn it on, choose **A helper on my computer** in the settings. The page takes you through it with ordinary buttons: get the Ollama installer, run it, then click **Download the helper**. You do not need PowerShell or an Ollama account.
 
 The settings page tests the speed by itself. If a video takes more than five seconds to sort, you are asked instead. The default model is `qwen3.5:4b`, developed with a graphics card with 8 GB of memory in mind.
 
 ## Privacy
 
-What you watch, the reasons you write and your statistics stay on your computer. There is no analytics, and what you watch in private windows is not saved. Cloud models in Ollama are refused. The details are in [PRIVACY.md](PRIVACY.md).
+Social media companies make money by studying what holds your attention, and using it to keep you there. Rumble Strip has nothing to sell and no one to report to.
+
+**Your answers, your reasons and your statistics never leave your computer. There is no server to send them to.** What you watch in private windows is not saved. Rumble Strip does ask YouTube for the details of videos, and YouTube still sees what you do on its pages. Cloud models in Ollama are refused. The details are in [PRIVACY.md](PRIVACY.md).
 
 ## FAQ
 

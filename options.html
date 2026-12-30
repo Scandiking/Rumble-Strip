@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="options.css">
 <main>
 <header>
-<img src="icon.svg" alt="" width="56" height="56">
+<svg class="logo" viewBox="0 0 96 96" width="56" height="56" aria-hidden="true"><rect width="96" height="96" rx="18" fill="#ffc800"/><g fill="#0f0f0f"><path d="M20 14H33V82H20Z"/><path d="M37 14H56A19.5 19.5 0 0 1 56 53H37V40H56A6.5 6.5 0 0 0 56 27H37Z"/><path d="M40.38 57H57.02L61.56 62.67H44.91ZM48.11 66.67H64.76L69.29 72.33H52.64ZM55.84 76.33H72.49L77.02 82H60.38Z"/></g></svg>
 <h1>Rumble Strip</h1>
 </header>
 <p>YouTube is built to keep you watching. Rumble Strip puts a short stop in front of each video, so you choose what to watch instead of sliding from one video to the next. It also removes Shorts and recommendations.</p>
@@ -39,14 +39,8 @@
 </div>
 <details>
 <summary>AI? What is the catch?</summary>
-<p>It is off until you choose it, and Rumble Strip works fine without it.</p>
-<ul>
-<li><b>It costs $0.</b> The model is open for anyone to download and use. There is no subscription, so there is nothing to forget to cancel.</li>
-<li><b>No account and no API key.</b> There is nothing to sign up for.</li>
-<li><b>It runs on your computer.</b> What you watch is not sent to an AI company.</li>
-<li><b>It does one job.</b> It sorts videos. It does not chat, write or nag you to upgrade.</li>
-</ul>
-<p>What it does cost you: a 3.3 GB download, a free program called Ollama, and a fairly powerful computer.</p>
+<p><b>About 5.5 GB of downloads on Windows, and it needs a fairly powerful computer.</b> It also gets some videos wrong.</p>
+<p>That is all. It costs $0 and needs no account. The sorting happens on your own computer, and Rumble Strip does not send any of it out.</p>
 </details>
 <details id="aiDetails">
 <summary>Settings for the helper</summary>
@@ -69,18 +63,30 @@
 <section>
 <h2>Other sites</h2>
 <p>TikTok, Instagram and similar sites are not sorted video by video. With <b>Breaks</b>, you slide a button to get in, and get a break every few minutes. You can always continue. <b>Closed</b> shuts the site completely.</p>
-<p>Rumble Strip can only work on a site after you allow it there.</p>
+<p>Use the switch next to a site to turn it on. Your browser then asks if Rumble Strip may access that site. Say yes, or Rumble Strip cannot show you the breaks.</p>
 <p class="quiet">Drag ⠿ to change the order, or select it and use the up and down arrow keys.</p>
 <div id="sites"></div>
 <p><button id="addSite">Add a site</button></p>
 <details>
 <summary>Adult sites</summary>
 <p class="quiet">These share one timer and have their own messages. The statistics never say which of them you visited.</p>
+<p id="privateHint" class="notice" hidden>Do you open these in a private window? Rumble Strip is off there until you switch it on. <a href="#privateTitle">See how</a></p>
 <div id="adultSites"></div>
 <p><button id="addAdultSite">Add an adult site</button></p>
 </details>
-<p><button id="approveAll">Allow on all sites in both lists</button></p>
-<p id="private" class="notice" hidden>Rumble Strip is not active in private windows. To change that, open the menu &gt; Add-ons and themes &gt; Rumble Strip, and set “Run in Private Windows” to Allow.</p>
+<p><button id="approveAll">Turn on for all sites in both lists</button></p>
+<h3 id="privateTitle">Private windows</h3>
+<p id="privateOn" hidden>✓ Rumble Strip also works in private windows.</p>
+<div id="privateOff" class="notice" hidden>
+<p><b>Rumble Strip is off in private windows.</b> Browsers do this with all extensions, and only you can change it:</p>
+<ol>
+<li>Press <kbd id="addonsKeys">Ctrl + Shift + A</kbd>. The list of your extensions opens.</li>
+<li>Click <b>Rumble Strip</b>.</li>
+<li>Find <b>Run in Private Windows</b> and choose <b>Allow</b>.</li>
+</ol>
+<p>This page may close when you do that. Click the Rumble Strip icon to open it again.</p>
+</div>
+<p class="quiet">Private stays private: what you do there is never saved. The time is only remembered until you close the browser, so the breaks work.</p>
 <p><label>A break every <input id="pauseMinutes" type="number" min="1" max="1440" required> minutes</label></p>
 <p><label class="check"><input id="showTime" type="checkbox"> Show time spent today in the corner of these sites</label></p>
 </section>
@@ -109,6 +115,9 @@
 
 <section>
 <h2>Your data</h2>
+<p>Social media companies make money by studying what holds your attention, and using it to keep you there. Rumble Strip has nothing to sell and no one to report to.</p>
+<p><b>Your answers, your reasons and your statistics never leave your computer. There is no server to send them to.</b></p>
+<p class="quiet">YouTube and other sites still see what you do on their pages. Rumble Strip cannot change that.</p>
 <p>Your settings, answers and statistics are stored only on this computer. What you watch in private windows is not saved. If you remove Rumble Strip they are deleted, so save a copy first.</p>
 <p><button id="export">Save a copy</button> <button id="import">Load a copy</button><input id="importFile" type="file" accept=".json" hidden></p>
 <details>
@@ -123,6 +132,7 @@
 </details>
 </section>
 </main>
+<div id="road" aria-hidden="true"><div id="knob"></div></div>
 <div id="saved" role="status"></div>
 <script src="options.js"></script>
 </html>

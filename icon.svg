@@ -1,7 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">
-  <!-- An R made of a lane line and a rumble strip. Strokes are 13 wide, gaps are 4. -->
-  <rect width="96" height="96" rx="18" fill="#000"/>
-  <g fill="#fff">
+  <!-- An R made of a lane line and a rumble strip. Strokes are 13 wide, gaps are 4.
+       Black on yellow, like a road sign. -->
+  <rect width="96" height="96" rx="18" fill="#ffc800"/>
+  <g fill="#0f0f0f">
     <path d="M20 14H33V82H20Z"/>
     <path d="M37 14H56A19.5 19.5 0 0 1 56 53H37V40H56A6.5 6.5 0 0 0 56 27H37Z"/>
     <path d="M40.38 57H57.02L61.56 62.67H44.91ZM48.11 66.67H64.76L69.29 72.33H52.64ZM55.84 76.33H72.49L77.02 82H60.38Z"/>

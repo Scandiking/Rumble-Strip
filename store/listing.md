@@ -29,11 +29,11 @@ What changes on YouTube: Shorts, recommendations, end screens, autoplay, comment
 
 Other sites: TikTok, Instagram and sites you add can have a break every few minutes, or be closed. This works only on sites you allow. The list has a separate section for adult sites.
 
-The helper is a small AI model, and it is off until you choose it. It runs on your own computer and costs nothing: no account, no API key, no subscription. It needs Ollama, a free separate program, a 3.3 GB download and a fairly powerful computer.
+The helper is a small AI model, and it is off until you choose it. It runs on your own computer and costs nothing: no account, no API key, no subscription. It needs Ollama, a free separate program, about 5.5 GB of downloads in all on Windows and a fairly powerful computer.
 
 Two looks: Flat, or Asphalt with road signs and metal knobs.
 
-Privacy: no account, no analytics, no server. If you turn on the helper, the title, channel, category, tags and start of the description of videos you open are sent to Ollama on your own computer. Descriptions are fetched from YouTube.
+Privacy: Social media companies make money by studying what holds your attention, and using it to keep you there. Rumble Strip has nothing to sell and no one to report to. Your answers, your reasons and your statistics never leave your computer. There is no server to send them to. No account, no analytics. If you turn on the helper, the title, channel, category, tags and start of the description of videos you open are sent to Ollama on your own computer. Descriptions are fetched from YouTube.
 
 ## Notes for reviewers
 
@@ -42,7 +42,7 @@ No account or Ollama is needed to test. By default the extension asks the user a
 1. Install. The settings page opens. Leave "Who sorts the videos?" on "Me".
 2. Open any YouTube video. It stays paused behind "Does this seem useful to you?". Choose Yes, write at least 15 characters and drag the slider to the end. The video plays.
 3. Open youtube.com/shorts. You are sent to the home page.
-4. In the settings, click Allow next to tiktok.com, then open tiktok.com. A slider is shown first, and again after five minutes of use.
+4. In the settings, turn on the switch next to tiktok.com and accept the browser's question, then open tiktok.com. A slider is shown first, and again after five minutes of use.
 
 To test the helper: install Ollama from ollama.com, choose "A helper on my computer" in the settings and click "Download the helper".
 
@@ -50,7 +50,7 @@ Permissions:
 - `http://127.0.0.1/*`: talks to Ollama on the user's own computer. Cloud models are refused.
 - `webRequest`, `webRequestBlocking`: one listener, limited to `http://127.0.0.1/*` and to requests from this extension. It removes the Origin header, because Ollama rejects extension origins unless the user sets an environment variable. No other traffic is read or changed.
 - `*://*.youtube.com/*`: the main function.
-- `*://*/*` (optional): requested one site at a time, when the user clicks Allow on a site in their list, or for the listed sites together with "Allow on all sites in both lists".
+- `*://*/*` (optional): requested one site at a time, when the user turns on the switch next to a site in their list, or for the listed sites together with "Turn on for all sites in both lists".
 
 Data collection is declared as "none" because no data leaves the user's computer for the developer or any third-party service. The AI is optional and off by default. If the user has installed Ollama and turned the helper on, the title, channel, category, tags and start of the description of the opened video are sent to it at 127.0.0.1, where a local model sorts the video. The extension also requests video details from YouTube itself, on YouTube's own pages. If you consider the local Ollama connection to be data transmission, please tell us and we will add it as an optional data permission.
 
