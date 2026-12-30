@@ -1,6 +1,6 @@
 "use strict";
 
-const fields = ["model", "budgetMinutes", "allowChannels", "blockChannels"];
+const fields = ["model", "budgetMinutes", "allowChannels", "blockChannels", "nudges"];
 const byId = (id) => document.getElementById(id);
 
 browser.runtime.sendMessage({ type: "settings" }).then((settings) => {

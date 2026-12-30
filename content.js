@@ -23,6 +23,22 @@ function element(tag, text) {
   return node;
 }
 
+let nudge = ""; // offline hint, the same on every screen for one video
+
+async function pickNudge() {
+  try {
+    const { nudges } = await browser.runtime.sendMessage({ type: "settings" });
+    const all = nudges.split("\n").map((line) => line.trim()).filter(Boolean);
+    const fresh = all.filter((line) => line !== nudge);
+    const pool = fresh.length ? fresh : all;
+    nudge = pool[Math.floor(Math.random() * pool.length)] || "";
+  } catch {
+    return; // a missing hint must never get in the way of the gate
+  }
+  const shown = document.querySelector("#dt-overlay .dt-nudge");
+  if (shown) shown.textContent = nudge;
+}
+
 let beforeHome = null; // set by the gate, so "Go home" can save the reason first
 
 function showOverlay(heading, ...children) {
@@ -36,7 +52,9 @@ function showOverlay(heading, ...children) {
     await beforeHome?.();
     location.assign("/");
   });
-  box.append(element("h1", heading), ...children, home);
+  const hint = element("p", nudge);
+  hint.className = "dt-nudge";
+  box.append(element("h1", heading), hint, ...children, home);
   overlay.append(box);
   for (const type of ["keydown", "keyup", "keypress"]) {
     overlay.addEventListener(type, (event) => event.stopPropagation());
@@ -141,6 +159,7 @@ function showProgress() {
 async function check(id) {
   state = "checking";
   const progress = showProgress();
+  pickNudge();
   let result;
   try {
     const video = await videoInfo(id);

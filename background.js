@@ -1,6 +1,22 @@
 "use strict";
 
-const DEFAULTS = { model: "qwen3.5:4b", budgetMinutes: 20, allowChannels: "", blockChannels: "" };
+const DEFAULT_NUDGES = [
+  "Have you cleaned the kitchen?",
+  "Did you do the laundry?",
+  "Have you put the clothes in the cabinets?",
+  "Is the dishwasher empty?",
+  "When did you last take out the trash?",
+  "Have you been outside today?",
+  "Who could you call right now?",
+  "Have you vacuumed this week?",
+  "What is for dinner? Go and start on it.",
+  "Is the bed made?",
+  "Drink a glass of water and stretch your back.",
+  "Silicon Valley gets paid for your time. You don't."
+].join("\n");
+const DEFAULTS = {
+  model: "qwen3.5:4b", budgetMinutes: 20, allowChannels: "", blockChannels: "", nudges: DEFAULT_NUDGES
+};
 const VERDICTS = ["ALLOW", "MIDDLE", "BLOCK"];
 
 const SYSTEM_PROMPT = `You sort YouTube videos by TYPE of content. Never judge by political side.

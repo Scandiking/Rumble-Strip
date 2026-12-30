@@ -25,5 +25,6 @@ ytd-miniplayer { display: none !important; }
   background: #0f0f0f; color: #fff; font: 16px sans-serif; text-align: center;
 }
 #dt-overlay h1 { font-size: 40px; margin-bottom: 16px; }
+#dt-overlay .dt-nudge { font-size: 24px; margin-bottom: 24px; color: #ffd54f; }
 #dt-overlay input { display: block; width: 360px; margin: 12px auto; padding: 10px; }
 #dt-overlay button { margin: 8px; padding: 10px 16px; cursor: pointer; }
