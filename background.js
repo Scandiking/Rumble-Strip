@@ -74,7 +74,11 @@ const VERDICT_TIMEOUT = 60000;
 // A cold load can take over a minute, and Ollama aborts it if we disconnect.
 const LOAD_TIMEOUT = 300000;
 
+// Ollama can also pass requests on to models in the cloud. What you watch must stay on this computer.
+const isCloud = (model) => /[:-]cloud$/.test(model);
+
 async function chat(model, video, timeout) {
+  if (isCloud(model)) throw new Error("this model runs in the cloud, not on this computer");
   const response = await fetch(OLLAMA + "/api/chat", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -181,7 +185,10 @@ async function getSetup() {
   let installed = null; // null: Ollama does not answer
   try {
     const response = await fetch(OLLAMA + "/api/tags", { signal: AbortSignal.timeout(3000) });
-    if (response.ok) installed = ((await response.json()).models || []).map((entry) => entry.name);
+    if (response.ok) {
+      installed = ((await response.json()).models || [])
+        .filter((entry) => !entry.remote_host && !isCloud(entry.name)).map((entry) => entry.name);
+    }
   } catch { /* not installed, or not started */ }
   const usable = !!installed && (installed.includes(model) || installed.includes(model + ":latest"));
   const { speedTest: before } = await browser.storage.local.get("speedTest");
@@ -217,7 +224,7 @@ browser.storage.onChanged.addListener((changes) => {
 });
 firstRunCheck();
 
-async function classify(video) {
+async function classify(video, isPrivate) {
   const settings = await getSettings();
   if (listed(settings.blockChannels, video.channel)) return { verdict: "BLOCK" };
   if (listed(settings.allowChannels, video.channel)) return { verdict: "ALLOW" };
@@ -238,7 +245,7 @@ async function classify(video) {
   try {
     await ensureLoaded(settings.model);
     const answer = parseAnswer(await chat(settings.model, video, VERDICT_TIMEOUT));
-    await browser.storage.local.set({ [key]: { ...answer, version } });
+    if (!isPrivate) await browser.storage.local.set({ [key]: { ...answer, version } });
     return trust(answer);
   } catch (error) {
     // Fail to the gate, not open and not blocked. Not cached.
@@ -289,13 +296,37 @@ function addStats(kind, category, seconds) {
   });
 }
 
+// Nothing from private windows is written to disk. Time spent there is only kept in
+// memory, so the daily limit and the breaks still work until the browser closes.
+let privateTime = { date: "", budget: 0, sites: {} };
+
+function privateToday() {
+  if (privateTime.date !== dateKey()) privateTime = { date: dateKey(), budget: 0, sites: {} };
+  return privateTime;
+}
+
+async function usedSeconds() {
+  const { usage } = await browser.storage.local.get("usage");
+  return (usage?.date === dateKey() ? usage.seconds : 0) + privateToday().budget;
+}
+
+// One more second of the daily limit. Returns the total.
+async function useSecond(isPrivate) {
+  if (isPrivate) privateToday().budget++;
+  else {
+    await change("usage", {}, (usage) =>
+      ({ date: dateKey(), seconds: (usage.date === dateKey() ? usage.seconds : 0) + 1 }));
+  }
+  return usedSeconds();
+}
+
 async function getDashboard(id) {
-  const { stats = {}, labels = [], usage } = await browser.storage.local.get(["stats", "labels", "usage"]);
+  const { stats = {}, labels = [] } = await browser.storage.local.get(["stats", "labels"]);
   return {
     today: stats[dateKey()] || { watched: {}, skipped: {}, skippedCount: 0 },
     week: Object.entries(stats).filter(([day]) => day >= dateKey(STATS_DAYS - 1)).map(([, day]) => day),
     label: labels.find((label) => label.id === id)?.verdict,
-    used: usage?.date === dateKey() ? usage.seconds : 0
+    used: await usedSeconds()
   };
 }
 
@@ -327,7 +358,7 @@ function saveSiteSeconds(key) {
   });
 }
 
-async function siteTick(host, active) {
+async function siteTick(host, active, isPrivate) {
   const { settings, site } = await findSite(host);
   if (!site || site.mode === "off") return { mode: "off" };
   const key = siteKey(site);
@@ -342,8 +373,13 @@ async function siteTick(host, active) {
     const seconds = gap > MAX_TICK ? 1 : Math.max(0, gap);
     pass.left -= seconds;
     pass.seen = Date.now();
-    unsavedSiteSeconds[key] = (unsavedSiteSeconds[key] || 0) + seconds;
-    if (unsavedSiteSeconds[key] >= 10 || pass.left <= 0) await saveSiteSeconds(key);
+    if (isPrivate) {
+      const { sites } = privateToday();
+      sites[key] = (sites[key] || 0) + seconds;
+    } else {
+      unsavedSiteSeconds[key] = (unsavedSiteSeconds[key] || 0) + seconds;
+    }
+    if (unsavedSiteSeconds[key] >= 10 || (unsavedSiteSeconds[key] && pass.left <= 0)) await saveSiteSeconds(key);
   }
   const { siteStats } = await browser.storage.local.get("siteStats");
   const saved = siteStats?.date === dateKey() ? siteStats.seconds[key] || 0 : 0;
@@ -352,7 +388,7 @@ async function siteTick(host, active) {
     adult: site.adult,
     open: pass?.left > 0,
     paused: !!pass && pass.left <= 0,
-    today: saved + (unsavedSiteSeconds[key] || 0),
+    today: saved + (unsavedSiteSeconds[key] || 0) + (privateToday().sites[key] || 0),
     minutes: settings.pauseMinutes,
     showTime: settings.showTime === "on",
     nudges: (site.adult ? settings.adultNudges : settings.nudges).split("\n").map((line) => line.trim()).filter(Boolean)
@@ -396,15 +432,21 @@ browser.permissions.onAdded.addListener(registerSites);
 browser.permissions.onRemoved.addListener(registerSites);
 registerSites();
 
+browser.browserAction.onClicked.addListener(() => browser.runtime.openOptionsPage());
+
 browser.runtime.onMessage.addListener((message, sender) => {
-  if (message.type === "siteTick") return siteTick(message.host, message.active);
+  const isPrivate = !!sender.tab?.incognito;
+  if (isPrivate && ["label", "stats", "reason"].includes(message.type)) return Promise.resolve();
+  if (message.type === "siteTick") return siteTick(message.host, message.active, isPrivate);
+  if (message.type === "used") return usedSeconds();
+  if (message.type === "useSecond") return useSecond(isPrivate);
   if (message.type === "siteOpen") return siteOpen(message.host);
   if (message.type === "siteLeave") return siteLeave(sender.tab);
   if (message.type === "label") return saveLabel(message.entry);
   if (message.type === "stats") return addStats(message.kind, message.category, message.seconds);
   if (message.type === "dashboard") return getDashboard(message.id);
   if (message.type === "reason") return saveReason(message.entry);
-  if (message.type === "classify") return classify(message.video);
+  if (message.type === "classify") return classify(message.video, isPrivate);
   if (message.type === "settings") return getSettings();
   if (message.type === "status") return getStatus();
   if (message.type === "speedTest") return runSpeedTest();

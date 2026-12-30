@@ -7,13 +7,9 @@ let unsavedSeconds = 0; // watched, but not yet added to the statistics
 let state = "idle"; // idle | checking | blocked | gate | allowed | budgeted
 let budgetSeconds = 20 * 60;
 
-const today = () => new Date().toLocaleDateString("sv-SE");
 const player = () => document.querySelector("#movie_player video");
 
-async function usedSeconds() {
-  const { usage } = await browser.storage.local.get("usage");
-  return usage && usage.date === today() ? usage.seconds : 0;
-}
+const usedSeconds = () => browser.runtime.sendMessage({ type: "used" });
 
 // Shown instead of the usual hint when the video is a talk about a real subject.
 const LISTEN_HINTS = [
@@ -348,9 +344,12 @@ async function drawDashboard() {
   line(`Saved up to ${duration(skippedWeek.seconds)}`);
   for (const [name, seconds] of skippedWeek.sorted.slice(0, 3)) line(`${name}: ${duration(seconds)}`, "dt-sub");
 
-  line("What should this video be?", "dt-heading");
-  panel.append(labelButtons(id, label));
-  line(label ? "Saved. Used from the next time you open it." : "Your answer also counts for similar videos from this channel.");
+  // Choices made in private windows are not saved, so do not offer any.
+  if (!browser.extension.inIncognitoContext) {
+    line("What should this video be?", "dt-heading");
+    panel.append(labelButtons(id, label));
+    line(label ? "Saved. Used from the next time you open it." : "Your answer also counts for similar videos from this channel.");
+  }
 
   // The panel is replaced while in use, so keyboard focus must move to the new button.
   const old = document.getElementById("dt-dashboard");
@@ -379,9 +378,12 @@ setInterval(async () => {
   updateDashboard();
   if (state !== "budgeted" || !video || video.paused || ticking) return;
   ticking = true;
-  const seconds = (await usedSeconds()) + 1;
-  await browser.storage.local.set({ usage: { date: today(), seconds } });
-  ticking = false;
+  let seconds = 0;
+  try {
+    seconds = await browser.runtime.sendMessage({ type: "useSecond" });
+  } finally {
+    ticking = false;
+  }
   if (seconds >= budgetSeconds && state === "budgeted") gate(currentId);
 }, 1000);
 
