@@ -69,6 +69,14 @@ Written for someone who knows ChatGPT from a browser and has never heard of Olla
 - Video lists show one title and description per line. No thumbnails, channel name, views, date, length or menu.
 - YouTube's lists do not contain descriptions. They are fetched from YouTube for videos near the screen, without cookies.
 
+## Player look: to do
+
+Status: decided, not built.
+
+- **Remove the glow around the video.** YouTube calls it ambient mode: the colours of the video spill out onto the page in dark theme. It showed up in the test browser, but not in the author's own Waterfox, so it probably depends on a YouTube setting. Rumble Strip should hide it for everyone, in both looks. Done when a dark-theme test with ambient mode on shows a plain background.
+- **Solid white progress line in Asphalt.** The dashed lane line is a nice idea, but it is jarring right under a moving picture. Make it one solid white line. Played, loaded and remaining parts must still be easy to tell apart, and SponsorBlock's colours must stay visible. The dashes can stay where nothing moves.
+- Retake the player pictures in `assets/` and `store/` afterwards.
+
 ## Other sites
 
 Works on whole sites, without the model. Each site is Off, Limit or Block, and the user can add any site.
@@ -88,6 +96,65 @@ A calm text panel to the right of the video, where YouTube shows recommendations
 - Minutes left today, an offline hint, time watched, and videos walked away from with their total length.
 - Three buttons to label the video Allow, Middle or Block. The label counts from the next visit, so it cannot be used to dodge the budget halfway through a video.
 - A label also covers the same kind of video from the same channel, except for kinds that are blocked. No model training, so each user gets their own rules.
+
+## When the minutes are used up
+
+Status: proposed, not built.
+
+**Today:** the screen says “That was today's limit. Go do something else.” The only button is Go home, and it can cut a video off mid-sentence. Useful videos and music still play. That is a wall, and a wall makes people remove the extension. It also has a hole: raising the limit in the settings works at once.
+
+**Goal:** going past the limit is possible, but never a reflex. No “Extend” button, and no pool of extra minutes. The user opens one video, not more time.
+
+1. The screen says “That was today's 20 minutes.” with one thing to do instead. The main buttons are **Go home** and **Save for tomorrow**.
+2. Below them, in plain small text: “I still want to watch this one.”
+3. That asks “What will you remember from this tomorrow?” The user writes a short answer.
+4. Then a one-minute wait, with the thing to do still on the screen. It only counts while the tab is visible. No running seconds.
+5. Then “Slide to watch this video”. It covers that video only. The next one starts again from the top.
+
+- The wait doubles for each extra video that day: 1, 2, 4, then 8 minutes at most. It starts over the next day.
+- If the limit runs out with 5 minutes or less left of a video, it may finish. Otherwise the screen comes at that point, and the video continues from there afterwards.
+- **Save for tomorrow** keeps a short list, shown the next day. Many of the videos will not seem worth it by then, and that is the point.
+- Raising the limit in the settings counts from tomorrow. Lowering it counts at once.
+- Marking a video as Useful after the limit is reached also counts from tomorrow.
+- Time past the limit is shown in the statistics as a plain number. No scolding and no lost streak.
+- Nothing is borrowed from tomorrow. A debt that grows is a reason to uninstall.
+
+Done when nobody can get past the limit with one click, and nobody needs to turn off the extension to see one video.
+
+## Statistics page
+
+Status: proposed, not built.
+
+A page of its own, opened from the settings and from a small link in the panel next to the video. It answers one question: where did the time go? It is something to look at once a week, not a new feed.
+
+| Part | Shows |
+| --- | --- |
+| In short | Two or three sentences: “You watched 3 h this week, mostly news. Sundays are your longest days.” |
+| Useful, In between, Filler | Time watched and number of videos for each. For filler: how many were stopped, and how many were opened anyway |
+| Subjects | Time per category, such as news, gaming or how-to |
+| Tags | The ten most common tags on videos watched, by time |
+| Channels | The ten channels with the most time |
+| Weekdays | Average time per weekday |
+| Time of day | Morning, afternoon, evening and night |
+| Over time | Time per week for the last 12 weeks |
+| Walked away | Videos left at the stop screen, and up to how much time that saved |
+| The limit | Days within the limit, days past it, and extra videos opened |
+| Other sites | Time per site. Adult sites as one total, hidden until the user opens it |
+
+- Sentences first, then simple bars. Each chart also has its numbers as text.
+- A pattern is only claimed when there is enough data: at least three weeks for weekdays.
+- Compare the user only with their own earlier weeks, never with other people.
+- No points, badges, streaks, red numbers or notifications.
+- Follows the Flat and Asphalt looks, light and dark.
+
+**What must change in the data**
+
+- Now, only the last 7 days are kept, as seconds per category. Tags, channels, time of day and Useful, In between or Filler are not in the statistics.
+- When the user sorts the videos, no category is saved, so those videos have no subject. Use YouTube's own category for them.
+- Save sums per day, not a list of videos. Keep them for 12 months, then delete.
+- Tags and channels say a lot about a person. They are saved only if the user turns that on, and can be deleted separately.
+- Private windows are never counted. The page says so, since the numbers will then be too low.
+- Update the privacy notice in the settings and `PRIVACY.md` before release. Nothing leaves the computer.
 
 ## Categories and popup messages
 
@@ -202,5 +269,8 @@ English is the default. Norwegian appears when Waterfox or Firefox runs in Norwe
 
 - [ ] Keep the “Wrong verdict” button, or is it too easy a loophole?
 - [ ] Is 20 minutes the right Middle budget?
+- [ ] Is a one-minute wait enough of a hurdle past the limit, or too much? Try it for two weeks.
+- [ ] Should filler that the user opens anyway have its own limit?
+- [ ] Are 12 months of statistics useful, or is 3 enough?
 - [ ] Read transcripts when title and description are not enough?
 - [ ] Does Waterfox accept the unsigned `.xpi`, or does it need unlisted signing?
