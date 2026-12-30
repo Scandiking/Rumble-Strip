@@ -12,7 +12,7 @@ Proposed success test after two weeks: no Shorts watched, extension still enable
 
 | In v1 | Not in v1 |
 | --- | --- |
-| Waterfox extension on Windows 11 | Other sites |
+| Waterfox extension on Windows 11 | Classifying videos on other sites |
 | Local classification with Ollama, 8 GB VRAM | Cloud APIs |
 | Shorts, sidebar, end screens and autoplay removed | Phone (Android Defang’s territory) |
 | Block screen, intent gate, daily budget | System-wide Windows app |
@@ -49,6 +49,16 @@ For PCs that are too slow for the model, or have no Ollama.
 - Channel lists still decide first, without asking.
 - Every gate ends with “Slide to watch” instead of a button, so watching never becomes a reflex.
 - Reasons and answers are saved in a local log that can be exported and cleared.
+
+## Other sites
+
+Works on whole sites, without the model. Each site is Off, Limit or Block, and the user can add any site.
+
+- **Limit** (default): slide to get in, then a break every 5 minutes with a hint and today's total. Slide for 5 more. There is no hard daily stop: a wall makes people remove the extension.
+- **Block** is a choice, never the default.
+- Instagram only limits the feed, Reels and Explore. Messages and profiles stay open.
+- Adult sites have their own hints. Their addresses are not logged, only total minutes.
+- The browser asks for access to each site. Private windows must be allowed by the user in about:addons.
 
 ## Dashboard
 

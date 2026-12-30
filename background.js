@@ -14,9 +14,33 @@ const DEFAULT_NUDGES = [
   "Drink a glass of water and stretch your back.",
   "Silicon Valley gets paid for your time. You don't."
 ].join("\n");
+const DEFAULT_ADULT_NUDGES = [
+  "You are using this as a replacement for the real thing.",
+  "Porn makes you docile.",
+  "What are you feeling right now? Bored, lonely, tired?",
+  "Close the tab and take a shower.",
+  "Will you be glad you did this in ten minutes?",
+  "Put the screen away and go to bed.",
+  "Who would you like to meet? Send a message to someone real."
+].join("\n");
+// mode: off | limit | block. A site only works after the user has approved access to it.
+const DEFAULT_SITES = [
+  { host: "tiktok.com", mode: "limit", adult: false },
+  { host: "instagram.com", mode: "limit", adult: false },
+  { host: "facebook.com", mode: "off", adult: false },
+  { host: "x.com", mode: "off", adult: false },
+  { host: "reddit.com", mode: "off", adult: false },
+  { host: "pornhub.com", mode: "limit", adult: true },
+  { host: "xvideos.com", mode: "limit", adult: true },
+  { host: "xnxx.com", mode: "limit", adult: true },
+  { host: "xhamster.com", mode: "limit", adult: true },
+  { host: "redtube.com", mode: "limit", adult: true },
+  { host: "youporn.com", mode: "limit", adult: true }
+];
 const DEFAULTS = {
   model: "qwen3.5:4b", budgetMinutes: 20, allowChannels: "", blockChannels: "", nudges: DEFAULT_NUDGES,
   trustedChannels: DEFAULT_TRUSTED,
+  sites: DEFAULT_SITES, pauseMinutes: 5, adultNudges: DEFAULT_ADULT_NUDGES,
   mode: "auto" // auto: the speed test decides | model | ask
 };
 const SLOW_SECONDS = 5;
@@ -189,7 +213,99 @@ async function getDashboard(id) {
   };
 }
 
-browser.runtime.onMessage.addListener((message) => {
+// Other sites. A pass lasts pauseMinutes of use and is shared by all tabs on the site.
+const PASS_IDLE = 10 * 60 * 1000; // coming back after this counts as a new visit
+const passes = new Map();
+const unsavedSiteSeconds = {};
+
+const originOf = (host) => `*://*.${host}/*`;
+
+async function findSite(host) {
+  const settings = await getSettings();
+  const site = settings.sites.find((entry) => host === entry.host || host.endsWith("." + entry.host));
+  return { settings, site };
+}
+
+function saveSiteSeconds(key) {
+  const seconds = unsavedSiteSeconds[key];
+  unsavedSiteSeconds[key] = 0;
+  return change("siteStats", {}, (stats) => {
+    const today = stats.date === dateKey() ? stats : { date: dateKey(), seconds: {} };
+    today.seconds[key] = (today.seconds[key] || 0) + seconds;
+    return today;
+  });
+}
+
+async function siteTick(host, active) {
+  const { settings, site } = await findSite(host);
+  if (!site || site.mode === "off") return { mode: "off" };
+  // Adult sites share one counter, so their addresses are never written down.
+  const key = site.adult ? "adult" : site.host;
+  let pass = passes.get(site.host);
+  if (pass && Date.now() - pass.seen > PASS_IDLE) {
+    passes.delete(site.host);
+    pass = null;
+  }
+  if (active && pass?.left > 0) {
+    pass.left--;
+    pass.seen = Date.now();
+    unsavedSiteSeconds[key] = (unsavedSiteSeconds[key] || 0) + 1;
+    if (unsavedSiteSeconds[key] >= 10 || pass.left <= 0) await saveSiteSeconds(key);
+  }
+  const { siteStats } = await browser.storage.local.get("siteStats");
+  const saved = siteStats?.date === dateKey() ? siteStats.seconds[key] || 0 : 0;
+  return {
+    mode: site.mode,
+    adult: site.adult,
+    open: pass?.left > 0,
+    paused: !!pass && pass.left <= 0,
+    today: saved + (unsavedSiteSeconds[key] || 0),
+    minutes: settings.pauseMinutes,
+    nudges: (site.adult ? settings.adultNudges : settings.nudges).split("\n").map((line) => line.trim()).filter(Boolean)
+  };
+}
+
+async function siteOpen(host) {
+  const { settings, site } = await findSite(host);
+  if (site?.mode === "limit") passes.set(site.host, { left: settings.pauseMinutes * 60, seen: Date.now() });
+}
+
+async function siteLeave(tab) {
+  const tabs = await browser.tabs.query({ windowId: tab.windowId });
+  if (tabs.length === 1) await browser.tabs.create({ windowId: tab.windowId }); // keep the window open
+  await browser.tabs.remove(tab.id);
+}
+
+let registered = null;
+let registering = Promise.resolve();
+
+function registerSites() {
+  registering = registering.then(async () => {
+    const { sites } = await getSettings();
+    const matches = [];
+    for (const { host, mode } of sites) {
+      if (mode !== "off" && await browser.permissions.contains({ origins: [originOf(host)] })) matches.push(originOf(host));
+    }
+    await registered?.unregister();
+    registered = matches.length ? await browser.contentScripts.register({
+      matches,
+      js: [{ file: "ui.js" }, { file: "sites.js" }],
+      css: [{ file: "ui.css" }],
+      runAt: "document_start"
+    }) : null;
+  }).catch((error) => console.warn("Defang Tube: could not start on other sites", error));
+  return registering;
+}
+
+browser.storage.onChanged.addListener((changes) => { if (changes.sites) registerSites(); });
+browser.permissions.onAdded.addListener(registerSites);
+browser.permissions.onRemoved.addListener(registerSites);
+registerSites();
+
+browser.runtime.onMessage.addListener((message, sender) => {
+  if (message.type === "siteTick") return siteTick(message.host, message.active);
+  if (message.type === "siteOpen") return siteOpen(message.host);
+  if (message.type === "siteLeave") return siteLeave(sender.tab);
   if (message.type === "label") return saveLabel(message.entry);
   if (message.type === "stats") return addStats(message.kind, message.category, message.seconds);
   if (message.type === "dashboard") return getDashboard(message.id);

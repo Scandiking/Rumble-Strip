@@ -1,0 +1,88 @@
+"use strict";
+
+// Runs on the other sites the user has turned on. The whole site is gated, not each video:
+// slide to get in, and again every few minutes. background.js keeps the time, so it is
+// shared between tabs and page loads.
+
+// Instagram: only the endless feeds. Messages, profiles and settings stay open.
+const FEEDS = { "instagram.com": /^\/($|reels?(\/|$)|explore(\/|$))/ };
+
+let shown = null; // null | "wait" | "enter" | "pause" | "block"
+
+const overlayUp = () => shown !== null;
+const mediaPlaying = () => [...document.querySelectorAll("video, audio")].some((media) => !media.paused);
+
+function isFeed(host) {
+  const rule = Object.entries(FEEDS).find(([site]) => host === site || host.endsWith("." + site));
+  return !rule || rule[1].test(location.pathname);
+}
+
+function stopMedia() {
+  for (const media of document.querySelectorAll("video, audio")) media.pause();
+}
+
+function hide() {
+  shown = null;
+  removeOverlay();
+}
+
+function duration(seconds) {
+  const minutes = Math.round(seconds / 60);
+  if (minutes < 1) return "less than a minute";
+  return minutes < 60 ? `${minutes} min` : `${Math.floor(minutes / 60)} h ${minutes % 60} min`;
+}
+
+function show(kind, site = {}) {
+  shown = kind;
+  stopMedia();
+  if (kind === "wait") return drawOverlay("One moment...", "", []);
+
+  const leave = element("button", "Leave");
+  leave.addEventListener("click", () => browser.runtime.sendMessage({ type: "siteLeave" }));
+  const hint = site.nudges[Math.floor(Math.random() * site.nudges.length)] || "";
+  const today = element("p", `${site.adult ? "On sites like this" : "Here"} today: ${duration(site.today)}.`);
+  if (kind === "block") return drawOverlay("Closed.", hint, [leave]);
+
+  const minutes = `${site.minutes} minute${site.minutes === 1 ? "" : "s"}`;
+  const slide = slider(kind === "pause" ? `Slide for ${minutes} more` : `Slide for ${minutes}`, async () => {
+    await browser.runtime.sendMessage({ type: "siteOpen", host: location.hostname });
+    hide();
+  });
+  slide.enable(true);
+  drawOverlay(kind === "pause" ? "Time for a break." : "Do you want to be here?", hint, [today, slide.track, leave]);
+}
+
+async function check() {
+  if (!isFeed(location.hostname)) {
+    if (overlayUp()) hide();
+    return;
+  }
+  const active = !overlayUp() && (document.visibilityState === "visible" || mediaPlaying());
+  const site = await browser.runtime.sendMessage({ type: "siteTick", host: location.hostname, active });
+  const wanted = site.mode === "off" ? null : site.mode === "block" ? "block"
+    : site.open ? null : site.paused ? "pause" : "enter";
+  if (wanted === null) {
+    if (overlayUp()) hide();
+  } else if (wanted !== shown || !document.getElementById("dt-overlay")) {
+    show(wanted, site);
+  } else {
+    stopMedia();
+  }
+}
+
+document.addEventListener("play", (event) => { if (overlayUp()) event.target.pause?.(); }, true);
+
+// Keys such as arrow down must not scroll the feed behind the overlay.
+window.addEventListener("keydown", (event) => {
+  if (!overlayUp() || event.ctrlKey || event.altKey || event.metaKey || event.key === "Tab") return;
+  if (event.target.closest?.("#dt-overlay")) return;
+  event.preventDefault();
+  event.stopImmediatePropagation();
+}, true);
+for (const type of ["wheel", "touchmove"]) {
+  window.addEventListener(type, (event) => { if (overlayUp()) event.preventDefault(); }, { capture: true, passive: false });
+}
+
+if (isFeed(location.hostname)) show("wait");
+check().catch(() => {});
+setInterval(() => check().catch(() => {}), 1000);

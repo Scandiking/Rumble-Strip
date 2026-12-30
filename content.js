@@ -15,16 +15,6 @@ async function usedSeconds() {
   return usage && usage.date === today() ? usage.seconds : 0;
 }
 
-function removeOverlay() {
-  document.getElementById("dt-overlay")?.remove();
-}
-
-function element(tag, text) {
-  const node = document.createElement(tag);
-  if (text) node.textContent = text;
-  return node;
-}
-
 // Shown instead of the usual hint when the video is a talk about a real subject.
 const LISTEN_HINTS = [
   "Could you listen to this on a walk instead?",
@@ -51,10 +41,6 @@ let beforeHome = null; // set by the gate, so "Go home" can save the reason firs
 
 function showOverlay(heading, ...children) {
   beforeHome = null;
-  removeOverlay();
-  const overlay = element("div");
-  overlay.id = "dt-overlay";
-  const box = element("div");
   const home = element("button", "Go home");
   home.className = "dt-home";
   home.addEventListener("click", async () => {
@@ -62,23 +48,7 @@ function showOverlay(heading, ...children) {
     await beforeHome?.();
     location.assign("/");
   });
-  const hint = element("p", nudge);
-  hint.className = "dt-nudge";
-  // Text to the left, everything you can click or fill in to the right.
-  const text = element("div");
-  text.className = "dt-text";
-  const controls = element("div");
-  controls.className = "dt-controls";
-  const isText = (child) => child.matches("p, h2");
-  text.append(element("h1", heading), hint, ...children.filter(isText));
-  controls.append(...children.filter((child) => !isText(child)), home);
-  box.className = "dt-box";
-  box.append(text, controls);
-  overlay.append(box);
-  for (const type of ["keydown", "keyup", "keypress"]) {
-    overlay.addEventListener(type, (event) => event.stopPropagation());
-  }
-  document.documentElement.append(overlay);
+  drawOverlay(heading, nudge, [...children, home]);
 }
 
 function sendStats(kind, seconds) {
@@ -109,67 +79,6 @@ async function save(id, outcome, reason) {
   } catch (error) {
     console.warn("Defang Tube: could not save the reason", error);
   }
-}
-
-// Must be dragged all the way. A click does nothing and letting go early resets it.
-function slider(label, onDone) {
-  const track = element("div");
-  track.className = "dt-slider";
-  const thumb = element("div");
-  thumb.className = "dt-thumb";
-  thumb.tabIndex = 0;
-  thumb.setAttribute("role", "slider");
-  thumb.setAttribute("aria-label", label);
-  track.append(element("span", label), thumb);
-
-  let enabled = false;
-  let done = false;
-  let startX = null;
-  let position = 0;
-  const range = () => track.clientWidth - thumb.offsetWidth;
-  const move = (value) => {
-    position = Math.min(1, Math.max(0, value));
-    thumb.style.transform = `translateX(${position * range()}px)`;
-    thumb.setAttribute("aria-valuenow", Math.round(position * 100));
-  };
-  const finish = () => {
-    if (done) return;
-    done = true;
-    onDone();
-  };
-  move(0);
-
-  thumb.addEventListener("pointerdown", (event) => {
-    if (!enabled) return;
-    startX = event.clientX - position * range();
-    thumb.setPointerCapture(event.pointerId);
-  });
-  thumb.addEventListener("pointermove", (event) => {
-    if (startX !== null) move((event.clientX - startX) / range());
-  });
-  thumb.addEventListener("pointerup", () => {
-    if (startX === null) return;
-    startX = null;
-    if (position >= 0.97) finish();
-    else move(0);
-  });
-  thumb.addEventListener("pointercancel", () => { startX = null; move(0); });
-  thumb.addEventListener("keydown", (event) => {
-    const step = { ArrowRight: 0.05, ArrowLeft: -0.05 }[event.key];
-    if (!enabled || !step) return;
-    event.preventDefault();
-    move(position + step);
-    if (position >= 0.97) finish();
-  });
-  return {
-    track,
-    enable(value) {
-      enabled = value;
-      track.classList.toggle("dt-enabled", value);
-      thumb.setAttribute("aria-disabled", String(!value));
-      if (!value) move(0);
-    }
-  };
 }
 
 async function gate(id, note, question = "Why are you watching this?") {
