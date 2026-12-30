@@ -7,7 +7,9 @@ let unsavedSeconds = 0; // watched, but not yet added to the statistics
 let state = "idle"; // idle | checking | blocked | gate | allowed | budgeted
 let budgetSeconds = 20 * 60;
 
-const player = () => document.querySelector("#movie_player video");
+// The later ones are in case YouTube renames its parts.
+const player = () => document.querySelector("#movie_player video")
+  ?? document.querySelector("ytd-watch-flexy video") ?? document.querySelector("video");
 
 const usedSeconds = () => browser.runtime.sendMessage({ type: "used" });
 
@@ -49,8 +51,15 @@ function showOverlay(heading, ...children) {
   const home = element("button", "Go home");
   home.className = "dt-home";
   home.addEventListener("click", async () => {
+    home.disabled = true;
+    const save = beforeHome;
+    beforeHome = null; // a second click leaves without trying again
+    if (await save?.() === false) {
+      showNotice("Your answer could not be saved. Click again to leave anyway.");
+      home.disabled = false;
+      return;
+    }
     await saveSkipped();
-    await beforeHome?.();
     location.assign("/");
   });
   drawOverlay(heading, nudge, [...children, home]);
@@ -81,28 +90,32 @@ function block(id) {
   document.querySelector("#dt-overlay h1").after(line);
 }
 
+// Returns false if it could not be saved.
 async function save(id, outcome, reason) {
   const { title = "", channel = "" } = currentVideo?.id === id ? currentVideo : {};
   try {
     await browser.runtime.sendMessage({ type: "reason", entry: { id, title, channel, reason, outcome } });
+    return true;
   } catch (error) {
     console.warn("Rumble Strip: could not save the reason", error);
+    return false;
   }
 }
 
 async function gate(id, note, question = "Why are you watching this?") {
-  const left = budgetSeconds - (await usedSeconds());
+  // If the time cannot be read, the question still comes, just without the limit.
+  const left = await usedSeconds().then((used) => budgetSeconds - used).catch(() => null);
   if (id !== currentId) return;
   state = "gate";
-  if (left <= 0) {
+  if (left !== null && left <= 0) {
     showOverlay("That was today's limit. Go do something else.");
     return;
   }
   const input = element("input");
   input.placeholder = question;
   const reason = () => input.value.trim();
-  const slide = slider(`Slide to watch (${Math.ceil(left / 60)} min left today)`, () => {
-    save(id, "watched", reason());
+  const slide = slider(left === null ? "Slide to watch" : `Slide to watch (${Math.ceil(left / 60)} min left today)`, () => {
+    save(id, "watched", reason()).then((saved) => { if (!saved) showNotice("Your reason could not be saved."); });
     state = "budgeted";
     removeOverlay();
     player()?.play();
@@ -140,10 +153,13 @@ function ask(id) {
   beforeHome = () => save(id, "no", "");
 }
 
+const YOUTUBE_TIMEOUT = 10000;
+const getFromYouTube = (url) => fetch(url, { signal: AbortSignal.timeout(YOUTUBE_TIMEOUT) });
+
 async function videoInfo(id) {
   const info = { id, title: "", channel: "", description: "", category: "", tags: [], seconds: 0 };
   try {
-    const html = await (await fetch(`${location.origin}/watch?v=${encodeURIComponent(id)}`)).text();
+    const html = await (await getFromYouTube(`${location.origin}/watch?v=${encodeURIComponent(id)}`)).text();
     const match = html.match(/ytInitialPlayerResponse\s*=\s*(\{.+?\})\s*;\s*(?:var\s|<\/script>)/s);
     const data = JSON.parse(match[1]);
     const details = data.videoDetails;
@@ -158,7 +174,7 @@ async function videoInfo(id) {
   } catch {
     const url = `${location.origin}/oembed?format=json&url=` +
       encodeURIComponent(`https://www.youtube.com/watch?v=${id}`);
-    const data = await (await fetch(url)).json();
+    const data = await (await getFromYouTube(url)).json();
     info.title = data.title;
     info.channel = data.author_name;
   }
@@ -199,15 +215,18 @@ async function check(id) {
   state = "checking";
   const progress = showProgress();
   const picking = pickNudge();
-  let result;
+  let result = { verdict: "MIDDLE" };
+  let problem = "YouTube did not give any details about this video, so you decide.";
   try {
     const video = await videoInfo(id);
     if (id === currentId) currentVideo = video;
+    problem = "Rumble Strip could not sort this video, so you decide.";
     progress.classifying();
     result = await browser.runtime.sendMessage({ type: "classify", video });
+    problem = result.error && "The helper on this computer did not answer, so you decide.";
     budgetSeconds = (await browser.runtime.sendMessage({ type: "settings" })).budgetMinutes * 60;
   } catch (error) {
-    result = { verdict: "MIDDLE", error: String(error.message || error) };
+    console.warn("Rumble Strip:", problem, error);
   } finally {
     progress.stop();
   }
@@ -230,7 +249,7 @@ async function check(id) {
   } else if (result.category === "music") {
     musicGate(id);
   } else {
-    gate(id, result.error && "The helper on this computer did not answer, so you decide.");
+    gate(id, problem);
   }
 }
 
@@ -260,7 +279,7 @@ const mustPause = () => ["checking", "blocked", "gate"].includes(state);
 
 document.addEventListener("play", (event) => {
   route();
-  if (mustPause() && event.target.closest?.("#movie_player")) event.target.pause();
+  if (mustPause()) event.target.pause?.();
 }, true);
 
 const CATEGORY_NAMES = {
@@ -303,19 +322,27 @@ function labelButtons(id, chosen) {
     button.addEventListener("click", async () => {
       const { title = "", channel = "" } = currentVideo?.id === id ? currentVideo : {};
       const entry = { id, title, channel, category: currentCategory, verdict, time: new Date().toISOString() };
-      await browser.runtime.sendMessage({ type: "label", entry });
-      drawDashboard();
+      try {
+        await browser.runtime.sendMessage({ type: "label", entry });
+        await drawDashboard();
+      } catch (error) {
+        console.warn("Rumble Strip: could not save the choice", error);
+        showNotice("Your choice could not be saved. Try again.");
+      }
     });
     row.append(button);
   }
   return row;
 }
 
+const panelPlace = () => document.querySelector("ytd-watch-flexy #secondary-inner")
+  ?? document.querySelector("#secondary-inner, #secondary, #related");
+
 // Sits where YouTube shows recommendations. Text only and no running seconds,
 // so it does not pull attention away from the video.
 async function drawDashboard() {
   const id = currentId;
-  const place = document.querySelector("ytd-watch-flexy #secondary-inner");
+  const place = panelPlace();
   if (!place || !["allowed", "budgeted"].includes(state)) return;
   const { today: day, week, label, used } = await browser.runtime.sendMessage({ type: "dashboard", id });
   if (id !== currentId) return;
@@ -360,17 +387,22 @@ async function drawDashboard() {
 }
 
 let ticks = 0;
+let missing = 0; // seconds without a place for the panel
 function updateDashboard() {
   const panel = document.getElementById("dt-dashboard");
   const showing = ["allowed", "budgeted"].includes(state);
   if (!showing) panel?.remove();
   else if (!panel || ++ticks % 30 === 0) drawDashboard().catch(() => {});
+  if (!showing || panelPlace()) missing = 0;
+  else if (++missing === 20) {
+    showNotice("Rumble Strip found no room for its side panel. YouTube may have changed its page. Check for an update of Rumble Strip.");
+  }
 }
 
 let ticking = false;
 setInterval(async () => {
   route();
-  if (mustPause()) player()?.pause();
+  if (mustPause()) document.querySelectorAll("video").forEach((video) => video.pause());
   document.querySelector('.ytp-autonav-toggle-button[aria-checked="true"]')?.click();
 
   const video = player();
@@ -381,6 +413,8 @@ setInterval(async () => {
   let seconds = 0;
   try {
     seconds = await browser.runtime.sendMessage({ type: "useSecond" });
+  } catch {
+    // This second is not counted. The next one may be.
   } finally {
     ticking = false;
   }

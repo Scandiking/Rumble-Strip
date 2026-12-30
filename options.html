@@ -118,7 +118,7 @@
 <p>Social media companies make money by studying what holds your attention, and using it to keep you there. Rumble Strip has nothing to sell and no one to report to.</p>
 <p><b>Your answers, your reasons and your statistics never leave your computer. There is no server to send them to.</b></p>
 <p class="quiet">YouTube and other sites still see what you do on their pages. Rumble Strip cannot change that.</p>
-<p>Your settings, answers and statistics are stored only on this computer. What you watch in private windows is not saved. If you remove Rumble Strip they are deleted, so save a copy first.</p>
+<p>If you remove Rumble Strip, all of this is deleted. Save a copy first if you want to keep it.</p>
 <p><button id="export">Save a copy</button> <button id="import">Load a copy</button><input id="importFile" type="file" accept=".json" hidden></p>
 <details>
 <summary>Reasons you have written</summary>
@@ -129,6 +129,24 @@
 <summary>Your own sorting</summary>
 <p>Next to a video you can choose Useful, In between or Filler yourself. Rumble Strip remembers that for similar videos from the same channel.</p>
 <p><button id="clearLabels">Forget my choices</button></p>
+</details>
+<details id="privacy">
+<summary>Privacy notice</summary>
+<p>Rumble Strip has no server, no account and no analytics. The developer receives nothing.</p>
+<p><b>Saved on this computer</b></p>
+<ul>
+<li>Your settings, until you change them.</li>
+<li>The reasons you write, with the title and channel of the video. The newest 1000.</li>
+<li>Your own sorting, with title and channel. The newest 500 videos.</li>
+<li>Time watched and videos you walked away from, per day. The last 7 days.</li>
+<li>Time on other sites, today only. Adult sites are counted together, without saying which.</li>
+<li>If you use the helper: its answer for each video it has sorted, so it does not have to do it twice. There is no limit, so this is also a list of videos you have opened. To delete it, click <b>Sort all videos again</b> under Settings for the helper.</li>
+</ul>
+<p>Nothing you do in private windows is saved.</p>
+<p><b>Sent to YouTube</b></p>
+<p>Rumble Strip asks YouTube for the details of the video you open, and for descriptions of videos in lists.</p>
+<p><b>Sent to the helper</b></p>
+<p>Nothing, unless you turn it on. Then it gets the title, channel, category, tags and the start of the description of videos you open. It runs in Ollama on this computer. Ollama is a separate program with its own privacy terms.</p>
 </details>
 </section>
 </main>

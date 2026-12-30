@@ -17,6 +17,16 @@ function element(tag, text) {
   return node;
 }
 
+// A short message when something went wrong. It goes away by itself.
+function showNotice(text) {
+  document.getElementById("dt-notice")?.remove();
+  const notice = element("div", text);
+  notice.id = "dt-notice";
+  notice.setAttribute("role", "alert");
+  document.documentElement.append(notice);
+  setTimeout(() => notice.remove(), 12000);
+}
+
 function fadeOverlay() {
   const overlay = document.getElementById("dt-overlay");
   if (!overlay) return;

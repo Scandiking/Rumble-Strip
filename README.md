@@ -101,7 +101,7 @@ The settings page tests the speed by itself. If a video takes more than five sec
 
 Social media companies make money by studying what holds your attention, and using it to keep you there. Rumble Strip has nothing to sell and no one to report to.
 
-**Your answers, your reasons and your statistics never leave your computer. There is no server to send them to.** What you watch in private windows is not saved. Rumble Strip does ask YouTube for the details of videos, and YouTube still sees what you do on its pages. Cloud models in Ollama are refused. The details are in [PRIVACY.md](PRIVACY.md).
+**Your answers, your reasons and your statistics never leave your computer. There is no server to send them to.** What you watch in private windows is not saved. Rumble Strip does ask YouTube for the details of videos, and YouTube still sees what you do on its pages. Cloud models in Ollama are refused. The details are in [PRIVACY.md](PRIVACY.md), and under **Privacy notice** in the settings.
 
 ## FAQ
 

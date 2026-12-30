@@ -4,11 +4,28 @@ Rumble Strip has no server, no account and no analytics. The developer receives 
 
 ## Stored on your computer
 
-In the browser's storage for the extension: your settings, how videos were sorted, your own sorting, the reasons you write (with video title and channel), and time spent. For adult sites only the total time is counted, not which of the listed sites you visited. The list of sites itself is part of your settings.
+Everything is kept in the browser's storage for the extension.
 
-What you watch in private windows is not saved. Time spent there is kept in memory until the browser closes, so that limits work.
+| What | How much is kept |
+| --- | --- |
+| Your settings, including your list of sites | Until you change them |
+| The reasons you write, with video ID, title, channel, time and outcome | The newest 1000 |
+| Your own sorting, with video ID, title, channel, category and time | The newest 500 videos |
+| Time watched and videos you walked away from, per day and kind of video | The last 7 days |
+| Time used of the daily limit | Today |
+| Time on other sites. Adult sites are counted together, without saying which | Today |
+| The helper's answer for each video it has sorted, with video ID | No limit |
+| The latest speed test of the helper | Until the next one |
 
-You can delete reasons, your own sorting and remembered answers in the settings. Removing the extension deletes everything. Copies you save as files are yours to look after.
+Old days are removed the next time something is counted.
+
+The helper's answers are kept so it does not have to sort the same video twice. Since there is no limit, they are also a list of videos you have opened. They only exist if you use the helper.
+
+Nothing you do in private windows is saved. Time spent there is kept in memory until the browser closes, so that limits work.
+
+## Deleting it
+
+The settings page has buttons for deleting the reasons, your own sorting ("Forget my choices") and the helper's answers ("Sort all videos again"). Removing the extension deletes everything. Copies you save as files are yours to look after.
 
 ## Sent to Ollama on your own computer
 

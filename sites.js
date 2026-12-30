@@ -7,7 +7,7 @@
 // Instagram: only the endless feeds. Messages, profiles and settings stay open.
 const FEEDS = { "instagram.com": /^\/($|reels?(\/|$)|explore(\/|$))/ };
 
-let shown = null; // null | "wait" | "enter" | "pause" | "block"
+let shown = null; // null | "wait" | "enter" | "pause" | "block" | "broken"
 
 const overlayUp = () => shown !== null;
 const mediaPlaying = () => [...document.querySelectorAll("video, audio")].some((media) => !media.paused);
@@ -63,13 +63,47 @@ function show(kind, site = {}) {
 
   const minutes = `${site.minutes} minute${site.minutes === 1 ? "" : "s"}`;
   const slide = slider(kind === "pause" ? `Slide for ${minutes} more` : `Slide for ${minutes}`, async () => {
-    await browser.runtime.sendMessage({ type: "siteOpen", host: location.hostname });
-    hide();
+    try {
+      await browser.runtime.sendMessage({ type: "siteOpen", host: location.hostname });
+      hide();
+    } catch {
+      showBroken();
+    }
   });
   slide.enable(true);
   drawOverlay(kind === "pause" ? "Time for a break." : "Do you want to be here?", hint, [today, slide.track, leave]);
   // Only the break fades in. On the way in, a fade would show the feed first.
   if (kind === "pause") document.getElementById("dt-overlay").classList.add("dt-fade-in");
+}
+
+// Without background.js there is no time to go by. Say so, and leave a way in.
+function showBroken() {
+  shown = "broken";
+  stopMedia();
+  const reload = element("button", "Reload the page");
+  reload.addEventListener("click", () => location.reload());
+  const slide = slider("Slide to go in without breaks", () => {
+    letIn = true;
+    hide();
+  });
+  slide.enable(true);
+  drawOverlay("Rumble Strip is not working here.", "",
+    [element("p", "It cannot keep track of the time right now. Reloading the page may help."), slide.track, reload]);
+}
+
+let failures = 0; // in a row
+let letIn = false; // the user went in although the breaks do not work
+
+async function tryCheck() {
+  try {
+    await check();
+    failures = 0;
+    letIn = false;
+  } catch (error) {
+    // One failure can be a slow start. Five seconds of them is a problem.
+    if (++failures === 5) console.warn("Rumble Strip: no contact with the timer", error);
+    if (failures >= 5 && !letIn && shown !== "broken") showBroken();
+  }
 }
 
 async function check() {
@@ -106,5 +140,5 @@ for (const type of ["wheel", "touchmove"]) {
 }
 
 if (isFeed(location.hostname)) show("wait");
-check().catch(() => {});
-setInterval(() => check().catch(() => {}), 1000);
+tryCheck();
+setInterval(tryCheck, 1000);
