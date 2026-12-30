@@ -50,4 +50,6 @@ Permissions:
 - `*://*.youtube.com/*`: the main function.
 - `*://*/*` (optional): requested one site at a time, when the user clicks Allow on a site in their list, or for the listed sites together with "Allow on all sites in both lists".
 
+Data collection is declared as "none" because no data leaves the user's computer for the developer or any third-party service. The AI is optional. If the user has installed Ollama, the title, channel, category, tags and start of the description of the opened video are sent to it at 127.0.0.1, where a local model sorts the video. The extension also requests video details from YouTube itself, on YouTube's own pages. If you consider the local Ollama connection to be data transmission, please tell us and we will add it as an optional data permission.
+
 Nothing is stored about activity in private windows. Time spent there is held in memory only. The code is not minified and has no dependencies.
