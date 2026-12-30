@@ -19,6 +19,32 @@ a[href^="/shorts"],
 .ytp-ce-element,
 ytd-miniplayer { display: none !important; }
 
+/* Clutter: comments */
+ytd-comments,
+#comment-teaser,
+ytd-engagement-panel-section-list-renderer[target-id="engagement-panel-comments-section"],
+/* Under the video, keep only Save (found by its icon) and Download. This hides
+   likes, Share, Ask, Hype and "..." without relying on translated labels. */
+ytd-watch-metadata #actions-inner > :not(#menu),
+ytd-watch-metadata #menu ytd-menu-renderer > :not(#top-level-buttons-computed, #flexible-item-buttons),
+ytd-watch-metadata #top-level-buttons-computed > :not(:has(path[d^="M19 2H5a2"])),
+ytd-watch-metadata #flexible-item-buttons > :not(ytd-download-button-renderer, :has(path[d^="M19 2H5a2"])),
+/* Notification bell in the top bar */
+ytd-notification-topbar-button-renderer,
+/* Subscriber count: under the video, in search results, on channel pages (en, nb).
+   Channel pages put the video count in the same text, so that goes too. */
+#owner-sub-count,
+ytd-channel-renderer #video-count,
+yt-page-header-renderer [aria-label*="subscriber"],
+yt-page-header-renderer [aria-label*="abonnent"],
+yt-page-header-renderer .ytContentMetadataViewModelLeadingIcon,
+/* Join button: under the video, on channel pages (en, nb) */
+#sponsor-button,
+yt-flexible-actions-view-model button[aria-label^="Join"],
+yt-flexible-actions-view-model button[aria-label^="Bli medlem"],
+/* Logo: top bar and menu */
+ytd-topbar-logo-renderer { display: none !important; }
+
 #dt-overlay {
   position: fixed; inset: 0; z-index: 2147483647;
   display: flex; align-items: center; justify-content: center;
