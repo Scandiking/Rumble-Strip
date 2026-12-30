@@ -1,0 +1,13 @@
+# Defang Tube
+
+## Setup (Windows 11)
+1. Install Ollama, then: `ollama pull qwen3.5:4b`
+2. Let the extension talk to Ollama. In PowerShell: `setx OLLAMA_ORIGINS "moz-extension://*"`
+   Then quit Ollama from the tray and start it again.
+   Note: this lets any installed Firefox/Waterfox extension use your Ollama.
+3. Waterfox: `about:debugging#/runtime/this-firefox` > Load Temporary Add-on > pick `manifest.json`.
+   Temporary add-ons disappear on restart.
+4. Permanent: `about:addons` > gear > Install Add-on From File > `defang-tube.xpi`.
+   If Waterfox refuses the unsigned file, get it signed as "unlisted" on addons.mozilla.org.
+
+Settings: `about:addons` > Defang Tube > Preferences.

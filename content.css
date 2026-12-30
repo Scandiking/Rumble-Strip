@@ -1,0 +1,29 @@
+/* Shorts */
+ytd-rich-shelf-renderer[is-shorts],
+ytd-reel-shelf-renderer,
+ytd-rich-section-renderer:has(a[href^="/shorts/"]),
+grid-shelf-view-model:has(a[href^="/shorts/"]),
+ytd-rich-item-renderer:has(a[href^="/shorts/"]),
+ytd-video-renderer:has(a[href^="/shorts/"]),
+yt-lockup-view-model:has(a[href^="/shorts/"]),
+ytd-guide-entry-renderer:has(a[title="Shorts"]),
+ytd-mini-guide-entry-renderer:has(a[href^="/shorts"]),
+/* Channel tab. The label is translated: "Shorts" (en), "Shorts-videoer" (nb). */
+yt-tab-shape[tab-title^="Shorts"],
+/* Catch-all: a Shorts link in a container we do not know yet. */
+a[href^="/shorts"],
+/* Bait: sidebar, end screens, miniplayer */
+#related,
+.ytp-endscreen-content,
+.ytp-fullscreen-grid,
+.ytp-ce-element,
+ytd-miniplayer { display: none !important; }
+
+#dt-overlay {
+  position: fixed; inset: 0; z-index: 2147483647;
+  display: flex; align-items: center; justify-content: center;
+  background: #0f0f0f; color: #fff; font: 16px sans-serif; text-align: center;
+}
+#dt-overlay h1 { font-size: 40px; margin-bottom: 16px; }
+#dt-overlay input { display: block; width: 360px; margin: 12px auto; padding: 10px; }
+#dt-overlay button { margin: 8px; padding: 10px 16px; cursor: pointer; }
