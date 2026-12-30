@@ -16,16 +16,12 @@ const DEFAULT_NUDGES = [
 ].join("\n");
 const DEFAULTS = {
   model: "qwen3.5:4b", budgetMinutes: 20, allowChannels: "", blockChannels: "", nudges: DEFAULT_NUDGES,
+  trustedChannels: DEFAULT_TRUSTED,
   mode: "auto" // auto: the speed test decides | model | ask
 };
 const SLOW_SECONDS = 5;
 async function getSettings() {
   return { ...DEFAULTS, ...(await browser.storage.local.get(Object.keys(DEFAULTS))) };
-}
-
-function listed(list, channel) {
-  const name = (channel || "").trim().toLowerCase();
-  return !!name && list.split("\n").some((line) => line.trim().toLowerCase() === name);
 }
 
 const OLLAMA = "http://127.0.0.1:11434";
@@ -116,18 +112,24 @@ async function classify(video) {
   if (listed(settings.blockChannels, video.channel)) return { verdict: "BLOCK" };
   if (listed(settings.allowChannels, video.channel)) return { verdict: "ALLOW" };
 
+  const { labels = [] } = await browser.storage.local.get("labels");
+  const own = labels.find((label) => label.id === video.id);
+  if (own) return { verdict: own.verdict, category: own.category };
   if ((await getStatus()).mode === "ask") return { verdict: "ASK" };
 
   const key = "v:" + video.id;
   const cached = (await browser.storage.local.get(key))[key];
   const version = classifierVersion(settings.model);
-  if (cached?.version === version) return { verdict: cached.verdict, category: cached.category };
+  // The cache holds the model's own verdict, so changes to the trusted list apply at once.
+  const trust = (answer) =>
+    applyLabels(applyTrust(answer, settings.trustedChannels, video.channel), labels, video);
+  if (cached?.version === version) return trust({ verdict: cached.verdict, category: cached.category });
 
   try {
     await ensureLoaded(settings.model);
     const answer = parseAnswer(await chat(settings.model, video, VERDICT_TIMEOUT));
     await browser.storage.local.set({ [key]: { ...answer, version } });
-    return answer;
+    return trust(answer);
   } catch (error) {
     // Fail to the gate, not open and not blocked. Not cached.
     return { verdict: "MIDDLE", error: String(error.message || error) };
@@ -137,17 +139,60 @@ async function classify(video) {
 const MAX_REASONS = 1000;
 let lastWrite = Promise.resolve(); // one write at a time, so tabs do not overwrite each other
 
-function saveReason(entry) {
+function change(key, initial, update) {
   const write = lastWrite.then(async () => {
-    const { reasons = [] } = await browser.storage.local.get("reasons");
-    reasons.push({ time: new Date().toISOString(), ...entry });
-    await browser.storage.local.set({ reasons: reasons.slice(-MAX_REASONS) });
+    const value = (await browser.storage.local.get(key))[key] ?? initial;
+    await browser.storage.local.set({ [key]: update(value) });
   });
   lastWrite = write.catch(() => {});
   return write;
 }
 
+function saveReason(entry) {
+  return change("reasons", [], (reasons) =>
+    [...reasons, { time: new Date().toISOString(), ...entry }].slice(-MAX_REASONS));
+}
+
+const MAX_LABELS = 500;
+const STATS_DAYS = 7;
+const dateKey = (daysAgo = 0) => {
+  const date = new Date();
+  date.setDate(date.getDate() - daysAgo);
+  return date.toLocaleDateString("sv-SE");
+};
+
+// Newest first, so the latest label wins.
+function saveLabel(entry) {
+  return change("labels", [], (labels) =>
+    [entry, ...labels.filter((label) => label.id !== entry.id)].slice(0, MAX_LABELS));
+}
+
+// kind is "watched" or "skipped". Seconds are kept per day and category.
+function addStats(kind, category, seconds) {
+  return change("stats", {}, (stats) => {
+    const oldest = dateKey(STATS_DAYS - 1);
+    const kept = Object.fromEntries(Object.entries(stats).filter(([day]) => day >= oldest));
+    const day = kept[dateKey()] ??= { watched: {}, skipped: {}, skippedCount: 0 };
+    day[kind][category] = (day[kind][category] || 0) + seconds;
+    if (kind === "skipped") day.skippedCount++;
+    return kept;
+  });
+}
+
+async function getDashboard(id) {
+  const { stats = {}, labels = [], usage } = await browser.storage.local.get(["stats", "labels", "usage"]);
+  return {
+    today: stats[dateKey()] || { watched: {}, skipped: {}, skippedCount: 0 },
+    week: Object.entries(stats).filter(([day]) => day >= dateKey(STATS_DAYS - 1)).map(([, day]) => day),
+    label: labels.find((label) => label.id === id)?.verdict,
+    used: usage?.date === dateKey() ? usage.seconds : 0
+  };
+}
+
 browser.runtime.onMessage.addListener((message) => {
+  if (message.type === "label") return saveLabel(message.entry);
+  if (message.type === "stats") return addStats(message.kind, message.category, message.seconds);
+  if (message.type === "dashboard") return getDashboard(message.id);
   if (message.type === "reason") return saveReason(message.entry);
   if (message.type === "classify") return classify(message.video);
   if (message.type === "settings") return getSettings();

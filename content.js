@@ -2,6 +2,8 @@
 
 let currentId = null;
 let currentVideo = null; // title and channel for the reason log
+let currentCategory = "other";
+let unsavedSeconds = 0; // watched, but not yet added to the statistics
 let state = "idle"; // idle | checking | blocked | gate | allowed | budgeted
 let budgetSeconds = 20 * 60;
 
@@ -56,6 +58,7 @@ function showOverlay(heading, ...children) {
   const home = element("button", "Go home");
   home.className = "dt-home";
   home.addEventListener("click", async () => {
+    await saveSkipped();
     await beforeHome?.();
     location.assign("/");
   });
@@ -67,6 +70,20 @@ function showOverlay(heading, ...children) {
     overlay.addEventListener(type, (event) => event.stopPropagation());
   }
   document.documentElement.append(overlay);
+}
+
+function sendStats(kind, seconds) {
+  return browser.runtime.sendMessage({ type: "stats", kind, category: currentCategory, seconds }).catch(() => {});
+}
+
+function saveWatched() {
+  if (unsavedSeconds) sendStats("watched", unsavedSeconds);
+  unsavedSeconds = 0;
+}
+
+async function saveSkipped() {
+  if (!["blocked", "gate"].includes(state) || currentVideo?.id !== currentId) return;
+  await sendStats("skipped", Math.max(0, currentVideo.seconds - (player()?.currentTime || 0)));
 }
 
 function block(id) {
@@ -169,6 +186,18 @@ async function gate(id, note, question = "Why are you watching this?") {
   beforeHome = () => reason() && save(id, "home", reason());
 }
 
+// Music gets a light gate: slide only. No reason, and no budget, since a mix can last an hour.
+function musicGate(id) {
+  state = "gate";
+  const slide = slider("Slide to listen", () => {
+    state = "allowed";
+    removeOverlay();
+    player()?.play();
+  });
+  slide.enable(true);
+  showOverlay("Music", element("p", "Is it on Spotify? Play it there instead."), slide.track);
+}
+
 // Used when the model is too slow or missing: the user judges the video instead.
 function ask(id) {
   state = "gate";
@@ -185,7 +214,7 @@ function ask(id) {
 }
 
 async function videoInfo(id) {
-  const info = { id, title: "", channel: "", description: "", category: "", tags: [] };
+  const info = { id, title: "", channel: "", description: "", category: "", tags: [], seconds: 0 };
   try {
     const html = await (await fetch(`${location.origin}/watch?v=${encodeURIComponent(id)}`)).text();
     const match = html.match(/ytInitialPlayerResponse\s*=\s*(\{.+?\})\s*;\s*(?:var\s|<\/script>)/s);
@@ -196,6 +225,7 @@ async function videoInfo(id) {
       channel: details.author,
       description: details.shortDescription,
       tags: details.keywords || [],
+      seconds: Number(details.lengthSeconds) || 0,
       category: data.microformat?.playerMicroformatRenderer?.category || ""
     });
   } catch {
@@ -256,6 +286,7 @@ async function check(id) {
   }
   await picking;
   if (id !== currentId) return; // user navigated away while we waited
+  currentCategory = result.category || "other";
   // No hint at all means the user has turned hints off.
   if (nudge && result.category === "serious_talk") {
     nudge = LISTEN_HINTS[Math.floor(Math.random() * LISTEN_HINTS.length)];
@@ -269,6 +300,8 @@ async function check(id) {
     block(id);
   } else if (result.verdict === "ASK") {
     ask(id);
+  } else if (result.category === "music") {
+    musicGate(id);
   } else {
     gate(id, result.error && `Classifier failed: ${result.error}`);
   }
@@ -283,7 +316,10 @@ function route() {
   const id = path === "/watch" ? new URLSearchParams(location.search).get("v")
     : path.startsWith("/live/") ? path.split("/")[2] : null;
   if (id === currentId) return;
+  saveWatched();
   currentId = id;
+  currentCategory = "other";
+  document.getElementById("dt-dashboard")?.remove();
   if (id) {
     check(id);
   } else {
@@ -308,6 +344,100 @@ function markShortsChips() {
   }
 }
 
+const CATEGORY_NAMES = {
+  howto: "how-to", course: "lectures", documentary: "documentaries", popular_science: "popular science",
+  news: "news", productivity: "productivity", style: "style", self_help: "self-help",
+  serious_talk: "talks", music: "music", entertainment: "entertainment", unsure: "unsorted",
+  feud: "feuds", conspiracy: "conspiracies", gossip: "gossip", gaming: "gaming", sport: "sport", talk_show: "celebrity shows",
+  challenge: "challenges", reaction: "reactions", brainrot: "brainrot", other: "unsorted"
+};
+
+function duration(seconds) {
+  const minutes = Math.round(seconds / 60);
+  if (minutes < 1) return "under a minute";
+  if (minutes < 60) return `${minutes} min`;
+  return `${Math.floor(minutes / 60)} h ${minutes % 60} min`;
+}
+
+function total(days, kind) {
+  const sums = {};
+  for (const day of days) {
+    for (const [category, seconds] of Object.entries(day[kind])) {
+      const name = CATEGORY_NAMES[category] || CATEGORY_NAMES.other;
+      sums[name] = (sums[name] || 0) + seconds;
+    }
+  }
+  const sorted = Object.entries(sums).sort((a, b) => b[1] - a[1]);
+  return { seconds: sorted.reduce((sum, [, seconds]) => sum + seconds, 0), sorted };
+}
+
+const LABELS = { ALLOW: "Allow", MIDDLE: "Middle", BLOCK: "Block" };
+
+function labelButtons(id, chosen) {
+  const row = element("div");
+  row.className = "dt-labels";
+  for (const [verdict, text] of Object.entries(LABELS)) {
+    const button = element("button", text);
+    button.setAttribute("aria-pressed", String(chosen === verdict));
+    button.addEventListener("click", async () => {
+      const { title = "", channel = "" } = currentVideo?.id === id ? currentVideo : {};
+      const entry = { id, title, channel, category: currentCategory, verdict, time: new Date().toISOString() };
+      await browser.runtime.sendMessage({ type: "label", entry });
+      drawDashboard();
+    });
+    row.append(button);
+  }
+  return row;
+}
+
+// Sits where YouTube shows recommendations. Text only and no running seconds,
+// so it does not pull attention away from the video.
+async function drawDashboard() {
+  const id = currentId;
+  const place = document.querySelector("ytd-watch-flexy #secondary-inner");
+  if (!place || !["allowed", "budgeted"].includes(state)) return;
+  const { today: day, week, label, used } = await browser.runtime.sendMessage({ type: "dashboard", id });
+  if (id !== currentId) return;
+
+  const panel = element("aside");
+  panel.id = "dt-dashboard";
+  const line = (text, className = "") => {
+    const node = element("p", text);
+    node.className = className;
+    panel.append(node);
+  };
+  line(`${Math.max(0, Math.ceil((budgetSeconds - used) / 60))} min left today`, "dt-big");
+  line(state === "budgeted" ? "This video is using it." : "This video does not use it.");
+  if (nudge) line(nudge, "dt-panel-nudge");
+
+  const watched = total([day], "watched");
+  line("Today", "dt-heading");
+  line(`Watched ${duration(watched.seconds)}` + (watched.sorted[0] ? `, mostly ${watched.sorted[0][0]}` : ""));
+  line(`Walked away from ${day.skippedCount} video${day.skippedCount === 1 ? "" : "s"}` +
+    (day.skippedCount ? `, up to ${duration(total([day], "skipped").seconds)}` : ""));
+
+  const skippedWeek = total(week, "skipped");
+  line("Last 7 days", "dt-heading");
+  line(`Watched ${duration(total(week, "watched").seconds)}`);
+  line(`Saved up to ${duration(skippedWeek.seconds)}`);
+  for (const [name, seconds] of skippedWeek.sorted.slice(0, 3)) line(`${name}: ${duration(seconds)}`, "dt-sub");
+
+  line("What should this video be?", "dt-heading");
+  panel.append(labelButtons(id, label));
+  line(label ? "Saved. Used from the next time you open it." : "Your answer also counts for similar videos from this channel.");
+
+  document.getElementById("dt-dashboard")?.remove();
+  place.prepend(panel);
+}
+
+let ticks = 0;
+function updateDashboard() {
+  const panel = document.getElementById("dt-dashboard");
+  const showing = ["allowed", "budgeted"].includes(state);
+  if (!showing) panel?.remove();
+  else if (!panel || ++ticks % 30 === 0) drawDashboard().catch(() => {});
+}
+
 let ticking = false;
 setInterval(async () => {
   route();
@@ -316,6 +446,8 @@ setInterval(async () => {
   document.querySelector('.ytp-autonav-toggle-button[aria-checked="true"]')?.click();
 
   const video = player();
+  if (["allowed", "budgeted"].includes(state) && video && !video.paused && ++unsavedSeconds >= 10) saveWatched();
+  updateDashboard();
   if (state !== "budgeted" || !video || video.paused || ticking) return;
   ticking = true;
   const seconds = (await usedSeconds()) + 1;

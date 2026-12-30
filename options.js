@@ -1,6 +1,6 @@
 "use strict";
 
-const fields = ["model", "budgetMinutes", "allowChannels", "blockChannels", "nudges", "mode"];
+const fields = ["model", "budgetMinutes", "allowChannels", "blockChannels", "nudges", "mode", "trustedChannels"];
 const byId = (id) => document.getElementById(id);
 
 browser.runtime.sendMessage({ type: "settings" }).then((settings) => {
@@ -19,6 +19,12 @@ byId("clear").addEventListener("click", async () => {
   const all = await browser.storage.local.get(null);
   await browser.storage.local.remove(Object.keys(all).filter((key) => key.startsWith("v:")));
   byId("status").textContent = "Cache cleared.";
+});
+
+byId("clearLabels").addEventListener("click", async () => {
+  const { labels = [] } = await browser.storage.local.get("labels");
+  await browser.storage.local.remove("labels");
+  byId("status").textContent = `Labels forgotten: ${labels.length}.`;
 });
 
 async function showSpeed() {

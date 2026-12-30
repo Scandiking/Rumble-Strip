@@ -15,7 +15,7 @@ Settings: `about:addons` > Defang Tube > Preferences.
 ## Testing the classifier
 Needs Node and a running Ollama.
 1. `node test/label.mjs` to label the 30 test videos by hand.
-2. `node test/run.mjs` to score them. The goal is 27 of 30.
+2. `node test/run.mjs` to score them. The goal is 27 of 30 on block or not, with none wrongly blocked.
 
 `node test/run.mjs tuning` scores the separate set used while writing the prompt.
 Do not change the prompt to fix single test videos, or the score stops meaning anything.

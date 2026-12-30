@@ -10,6 +10,8 @@ if (videos.length < all.length) console.log(`${all.length - videos.length} video
 if (!videos.length) process.exit(1);
 
 let correct = 0;
+let blockCorrect = 0;
+let wronglyBlocked = 0;
 const times = [];
 for (const video of videos) {
   const started = performance.now();
@@ -21,14 +23,19 @@ for (const video of videos) {
       signal: AbortSignal.timeout(300000)
     });
     if (!response.ok) throw new Error(`HTTP ${response.status} ${await response.text()}`);
-    answer = classifier.parseAnswer((await response.json()).message.content);
+    answer = classifier.applyTrust(
+      classifier.parseAnswer((await response.json()).message.content), classifier.DEFAULT_TRUSTED, video.channel);
   } catch (error) {
     answer = { verdict: "ERROR", category: error.message };
   }
   times.push(performance.now() - started);
+  const blocked = answer.verdict === "BLOCK";
+  if (answer.verdict !== "ERROR" && blocked === (video.label === "BLOCK")) blockCorrect++;
+  if (blocked && video.label !== "BLOCK") wronglyBlocked++;
   if (answer.verdict === video.label) correct++;
   else console.log(`Wanted ${video.label}, got ${answer.verdict} (${answer.category}): ${video.title} | ${video.channel}`);
 }
 times.sort((a, b) => a - b);
-console.log(`\n${set}: ${correct}/${videos.length} correct (${classifier.classifierVersion(model)})`);
+console.log(`\n${set}: block or not ${blockCorrect}/${videos.length} right, ${wronglyBlocked} wrongly blocked`);
+console.log(`Exact verdict: ${correct}/${videos.length} (${classifier.classifierVersion(model)})`);
 console.log(`Time per video: median ${(times[times.length >> 1] / 1000).toFixed(1)} s, slowest ${(times.at(-1) / 1000).toFixed(1)} s`);

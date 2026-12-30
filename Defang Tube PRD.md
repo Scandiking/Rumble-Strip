@@ -28,7 +28,9 @@ The video stays paused until it has a verdict. Sorting is by what the video give
 | Block | Brainrot, gossip, drama, feuds, conspiracies, reactions, gaming, money challenges | Modal: “Lol fuck you” |
 | Middle | News, popular science, productivity systems, style, self-help, podcasts and commentary on real subjects (health, science, politics), unsure | Type a reason, then spend from a 20 min daily budget |
 
-- Channel lists override the model.
+- The allow and block lists override the model.
+- Trusted channels play without a gate, unless the model blocks the video. An episode on food plays, one on a feud does not.
+- Music (songs, mixes, mashups) only needs “Slide to listen”: no reason and no budget.
 - News is Middle on purpose. It is rarely useful, and what truly matters reaches you through people.
 - Useful podcasts are Middle, not Allow. They are long and work just as well as audio elsewhere.
 - Talks about a real subject show a hint to listen on a walk or at the gym instead.
@@ -47,6 +49,14 @@ For PCs that are too slow for the model, or have no Ollama.
 - Channel lists still decide first, without asking.
 - Every gate ends with “Slide to watch” instead of a button, so watching never becomes a reflex.
 - Reasons and answers are saved in a local log that can be exported and cleared.
+
+## Dashboard
+
+A calm text panel to the right of the video, where YouTube shows recommendations. It never shows running seconds.
+
+- Minutes left today, an offline hint, time watched, and videos walked away from with their total length.
+- Three buttons to label the video Allow, Middle or Block. The label counts from the next visit, so it cannot be used to dodge the budget halfway through a video.
+- A label also covers the same kind of video from the same channel, except for kinds that are blocked. No model training, so each user gets their own rules.
 
 ## Categories and popup messages
 
@@ -152,7 +162,7 @@ English is the default. Norwegian appears when Waterfox or Firefox runs in Norwe
 ## Build order and acceptance
 
 1. **Shorts and bait removal.** Done when no Shorts appear on home, search, subscriptions or sidebar.
-2. **Classifier.** Done when 30 hand-labelled videos score at least 27 correct.
+2. **Classifier.** Done when 30 hand-labelled videos score at least 27 correct on block or not block, and no video the user wants is blocked.
 3. **Gate and budget.** Done when a blocked video cannot be played by keyboard, miniplayer or back button.
 4. **Speed.** Done when a warm-model verdict takes under 3 seconds.
 5. **Permanent install.** Done when the extension survives a Waterfox restart.

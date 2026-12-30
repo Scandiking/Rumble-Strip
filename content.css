@@ -80,3 +80,20 @@ ytd-masthead yt-searchbox * { border-radius: 0 !important; }
   background: #ffd54f; color: #000; font-size: 22px; touch-action: none;
 }
 #dt-overlay .dt-enabled .dt-thumb { cursor: grab; }
+
+/* Panel to the right of the video. Uses YouTube's own colours, so it follows dark mode. */
+#dt-dashboard {
+  margin-bottom: 24px; padding: 16px 20px; border-radius: 12px;
+  background: var(--yt-spec-badge-chip-background, #f2f2f2);
+  color: var(--yt-spec-text-secondary, #606060); font: 14px/1.5 Roboto, Arial, sans-serif;
+}
+#dt-dashboard p { margin: 0; }
+#dt-dashboard .dt-big { font-size: 24px; color: var(--yt-spec-text-primary, #0f0f0f); }
+#dt-dashboard .dt-panel-nudge { margin-top: 16px; font-size: 16px; color: var(--yt-spec-text-primary, #0f0f0f); }
+#dt-dashboard .dt-heading { margin-top: 16px; font-weight: 500; color: var(--yt-spec-text-primary, #0f0f0f); }
+#dt-dashboard .dt-sub { padding-left: 12px; }
+#dt-dashboard .dt-labels { display: flex; gap: 8px; margin: 8px 0; }
+#dt-dashboard button {
+  padding: 6px 14px; border: 1px solid currentColor; border-radius: 0; background: none; color: inherit; cursor: pointer;
+}
+#dt-dashboard button[aria-pressed="true"] { background: var(--yt-spec-text-primary, #0f0f0f); color: var(--yt-spec-base-background, #fff); }
