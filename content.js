@@ -23,6 +23,12 @@ function element(tag, text) {
   return node;
 }
 
+// Shown instead of the usual hint when the video is a talk about a real subject.
+const LISTEN_HINTS = [
+  "Could you listen to this on a walk instead?",
+  "Could you listen to this at the gym instead?"
+];
+
 let nudge = ""; // offline hint, the same on every screen for one video
 
 async function pickNudge() {
@@ -235,7 +241,7 @@ function showProgress() {
 async function check(id) {
   state = "checking";
   const progress = showProgress();
-  pickNudge();
+  const picking = pickNudge();
   let result;
   try {
     const video = await videoInfo(id);
@@ -248,7 +254,12 @@ async function check(id) {
   } finally {
     progress.stop();
   }
+  await picking;
   if (id !== currentId) return; // user navigated away while we waited
+  // No hint at all means the user has turned hints off.
+  if (nudge && result.category === "serious_talk") {
+    nudge = LISTEN_HINTS[Math.floor(Math.random() * LISTEN_HINTS.length)];
+  }
 
   if (result.verdict === "ALLOW") {
     state = "allowed";

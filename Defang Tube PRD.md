@@ -31,6 +31,7 @@ The video stays paused until it has a verdict. Sorting is by what the video give
 - Channel lists override the model.
 - News is Middle on purpose. It is rarely useful, and what truly matters reaches you through people.
 - Useful podcasts are Middle, not Allow. They are long and work just as well as audio elsewhere.
+- Talks about a real subject show a hint to listen on a walk or at the gym instead.
 - One podcast channel can get different verdicts: an episode on food is Middle, one on a feud is Block.
 - Shorts links redirect to the home page.
 - If Ollama is down or returns junk, the video goes to the Middle gate.
