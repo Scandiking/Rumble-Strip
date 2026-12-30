@@ -25,7 +25,7 @@ The video stays paused until it has a verdict. Sorting is by what the video give
 | Verdict | Examples | What happens |
 | --- | --- | --- |
 | Allow | How-to, courses and lectures, documentaries | Plays normally |
-| Block | Brainrot, gossip, drama, feuds, conspiracies, reactions, gaming, money challenges | Modal: “Lol fuck you” |
+| Block | Brainrot, gossip, drama, feuds, conspiracies, reactions, gaming, money challenges | Modal: “This is filler.” and a line, both editable |
 | Middle | News, popular science, productivity systems, style, self-help, podcasts and commentary on real subjects (health, science, politics), unsure | Type a reason, then spend from a 20 min daily budget |
 
 - The allow and block lists override the model.
@@ -49,6 +49,15 @@ For PCs that are too slow for the model, or have no Ollama.
 - Channel lists still decide first, without asking.
 - Every gate ends with “Slide to watch” instead of a button, so watching never becomes a reflex.
 - Reasons and answers are saved in a local log that can be exported and cleared.
+
+The card follows YouTube's light or dark theme, has at least 7:1 text contrast and uses three font sizes.
+
+## Old-school look
+
+- Sidebar: square buttons, no animation. Profile images are square everywhere.
+- No tags under the search box on home and search.
+- Video lists show one title and description per line. No thumbnails, channel name, views, date, length or menu.
+- YouTube's lists do not contain descriptions. They are fetched from YouTube for videos near the screen, without cookies.
 
 ## Other sites
 
@@ -78,9 +87,9 @@ The model returns a category as well as a verdict. Each category has its own pop
 | --- | --- | --- |
 | Social and dating self-help (Psych Diamond, Francesca Psychology) | Middle, max 1 video a day (proposed) | “You don’t need 10 tips. Look people in the eye and smile. What will you try?” |
 | Clothing and style | Middle | “Why this one?” |
-| Brainrot and gossip | Block | “Lol fuck you” |
+| Brainrot and gossip | Block | “This is filler.” and a line, both editable |
 | Commentary on a real subject | Middle | “Why this one?” |
-| Feuds and conspiracies | Block | “Lol fuck you” |
+| Feuds and conspiracies | Block | “This is filler.” and a line, both editable |
 
 “Wrong verdict” saves the correct category. The latest corrections are sent to the model as examples.
 

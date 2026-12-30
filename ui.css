@@ -10,6 +10,7 @@
 #dt-overlay h1 { font-size: 40px; margin: 0 0 16px; }
 #dt-overlay .dt-nudge { font-size: 24px; margin: 0 0 16px; color: #ffd54f; }
 #dt-overlay p { margin: 0; }
+#dt-overlay .dt-line { font-size: 24px; margin: 0 0 16px; }
 #dt-overlay input { box-sizing: border-box; width: 100%; padding: 14px 10px; }
 #dt-overlay h1, #dt-overlay h2, #dt-overlay p { font-family: sans-serif; line-height: 1.25; }
 #dt-overlay h1, #dt-overlay h2 { color: #fff; font-weight: bold; }

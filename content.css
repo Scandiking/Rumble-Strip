@@ -10,8 +10,6 @@ ytd-guide-entry-renderer:has(a[title="Shorts"]),
 ytd-mini-guide-entry-renderer:has(a[href^="/shorts"]),
 /* Channel tab. The label is translated: "Shorts" (en), "Shorts-videoer" (nb). */
 yt-tab-shape[tab-title^="Shorts"],
-/* Filter chip on the search page, marked by content.js. */
-yt-chip-cloud-chip-renderer[dt-shorts],
 /* Catch-all: a Shorts link in a container we do not know yet. */
 a[href^="/shorts"],
 /* Bait: sidebar, end screens, miniplayer */
@@ -56,19 +54,24 @@ ytd-topbar-logo-renderer { display: none !important; }
 ytd-masthead yt-searchbox,
 ytd-masthead yt-searchbox * { border-radius: 0 !important; }
 
-/* Panel to the right of the video. Uses YouTube's own colours, so it follows dark mode. */
+/* Panel to the right of the video. Own colours, switched by YouTube's dark flag: YouTube
+   renames its colour variables. Contrast is at least 7:1 (WCAG AAA) in both themes.
+   Three font sizes: 24, 16 and 14 px. */
 #dt-dashboard {
-  margin-bottom: 24px; padding: 16px 20px; border-radius: 12px;
-  background: var(--yt-spec-badge-chip-background, #f2f2f2);
-  color: var(--yt-spec-text-secondary, #606060); font: 14px/1.5 Roboto, Arial, sans-serif;
+  --dt-card: #f2f2f2; --dt-strong: #0f0f0f; --dt-text: #4a4a4a;
+  margin-bottom: 24px; padding: 16px 20px; border-radius: 0;
+  background: var(--dt-card); color: var(--dt-text); font: 14px/1.5 Roboto, Arial, sans-serif;
 }
-#dt-dashboard p { margin: 0; }
-#dt-dashboard .dt-big { font-size: 24px; color: var(--yt-spec-text-primary, #0f0f0f); }
-#dt-dashboard .dt-panel-nudge { margin-top: 16px; font-size: 16px; color: var(--yt-spec-text-primary, #0f0f0f); }
-#dt-dashboard .dt-heading { margin-top: 16px; font-weight: 500; color: var(--yt-spec-text-primary, #0f0f0f); }
+html[dark] #dt-dashboard { --dt-card: #272727; --dt-strong: #f1f1f1; --dt-text: #c0c0c0; }
+#dt-dashboard :is(p, h2) { margin: 0; font-size: inherit; }
+#dt-dashboard .dt-big { font-size: 24px; color: var(--dt-strong); }
+#dt-dashboard .dt-panel-nudge { margin-top: 16px; font-size: 16px; color: var(--dt-strong); }
+#dt-dashboard .dt-heading { margin-top: 16px; font-weight: 500; color: var(--dt-strong); }
 #dt-dashboard .dt-sub { padding-left: 12px; }
-#dt-dashboard .dt-labels { display: flex; gap: 8px; margin: 8px 0; }
+#dt-dashboard .dt-labels { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
 #dt-dashboard button {
-  padding: 6px 14px; border: 1px solid currentColor; border-radius: 0; background: none; color: inherit; cursor: pointer;
+  padding: 6px 14px; border: 1px solid currentColor; border-radius: 0; background: none; color: inherit;
+  font: inherit; cursor: pointer;
 }
-#dt-dashboard button[aria-pressed="true"] { background: var(--yt-spec-text-primary, #0f0f0f); color: var(--yt-spec-base-background, #fff); }
+#dt-dashboard button[aria-pressed="true"] { background: var(--dt-strong); color: var(--dt-card); }
+#dt-dashboard button:focus-visible { outline: 2px solid var(--dt-strong); outline-offset: 2px; }

@@ -37,9 +37,19 @@ const DEFAULT_SITES = [
   { host: "redtube.com", mode: "limit", adult: true },
   { host: "youporn.com", mode: "limit", adult: true }
 ];
+const DEFAULT_BLOCK_LINES = [
+  "It's your life. Make it worth living.",
+  "You are what you eat. You become what you watch.",
+  "Aim for action.",
+  "Don't compare yourself to others. Compare yourself to yesterday.",
+  "Do something today that you will remember.",
+  "They are living their life. You are watching it.",
+  "Will you remember this tomorrow?",
+  "Spend the time on something of your own."
+].join("\n");
 const DEFAULTS = {
   model: "qwen3.5:4b", budgetMinutes: 20, allowChannels: "", blockChannels: "", nudges: DEFAULT_NUDGES,
-  trustedChannels: DEFAULT_TRUSTED,
+  trustedChannels: DEFAULT_TRUSTED, blockTitle: "This is filler.", blockLines: DEFAULT_BLOCK_LINES,
   sites: DEFAULT_SITES, pauseMinutes: 5, showTime: "on", adultNudges: DEFAULT_ADULT_NUDGES,
   mode: "auto" // auto: the speed test decides | model | ask
 };

@@ -22,14 +22,23 @@ const LISTEN_HINTS = [
 ];
 
 let nudge = ""; // offline hint, the same on every screen for one video
+let blockTitle = "This is filler.";
+let blockLine = "";
+
+// A random line from a setting with one per line, not the same as last time.
+function pickLine(text, last) {
+  const all = text.split("\n").map((line) => line.trim()).filter(Boolean);
+  const fresh = all.filter((line) => line !== last);
+  const pool = fresh.length ? fresh : all;
+  return pool[Math.floor(Math.random() * pool.length)] || "";
+}
 
 async function pickNudge() {
   try {
-    const { nudges } = await browser.runtime.sendMessage({ type: "settings" });
-    const all = nudges.split("\n").map((line) => line.trim()).filter(Boolean);
-    const fresh = all.filter((line) => line !== nudge);
-    const pool = fresh.length ? fresh : all;
-    nudge = pool[Math.floor(Math.random() * pool.length)] || "";
+    const settings = await browser.runtime.sendMessage({ type: "settings" });
+    nudge = pickLine(settings.nudges, nudge);
+    blockLine = pickLine(settings.blockLines, blockLine);
+    blockTitle = settings.blockTitle.trim() || "This is filler.";
   } catch {
     return; // a missing hint must never get in the way of the gate
   }
@@ -69,7 +78,11 @@ function block(id) {
   state = "blocked";
   const appeal = element("button", "Wrong verdict");
   appeal.addEventListener("click", () => gate(id));
-  showOverlay("Lol fuck you", appeal);
+  showOverlay(blockTitle, appeal);
+  if (!blockLine) return;
+  const line = element("p", blockLine);
+  line.className = "dt-line";
+  document.querySelector("#dt-overlay h1").after(line);
 }
 
 async function save(id, outcome, reason) {
@@ -254,14 +267,6 @@ document.addEventListener("play", (event) => {
   if (mustPause() && event.target.closest?.("#movie_player")) event.target.pause();
 }, true);
 
-// The Shorts filter chip has no link or label, and CSS cannot match text.
-// YouTube reuses chip elements, so the mark must also come off again.
-function markShortsChips() {
-  for (const chip of document.querySelectorAll("yt-chip-cloud-chip-renderer")) {
-    chip.toggleAttribute("dt-shorts", /^shorts/i.test(chip.textContent.trim()));
-  }
-}
-
 const CATEGORY_NAMES = {
   howto: "how-to", course: "lectures", documentary: "documentaries", popular_science: "popular science",
   news: "news", productivity: "productivity", style: "style", self_help: "self-help",
@@ -294,6 +299,8 @@ const LABELS = { ALLOW: "Allow", MIDDLE: "Middle", BLOCK: "Block" };
 function labelButtons(id, chosen) {
   const row = element("div");
   row.className = "dt-labels";
+  row.setAttribute("role", "group");
+  row.setAttribute("aria-label", "What should this video be?");
   for (const [verdict, text] of Object.entries(LABELS)) {
     const button = element("button", text);
     button.setAttribute("aria-pressed", String(chosen === verdict));
@@ -319,8 +326,9 @@ async function drawDashboard() {
 
   const panel = element("aside");
   panel.id = "dt-dashboard";
+  panel.setAttribute("aria-label", "Defang Tube");
   const line = (text, className = "") => {
-    const node = element("p", text);
+    const node = element(className === "dt-heading" ? "h2" : "p", text);
     node.className = className;
     panel.append(node);
   };
@@ -344,8 +352,12 @@ async function drawDashboard() {
   panel.append(labelButtons(id, label));
   line(label ? "Saved. Used from the next time you open it." : "Your answer also counts for similar videos from this channel.");
 
-  document.getElementById("dt-dashboard")?.remove();
+  // The panel is replaced while in use, so keyboard focus must move to the new button.
+  const old = document.getElementById("dt-dashboard");
+  const focused = old ? [...old.querySelectorAll("button")].indexOf(document.activeElement) : -1;
+  old?.remove();
   place.prepend(panel);
+  if (focused >= 0) panel.querySelectorAll("button")[focused].focus({ preventScroll: true });
 }
 
 let ticks = 0;
@@ -359,7 +371,6 @@ function updateDashboard() {
 let ticking = false;
 setInterval(async () => {
   route();
-  markShortsChips();
   if (mustPause()) player()?.pause();
   document.querySelector('.ytp-autonav-toggle-button[aria-checked="true"]')?.click();
 

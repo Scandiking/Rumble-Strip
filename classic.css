@@ -1,0 +1,66 @@
+/* Old-school look: square, still, and video lists with only title and description. */
+
+/* Sidebar: square buttons, no movement */
+ytd-guide-renderer *,
+ytd-mini-guide-renderer * { border-radius: 0 !important; }
+tp-yt-app-drawer,
+tp-yt-app-drawer *,
+ytd-mini-guide-renderer,
+ytd-mini-guide-renderer *,
+ytd-page-manager { transition: none !important; animation: none !important; }
+
+/* Square profile images, everywhere */
+yt-img-shadow,
+yt-img-shadow img,
+#avatar,
+#avatar-btn,
+#avatar-btn *,
+yt-avatar-shape,
+yt-avatar-shape *,
+yt-decorated-avatar-view-model,
+yt-decorated-avatar-view-model * { border-radius: 0 !important; }
+
+/* Tags under the search box: home and search. "Latest / Popular" on channels stays. */
+ytd-browse[page-subtype="home"] ytd-feed-filter-chip-bar-renderer,
+ytd-search #chip-bar,
+/* Thumbnails, and the preview that plays when the mouse rests on a video */
+ytd-thumbnail,
+ytd-playlist-thumbnail,
+yt-thumbnail-view-model,
+yt-collection-thumbnail-view-model,
+.ytLockupViewModelContentImage,
+ytd-video-preview,
+/* Everything else around the title */
+.ytLockupMetadataViewModelAvatar,
+.ytLockupMetadataViewModelMetadata,
+.ytLockupMetadataViewModelMenuButton,
+.ytLockupViewModelHost > yt-touch-feedback-shape,
+ytd-video-renderer ytd-video-meta-block,
+ytd-video-renderer #channel-info,
+ytd-video-renderer #menu,
+ytd-video-renderer #badges,
+ytd-video-renderer .metadata-snippet-container,
+ytd-video-renderer .metadata-snippet-container-one-line,
+ytd-video-renderer #expandable-metadata,
+ytd-video-renderer #buttons,
+ytd-playlist-video-renderer ytd-video-meta-block { display: none !important; }
+
+/* One video per line */
+ytd-rich-grid-renderer { --ytd-rich-grid-items-per-row: 1 !important; }
+ytd-rich-grid-renderer > #contents { display: block !important; max-width: 900px; margin: 0 !important; padding: 16px 24px 0 !important; }
+ytd-rich-item-renderer { display: block !important; width: auto !important; max-width: none !important; margin: 0 0 20px !important; }
+ytd-video-renderer { margin: 0 0 20px !important; }
+/* Playlists, and the sideways rows on channel front pages */
+ytd-grid-renderer > #items,
+yt-horizontal-list-renderer #items { display: block !important; transform: none !important; max-width: 900px; }
+ytd-grid-renderer yt-lockup-view-model,
+yt-horizontal-list-renderer yt-lockup-view-model { display: block !important; width: auto !important; margin: 0 0 20px !important; padding: 0 !important; }
+yt-horizontal-list-renderer #left-arrow,
+yt-horizontal-list-renderer #right-arrow { display: none !important; }
+/* The blurred strip behind the tags would cover the first title */
+ytd-app #frosted-glass { height: 56px !important; }
+.dt-about {
+  margin: 4px 0 0; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
+  color: #606060; font: 14px/1.4 Roboto, Arial, sans-serif;
+}
+html[dark] .dt-about { color: #aaa; }
