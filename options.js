@@ -50,7 +50,7 @@ send("settings").then((settings) => {
   byId("showTime").checked = settings.showTime === "on";
   byId("force").checked = settings.mode === "model";
   document.querySelector(`[name="who"][value="${settings.mode === "ask" ? "me" : "computer"}"]`).checked = true;
-  document.querySelector(`[name="theme"][value="${settings.theme === "asphalt" ? "asphalt" : "flat"}"]`).checked = true;
+  setTheme(settings.theme === "asphalt" ? "asphalt" : "flat");
   settings.sites.forEach(addSiteRow);
   showSetup();
   setInterval(showSetup, 2000);
@@ -58,8 +58,14 @@ send("settings").then((settings) => {
 
 byId("showTime").addEventListener("change", () => save({ showTime: byId("showTime").checked ? "on" : "off" }));
 
-document.querySelectorAll('[name="theme"]').forEach((radio) =>
-  radio.addEventListener("change", () => save({ theme: radio.value })));
+function setTheme(theme) {
+  document.documentElement.dataset.dtTheme = theme;
+  document.querySelector(`[name="theme"][value="${theme}"]`).checked = true;
+}
+document.querySelectorAll('[name="theme"]').forEach((radio) => radio.addEventListener("change", () => {
+  setTheme(radio.value);
+  save({ theme: radio.value });
+}));
 
 // Who sorts. Stored as mode: ask (me) | auto (the AI, unless it is slow) | model (always the AI).
 async function saveMode() {
