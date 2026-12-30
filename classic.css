@@ -1,24 +1,26 @@
 /* Old-school look: square, still, and video lists with only title and description. */
 
-/* Sidebar: square buttons, no movement */
-ytd-guide-renderer *,
-ytd-mini-guide-renderer * { border-radius: 0 !important; }
+/* Square corners everywhere: video, player controls, buttons, menus, profile images. One rule
+   for all, since YouTube renames and adds rounded parts often. Loading circles and radio
+   buttons stay round, or they would look broken. */
+body :not(tp-yt-paper-spinner *, .ytp-spinner *, tp-yt-paper-radio-button *),
+body :not(tp-yt-paper-spinner *, .ytp-spinner *, tp-yt-paper-radio-button *)::before,
+body :not(tp-yt-paper-spinner *, .ytp-spinner *, tp-yt-paper-radio-button *)::after { border-radius: 0 !important; }
+
+/* Sidebar: no movement, and nothing lights up under the mouse. The page you are on stays marked. */
 tp-yt-app-drawer,
 tp-yt-app-drawer *,
+ytd-guide-renderer *,
 ytd-mini-guide-renderer,
 ytd-mini-guide-renderer *,
 ytd-page-manager { transition: none !important; animation: none !important; }
-
-/* Square profile images, everywhere */
-yt-img-shadow,
-yt-img-shadow img,
-#avatar,
-#avatar-btn,
-#avatar-btn *,
-yt-avatar-shape,
-yt-avatar-shape *,
-yt-decorated-avatar-view-model,
-yt-decorated-avatar-view-model * { border-radius: 0 !important; }
+:is(ytd-guide-renderer, ytd-mini-guide-renderer) :is(#interaction-layers, yt-light-touch-feedback-shape, yt-interaction, yt-touch-feedback-shape, tp-yt-paper-ripple) { display: none !important; }
+ytd-guide-entry-renderer:not([active]) tp-yt-paper-item,
+ytd-mini-guide-entry-renderer:not([aria-selected="true"]) { background: none !important; }
+/* YouTube also makes the entry and its icon grow a little. */
+:is(ytd-guide-renderer, ytd-mini-guide-renderer) * { scale: none !important; translate: none !important; }
+/* The keyboard still needs to show where it is. */
+:is(ytd-guide-renderer, ytd-mini-guide-renderer) a:focus-visible { outline: 2px solid currentColor !important; outline-offset: -2px; }
 
 /* Tags under the search box: home and search. "Latest / Popular" on channels stays. */
 ytd-browse[page-subtype="home"] ytd-feed-filter-chip-bar-renderer,
