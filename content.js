@@ -90,7 +90,7 @@ async function save(id, outcome, reason) {
   try {
     await browser.runtime.sendMessage({ type: "reason", entry: { id, title, channel, reason, outcome } });
   } catch (error) {
-    console.warn("Defang Tube: could not save the reason", error);
+    console.warn("Rumble Strip: could not save the reason", error);
   }
 }
 
@@ -326,7 +326,7 @@ async function drawDashboard() {
 
   const panel = element("aside");
   panel.id = "dt-dashboard";
-  panel.setAttribute("aria-label", "Defang Tube");
+  panel.setAttribute("aria-label", "Rumble Strip");
   const line = (text, className = "") => {
     const node = element(className === "dt-heading" ? "h2" : "p", text);
     node.className = className;

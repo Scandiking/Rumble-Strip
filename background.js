@@ -387,7 +387,7 @@ function registerSites() {
       css: [{ file: "ui.css" }],
       runAt: "document_start"
     }) : null;
-  }).catch((error) => console.warn("Defang Tube: could not start on other sites", error));
+  }).catch((error) => console.warn("Rumble Strip: could not start on other sites", error));
   return registering;
 }
 

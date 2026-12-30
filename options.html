@@ -2,23 +2,29 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width">
-<title>Defang Tube</title>
+<title>Rumble Strip</title>
 <link rel="icon" href="icon.svg">
 <link rel="stylesheet" href="options.css">
 <main>
 <header>
 <img src="icon.svg" alt="" width="56" height="56">
-<h1>Defang Tube</h1>
+<h1>Rumble Strip</h1>
 </header>
-<p>YouTube is built to keep you watching. Defang Tube puts a short stop in front of each video, so you choose what to watch instead of sliding from one video to the next. It also removes Shorts and recommendations.</p>
+<p>YouTube is built to keep you watching. Rumble Strip puts a short stop in front of each video, so you choose what to watch instead of sliding from one video to the next. It also removes Shorts and recommendations.</p>
 
 <section>
-<h2>What happens when you open a video</h2>
+<h2>Useful, in between or filler?</h2>
+<p>Every video is sorted as one of these three. That decides what happens when you open it.</p>
 <dl>
-<div><dt>Useful</dt><dd><b>Plays right away.</b> How to do something, lectures, documentaries.</dd></div>
-<div><dt>In between</dt><dd><b>You write why you want to watch it, then it plays.</b> News, podcasts, self-help, entertainment. These share a daily limit.</dd></div>
-<div><dt>Filler</dt><dd><b>Is stopped.</b> Pranks, drama, celebrity gossip, gaming, sport. If that was wrong, you can say so and watch it anyway.</dd></div>
+<div><dt>Useful</dt><dd>You learn something or get something done. How-to videos, lectures, documentaries. <b>Plays right away.</b></dd></div>
+<div><dt>In between</dt><dd>Can be worth it, but easy to watch too much of. News, podcasts, self-help, entertainment. <b>You write why you want to watch it, then it plays.</b> These share a daily limit.</dd></div>
+<div><dt>Filler</dt><dd>Mostly passes the time. Pranks, drama, celebrity gossip, gaming, sport. <b>Is stopped.</b></dd></div>
 </dl>
+<h3>You have the final word</h3>
+<p>The AI makes the first guess. If you see it differently, click <b>Useful</b>, <b>In between</b> or <b>Filler</b> next to the video. You can do that while you watch or when the video is over, and change your mind later.</p>
+<p>Your choice is used from the next time you open the video. It can also count for similar videos from the same channel.</p>
+<p>Was a video stopped by mistake? Click <b>This is not filler</b> and write why you want to watch it. The three buttons appear when it plays.</p>
+<p class="quiet">If you do not use the AI, you are asked “Does this seem useful to you?” before each video you have not sorted yet.</p>
 <p><label>Daily limit for in-between videos: <input id="budgetMinutes" type="number" min="0" max="1440" required> minutes</label></p>
 <p class="quiet">Music only asks you to slide a button, and does not use the limit.</p>
 </section>
@@ -34,7 +40,7 @@
 <details id="aiDetails">
 <summary>More about the AI</summary>
 <p><label>AI model<select id="model"></select></label></p>
-<p class="quiet">Models that are on this computer. Get others with Ollama. Defang Tube is tested with qwen3.5:4b.</p>
+<p class="quiet">Models that are on this computer. Get others with Ollama. Rumble Strip is tested with qwen3.5:4b.</p>
 <p><label class="check"><input id="force" type="checkbox"> Use the AI even if it is slow</label></p>
 <p><button id="speedTest">Test the speed again</button> <span id="speed"></span></p>
 <p><button id="clear">Sort all videos again</button> <span class="quiet">The AI remembers its answers. This makes it forget them.</span></p>
@@ -52,13 +58,20 @@
 <section>
 <h2>Other sites</h2>
 <p>TikTok, Instagram and similar sites are not sorted video by video. With <b>Breaks</b>, you slide a button to get in, and get a break every few minutes. You can always continue. <b>Closed</b> shuts the site completely.</p>
-<p>Defang Tube can only work on a site after you allow it there.</p>
+<p>Rumble Strip can only work on a site after you allow it there.</p>
+<p class="quiet">Drag ⠿ to change the order, or select it and use the up and down arrow keys.</p>
 <div id="sites"></div>
-<p><button id="addSite">Add a site</button> <button id="approveAll">Allow on all of these</button></p>
-<p id="private" class="notice" hidden>Defang Tube is not active in private windows. To change that, open the menu &gt; Add-ons and themes &gt; Defang Tube, and set “Run in Private Windows” to Allow.</p>
+<p><button id="addSite">Add a site</button></p>
+<details>
+<summary>Adult sites</summary>
+<p class="quiet">These share one timer and have their own messages. The statistics never say which of them you visited.</p>
+<div id="adultSites"></div>
+<p><button id="addAdultSite">Add an adult site</button></p>
+</details>
+<p><button id="approveAll">Allow on all sites in both lists</button></p>
+<p id="private" class="notice" hidden>Rumble Strip is not active in private windows. To change that, open the menu &gt; Add-ons and themes &gt; Rumble Strip, and set “Run in Private Windows” to Allow.</p>
 <p><label>A break every <input id="pauseMinutes" type="number" min="1" max="1440" required> minutes</label></p>
 <p><label class="check"><input id="showTime" type="checkbox"> Show time spent today in the corner of these sites</label></p>
-<p class="quiet">Sites marked “Adult” share one timer and have their own messages. The statistics never say which of them you visited.</p>
 </section>
 
 <section>
@@ -76,7 +89,7 @@
 
 <section>
 <h2>Your data</h2>
-<p>Your settings, answers and statistics are stored only on this computer. If you remove Defang Tube they are deleted, so save a copy first.</p>
+<p>Your settings, answers and statistics are stored only on this computer. If you remove Rumble Strip they are deleted, so save a copy first.</p>
 <p><button id="export">Save a copy</button> <button id="import">Load a copy</button><input id="importFile" type="file" accept=".json" hidden></p>
 <details>
 <summary>Reasons you have written</summary>
@@ -85,7 +98,7 @@
 </details>
 <details>
 <summary>Your own sorting</summary>
-<p>Next to a video you can choose Useful, In between or Filler yourself. Defang Tube remembers that for similar videos from the same channel.</p>
+<p>Next to a video you can choose Useful, In between or Filler yourself. Rumble Strip remembers that for similar videos from the same channel.</p>
 <p><button id="clearLabels">Forget my choices</button></p>
 </details>
 </section>

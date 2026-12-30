@@ -194,6 +194,12 @@ const originOf = (host) => `*://*.${host}/*`;
 function addSiteRow({ host = "", mode = "limit", adult = false } = {}) {
   const row = document.createElement("div");
   row.className = "site";
+  const handle = document.createElement("button");
+  handle.className = "handle";
+  handle.textContent = "⠿";
+  handle.title = "Drag to move";
+  handle.setAttribute("aria-label", `Move ${host || "new site"}. Use the up and down arrow keys.`);
+  makeMovable(row, handle);
   const name = document.createElement("input");
   name.value = host;
   name.placeholder = "example.com";
@@ -204,18 +210,12 @@ function addSiteRow({ host = "", mode = "limit", adult = false } = {}) {
     select.append(new Option(text, value, false, value === mode));
   }
   select.setAttribute("aria-label", "What to do on this site");
-  const label = document.createElement("label");
-  label.className = "check";
-  const check = document.createElement("input");
-  check.type = "checkbox";
-  check.checked = adult;
-  label.append(check, " Adult");
   const button = document.createElement("button");
   const status = document.createElement("span");
   const remove = document.createElement("button");
   remove.textContent = "Remove";
-  row.append(name, select, label, status, button, remove);
-  byId("sites").append(row);
+  row.append(handle, name, select, status, button, remove);
+  byId(adult ? "adultSites" : "sites").append(row);
 
   const refresh = async () => {
     const off = select.value === "off";
@@ -224,7 +224,7 @@ function addSiteRow({ host = "", mode = "limit", adult = false } = {}) {
     button.hidden = !!host && (off || allowed);
     status.textContent = host && !off && allowed ? "Active" : "";
   };
-  const store = () => saveSite({ host, mode: select.value, adult: check.checked });
+  const store = () => saveSite({ host, mode: select.value, adult });
   button.addEventListener("click", async () => {
     const wanted = host || cleanHost(name.value.trim());
     if (!wanted) {
@@ -236,22 +236,69 @@ function addSiteRow({ host = "", mode = "limit", adult = false } = {}) {
     host = wanted;
     name.value = host;
     name.readOnly = true;
+    handle.setAttribute("aria-label", `Move ${host}. Use the up and down arrow keys.`);
     await store();
+    await saveOrder();
     await asked?.catch(() => {});
     refresh();
   });
-  for (const input of [select, check]) {
-    input.addEventListener("change", async () => {
-      if (!host) return;
-      await store();
-      refresh();
-    });
-  }
+  select.addEventListener("change", async () => {
+    if (!host) return;
+    await store();
+    refresh();
+  });
   remove.addEventListener("click", async () => {
     row.remove();
     if (host) await saveSite({ host, removed: true });
   });
   refresh();
+}
+
+// Moves the neighbours past the dragged row, never the row itself: moving it would end the drag.
+function makeMovable(row, handle) {
+  let dragging = false;
+  let moved = false;
+  handle.addEventListener("pointerdown", (event) => {
+    if (event.button !== 0) return;
+    dragging = true;
+    moved = false;
+    handle.setPointerCapture(event.pointerId);
+    row.classList.add("dragging");
+  });
+  handle.addEventListener("pointermove", ({ clientY }) => {
+    if (!dragging) return;
+    const middle = (other) => other.getBoundingClientRect().top + other.offsetHeight / 2;
+    while (row.previousElementSibling && clientY < middle(row.previousElementSibling)) {
+      row.after(row.previousElementSibling);
+      moved = true;
+    }
+    while (row.nextElementSibling && clientY > middle(row.nextElementSibling)) {
+      row.before(row.nextElementSibling);
+      moved = true;
+    }
+  });
+  handle.addEventListener("lostpointercapture", () => {
+    dragging = false;
+    row.classList.remove("dragging");
+    if (moved) saveOrder();
+  });
+  handle.addEventListener("keydown", (event) => {
+    if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
+    event.preventDefault();
+    const up = event.key === "ArrowUp";
+    const other = up ? row.previousElementSibling : row.nextElementSibling;
+    if (!other) return;
+    if (up) row.after(other);
+    else row.before(other);
+    saveOrder();
+  });
+}
+
+async function saveOrder() {
+  const { sites } = await browser.runtime.sendMessage({ type: "settings" });
+  const order = [...document.querySelectorAll(".site input")].map((input) => input.value);
+  sites.sort((a, b) => order.indexOf(a.host) - order.indexOf(b.host));
+  await save({ sites });
 }
 
 async function saveSite(site) {
@@ -282,6 +329,7 @@ byId("approveAll").addEventListener("click", async () => {
 });
 
 byId("addSite").addEventListener("click", () => addSiteRow());
+byId("addAdultSite").addEventListener("click", () => addSiteRow({ adult: true }));
 
 browser.extension.isAllowedIncognitoAccess().then((allowed) => { byId("private").hidden = allowed; });
 
@@ -301,12 +349,14 @@ async function showReasons() {
 showReasons();
 
 byId("exportReasons").addEventListener("click", async () => {
-  download("defang-tube-reasons.json", await getReasons());
+  download("rumble-strip-reasons.json", await getReasons());
 });
 
 // Backup. Remembered answers and the speed test belong to this computer and are left out.
 const BACKUP_KEYS = [...TEXTS, ...NUMBERS, "model", "mode", "showTime", "sites", "labels", "reasons", "stats", "siteStats", "usage"];
 const LIST_KEYS = ["sites", "labels", "reasons"];
+// Copies saved before the rename from Defang Tube still load.
+const BACKUP_APPS = ["rumble-strip", "defang-tube"];
 
 function download(name, data) {
   const link = document.createElement("a");
@@ -317,7 +367,7 @@ function download(name, data) {
 }
 
 byId("export").addEventListener("click", async () => {
-  download("defang-tube-backup.json", { app: "defang-tube", data: await browser.storage.local.get(BACKUP_KEYS) });
+  download("rumble-strip-backup.json", { app: "rumble-strip", data: await browser.storage.local.get(BACKUP_KEYS) });
 });
 
 byId("import").addEventListener("click", () => byId("importFile").click());
@@ -327,7 +377,7 @@ byId("importFile").addEventListener("change", async () => {
   if (!file) return;
   try {
     const { app, data } = JSON.parse(await file.text());
-    if (app !== "defang-tube" || typeof data !== "object" || !data) throw new Error("not a Defang Tube backup");
+    if (!BACKUP_APPS.includes(app) || typeof data !== "object" || !data) throw new Error("not a Rumble Strip backup");
     const values = Object.fromEntries(BACKUP_KEYS.filter((key) => key in data).map((key) => [key, data[key]]));
     for (const key of LIST_KEYS) {
       if (key in values && !Array.isArray(values[key])) throw new Error(`"${key}" is damaged`);

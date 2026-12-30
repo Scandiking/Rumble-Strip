@@ -19,7 +19,7 @@ async function fetchDescription(id) {
     const { videoDetails } = await response.json();
     return (videoDetails?.shortDescription || "").replace(/\s+/g, " ").trim().slice(0, 400);
   } catch (error) {
-    console.warn("Defang Tube: no description", error);
+    console.warn("Rumble Strip: no description", error);
     return "";
   }
 }

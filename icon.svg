@@ -1,5 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 900">
-  <!-- The Defang logo, same path as the launcher's Android icon -->
-  <rect width="900" height="900" fill="#0a0a0a"/>
-  <path transform="translate(194 100)" fill="#f5f5f5" d="M48,0 L462,0 Q512,0 508,50 C503,92 476,132 432,153 Q423,155 410,156 L190,156 Q158,158 154,178 Q153,197 170,202 L320,203 C358,203 374,218 374,242 C374,266 358,281 320,283 L172,285 Q156,287 154,306 Q153,323 168,335 L222,337 C256,339 277,353 277,377 C277,389 272,398 267,407 L66,688 Q56,700 40,700 Q2,700 0,660 L0,48 Q0,0 48,0 Z"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">
+  <!-- An R made of a lane line and a rumble strip. Strokes are 13 wide, gaps are 4. -->
+  <rect width="96" height="96" rx="18" fill="#000"/>
+  <g fill="#fff">
+    <path d="M20 14H33V82H20Z"/>
+    <path d="M37 14H56A19.5 19.5 0 0 1 56 53H37V40H56A6.5 6.5 0 0 0 56 27H37Z"/>
+    <path d="M40.38 57H57.02L61.56 62.67H44.91ZM48.11 66.67H64.76L69.29 72.33H52.64ZM55.84 76.33H72.49L77.02 82H60.38Z"/>
+  </g>
 </svg>

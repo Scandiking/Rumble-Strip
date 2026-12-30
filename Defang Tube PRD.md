@@ -1,10 +1,10 @@
-# Defang Tube PRD
+# Rumble Strip PRD
 
 29\. des. 2026 · @Scandiking
 
 ## Problem and goal
 
-YouTube eats time through 30-second hopping. Ad-blocker filters have not kept Shorts away. Defang Tube removes Shorts and puts a content-aware gate in front of every other video.
+YouTube eats time through 30-second hopping. Ad-blocker filters have not kept Shorts away. Rumble Strip removes Shorts and puts a content-aware gate in front of every other video.
 
 Proposed success test after two weeks: no Shorts watched, extension still enabled, fewer than 1 in 10 verdicts wrong.
 

@@ -1,10 +1,13 @@
 {
   "manifest_version": 2,
-  "name": "Defang Tube",
+  "name": "Rumble Strip",
   "version": "0.5.0",
-  "description": "Kills Shorts and gates YouTube videos with a local LLM.",
+  "description": "A pause before the next video. Removes Shorts, sorts YouTube with AI on your own computer, and adds breaks on other sites.",
   "icons": { "48": "icon.svg", "96": "icon.svg" },
-  "browser_specific_settings": { "gecko": { "id": "defang-tube@local" } },
+  "browser_specific_settings": { "gecko": {
+    "id": "rumble-strip@scandiking",
+    "data_collection_permissions": { "required": ["none"] }
+  } },
   "permissions": ["storage", "webRequest", "webRequestBlocking", "*://*.youtube.com/*", "http://127.0.0.1/*"],
   "optional_permissions": ["*://*/*"],
   "background": { "scripts": ["classifier.js", "background.js"] },
