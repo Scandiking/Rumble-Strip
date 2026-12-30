@@ -64,7 +64,16 @@ function showOverlay(heading, ...children) {
   });
   const hint = element("p", nudge);
   hint.className = "dt-nudge";
-  box.append(element("h1", heading), hint, ...children, home);
+  // Text to the left, everything you can click or fill in to the right.
+  const text = element("div");
+  text.className = "dt-text";
+  const controls = element("div");
+  controls.className = "dt-controls";
+  const isText = (child) => child.matches("p, h2");
+  text.append(element("h1", heading), hint, ...children.filter(isText));
+  controls.append(...children.filter((child) => !isText(child)), home);
+  box.className = "dt-box";
+  box.append(text, controls);
   overlay.append(box);
   for (const type of ["keydown", "keyup", "keypress"]) {
     overlay.addEventListener(type, (event) => event.stopPropagation());
@@ -106,7 +115,7 @@ async function save(id, outcome, reason) {
 function slider(label, onDone) {
   const track = element("div");
   track.className = "dt-slider";
-  const thumb = element("div", "\u2192");
+  const thumb = element("div");
   thumb.className = "dt-thumb";
   thumb.tabIndex = 0;
   thumb.setAttribute("role", "slider");
