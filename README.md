@@ -1,22 +1,144 @@
+<div align="center">
+
+<img src="icons/icon-128.png" width="72" alt="Rumble Strip logo: an R made of a lane line and a rumble strip">
+
 # Rumble Strip
 
-## Setup (Windows 11)
-1. Install the extension (below). Its settings page opens and guides you through the rest:
-   installing Ollama from https://ollama.com and downloading the model with a button.
-   Without Ollama it still works: you are asked about each video.
-   `OLLAMA_ORIGINS` is not needed. The extension removes the Origin header from its own requests.
-2. Temporary, in Waterfox: `about:debugging#/runtime/this-firefox` > Load Temporary Add-on > pick `manifest.json`.
-   Temporary add-ons disappear on restart.
-3. Permanent: `about:addons` > gear > Install Add-on From File > `rumble-strip-0.5.0.xpi`.
-   Then restart Waterfox. This matters most if a temporary copy is loaded: it keeps running until the restart. Tested in Waterfox 6.7.11, which accepts the unsigned file.
-   If Waterfox refuses the unsigned file, get it signed as "unlisted" on addons.mozilla.org.
+**A Firefox extension that wakes you up before the next video.**
 
-Settings: `about:addons` > Rumble Strip > Preferences.
+[![License: GPL v3](https://img.shields.io/badge/license-GPLv3-blue)](LICENSE)
+![Firefox 140 or later](https://img.shields.io/badge/Firefox-140%2B-orange)
 
-## Testing the classifier
+</div>
+
+The grooves along the edge of a motorway do not stop your car. They make enough noise that you notice where you are heading. Rumble Strip does that for YouTube: Shorts and recommendations are gone, and every video you open has to answer one question first. Is this useful, or is it filler?
+
+The sorting is done by a small AI on your own computer, or by you. There is no account and no server.
+
+![The filler screen: "This is filler. Aim for action. Have you been outside today?"](assets/filler.png)
+
+<details>
+<summary><b>Table of contents</b></summary>
+
+- [What happens when you open a video](#what-happens-when-you-open-a-video)
+- [What else it does](#what-else-it-does)
+- [Install](#install)
+- [Setting up the AI](#setting-up-the-ai)
+- [Privacy](#privacy)
+- [FAQ](#faq)
+- [Development](#development)
+- [License](#license)
+
+</details>
+
+## What happens when you open a video
+
+The video stays paused until it is sorted.
+
+| Sorted as | For example | What happens |
+|:---|:---|:---|
+| **Useful** | How-to videos, lectures, documentaries | Plays right away |
+| **In between** | News, podcasts, self-help, entertainment | You write why you want to watch it, then slide to play. These videos share a daily limit of 20 minutes |
+| **Filler** | Pranks, drama, celebrity gossip, gaming, sport | Is stopped |
+
+Videos are sorted by subject, never by political side. Music only needs a slide, and does not use the limit.
+
+You have the final word. Every filler screen has a **This is not filler** button, and next to each video you can mark it as Useful, In between or Filler. Your choice counts from the next time you open the video, and can also count for similar videos from the same channel.
+
+| In between | Without the AI |
+|:---:|:---:|
+| <img src="assets/in-between.png" alt="The in-between screen asks why you are watching, with a slider and the minutes left today"> | <img src="assets/ask-me.png" alt="Without the AI you see the title and description, and are asked: Does this seem useful to you?"> |
+
+## What else it does
+
+**On YouTube**
+- Removes Shorts, recommendations, end screens, autoplay, comments and the notification bell.
+- Turns video lists into plain text: one title and a description per line, no thumbnails.
+- Shows a quiet panel next to the video with minutes left, time watched and videos you walked away from.
+- Has lists for channels that always play, or are always stopped.
+
+**On other sites**
+
+TikTok, Instagram and any site you add can have **Breaks**: slide to get in, then a pause every five minutes. You can always continue. **Closed** shuts a site completely. On Instagram only the feed, Reels and Explore are affected, so messages stay open. Rumble Strip works on a site only after you allow it there.
+
+![The break screen: "Time for a break. Here today: 25 min."](assets/break.png)
+
+You can change the limits, the sites and nearly all the messages in the settings.
+
+## Install
+
+Rumble Strip needs Firefox 140 or later, or a browser built on it. It is made and used in Waterfox on Windows 11.
+
+It is not on addons.mozilla.org yet. Until then:
+
+- **Firefox:** download this repository, open `about:debugging#/runtime/this-firefox`, choose **Load Temporary Add-on** and pick `manifest.json`. It is removed when Firefox closes.
+- **Waterfox:** build the `.xpi` file ([see below](#build)). Then open `about:addons`, click the gear and choose **Install Add-on From File**.
+
+Click the icon in the toolbar to open the settings.
+
+## Setting up the AI
+
+This is optional. Without it, you are asked "Does this seem useful to you?" before each video.
+
+1. Install [Ollama](https://ollama.com/download), a free program that runs AI models on your computer.
+2. Open the Rumble Strip settings and click **Download the AI** (3.3 GB).
+
+The settings page tests the speed by itself. If a video takes more than five seconds to sort, Rumble Strip asks you instead. The default model is `qwen3.5:4b`, developed with a graphics card with 8 GB of memory in mind.
+
+## Privacy
+
+What you watch, the reasons you write and your statistics stay on your computer. There is no analytics, and what you watch in private windows is not saved. Cloud models in Ollama are refused. The details are in [PRIVACY.md](PRIVACY.md).
+
+## FAQ
+
+**Why not just block YouTube?**
+Because some of it is worth watching. The lecture and the washing machine repair live on the same site as the prank compilation. A blocker treats them alike, so sooner or later you turn it off.
+
+**Can I get around it?**
+Easily. It is your browser, and you can remove the extension in two clicks. The point is to make you notice the choice, not to take it away.
+
+**The AI got it wrong. What now?**
+Click **This is not filler**, or change the sorting next to the video. If the AI does not answer at all, the video is treated as In between, so nothing is stopped because of an error.
+
+**YouTube changed and something is showing again.**
+That will happen from time to time. Please [open an issue](https://github.com/Scandiking/Rumble-Strip/issues/new) and say which page you were on.
+
+**Is there something like this for my phone?**
+Yes. [Defang](https://github.com/Scandiking/Defang) is an Android launcher built on the same idea.
+
+## Development
+
+Plain JavaScript and CSS. No dependencies and no build step beyond zipping the files.
+
+| File | Does |
+|:---|:---|
+| `background.js` | Settings, storage, timers and the connection to Ollama |
+| `classifier.js` | The prompt, the categories and the rules around them |
+| `content.js`, `content.css` | The stop screens and the panel on YouTube, and what is hidden there |
+| `classic.js`, `classic.css` | Video lists as plain text |
+| `sites.js` | Breaks on other sites |
+| `ui.js`, `ui.css` | The stop screen and slider, shared by all sites |
+| `options.*` | The settings page |
+
+### Build
+
+With [7-Zip](https://www.7-zip.org/) on your path:
+
+```sh
+7z a -tzip rumble-strip.xpi manifest.json icon.svg LICENSE *.js *.css options.html
+```
+
+Check the result with Mozilla's linter: `npx web-ext lint --source-dir rumble-strip.xpi`.
+
+### Testing the classifier
+
 Needs Node and a running Ollama.
-1. `node test/label.mjs` to label the 30 test videos by hand.
-2. `node test/run.mjs` to score them. The goal is 27 of 30 on block or not, with none wrongly blocked.
 
-`node test/run.mjs tuning` scores the separate set used while writing the prompt.
-Do not change the prompt to fix single test videos, or the score stops meaning anything.
+1. `node test/label.mjs` lets you label the 30 test videos by hand.
+2. `node test/run.mjs` scores the model against your labels. The goal is 27 of 30, with nothing useful blocked.
+
+`node test/run.mjs tuning` scores the separate set used while writing the prompt. Do not change the prompt to fix single test videos, or the score stops meaning anything.
+
+## License
+
+[GPLv3](LICENSE)

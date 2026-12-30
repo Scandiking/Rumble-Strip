@@ -1,0 +1,53 @@
+# addons.mozilla.org listing
+
+Upload at https://addons.mozilla.org/developers/addon/submit/ and choose **On this site**. Platform: Firefox for desktop only.
+
+| Field | Value |
+|:---|:---|
+| Name | Rumble Strip |
+| Source code needed? | No. Nothing is minified or generated |
+| License | GNU General Public License v3.0 |
+| Support website | https://github.com/Scandiking/Rumble-Strip/issues |
+| Privacy policy | Paste `PRIVACY.md` |
+| Screenshots | The `.png` files in this folder |
+
+## Summary
+
+A pause before the next video. Removes Shorts and recommendations, sorts YouTube videos with an AI on your own computer (or asks you), and adds breaks on other sites.
+
+## Description
+
+Rumble Strip puts a short stop in front of each YouTube video, so you choose what to watch instead of sliding from one video to the next.
+
+Every video is sorted before it plays:
+
+- Useful (how-to, lectures, documentaries): plays right away.
+- In between (news, podcasts, entertainment): you write why you want to watch it. These share a daily limit.
+- Filler (pranks, drama, gossip, gaming, sport): is stopped. You can overrule it.
+
+What changes on YouTube: Shorts, recommendations, end screens, autoplay, comments, the notification bell and some buttons are removed. Video lists show titles and descriptions without thumbnails.
+
+Other sites: TikTok, Instagram and sites you add can have a break every few minutes, or be closed. This works only on sites you allow. The list has a separate section for adult sites.
+
+The AI is optional. It needs Ollama, a free separate program, a 3.3 GB download and a fairly powerful computer. Without it you are asked "Does this seem useful to you?" instead.
+
+Privacy: no account, no analytics, no server. If you use the AI, the title, channel, category, tags and start of the description of videos you open are sent to Ollama on your own computer. Descriptions are fetched from YouTube.
+
+## Notes for reviewers
+
+No account or Ollama is needed to test. Without Ollama the extension asks the user about each video.
+
+1. Install. The settings page opens. Under "Who sorts the videos?", choose "Me".
+2. Open any YouTube video. It stays paused behind "Does this seem useful to you?". Choose Yes, write at least 15 characters and drag the slider to the end. The video plays.
+3. Open youtube.com/shorts. You are sent to the home page.
+4. In the settings, click Allow next to tiktok.com, then open tiktok.com. A slider is shown first, and again after five minutes of use.
+
+To test the AI: install Ollama from ollama.com, then click "Download the AI" in the settings.
+
+Permissions:
+- `http://127.0.0.1/*`: talks to Ollama on the user's own computer. Cloud models are refused.
+- `webRequest`, `webRequestBlocking`: one listener, limited to `http://127.0.0.1/*` and to requests from this extension. It removes the Origin header, because Ollama rejects extension origins unless the user sets an environment variable. No other traffic is read or changed.
+- `*://*.youtube.com/*`: the main function.
+- `*://*/*` (optional): requested one site at a time, when the user clicks Allow on a site in their list, or for the listed sites together with "Allow on all sites in both lists".
+
+Nothing is stored about activity in private windows. Time spent there is held in memory only. The code is not minified and has no dependencies.
