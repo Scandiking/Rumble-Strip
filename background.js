@@ -63,7 +63,10 @@ const DEFAULT_NUDGES = [
   "Play hide and seek. You are not too old.",
   "Hold a pub quiz at home.",
   "Take some friends to a flea market.",
-  "Throw a party. You don't need a reason."
+  "Throw a party. You don't need a reason.",
+  "Find a quiz night. Go every week. Talk to everyone.",
+  "Look people in the eyes. It feels like staring. It isn't.",
+  "Be a regular somewhere."
 ].join("\n");
 const DEFAULT_ADULT_NUDGES = [
   "You are using this as a replacement for the real thing.",
