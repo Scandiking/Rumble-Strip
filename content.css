@@ -10,6 +10,8 @@ ytd-guide-entry-renderer:has(a[title="Shorts"]),
 ytd-mini-guide-entry-renderer:has(a[href^="/shorts"]),
 /* Channel tab. The label is translated: "Shorts" (en), "Shorts-videoer" (nb). */
 yt-tab-shape[tab-title^="Shorts"],
+/* Filter chip on the search page, marked by content.js. */
+yt-chip-cloud-chip-renderer[dt-shorts],
 /* Catch-all: a Shorts link in a container we do not know yet. */
 a[href^="/shorts"],
 /* Bait: sidebar, end screens, miniplayer */
@@ -42,8 +44,17 @@ yt-page-header-renderer .ytContentMetadataViewModelLeadingIcon,
 #sponsor-button,
 yt-flexible-actions-view-model button[aria-label^="Join"],
 yt-flexible-actions-view-model button[aria-label^="Bli medlem"],
+/* Create button. "Sign in" sits in the same place but is a link, not a button. */
+ytd-masthead #buttons ytd-button-renderer:not(:has(a)),
+ytd-masthead #buttons ytd-topbar-menu-button-renderer:has([aria-label="Create"], [aria-label="Opprett"]),
+/* Voice search */
+#voice-search-button,
 /* Logo: top bar and menu */
 ytd-topbar-logo-renderer { display: none !important; }
+
+/* Square search bar */
+ytd-masthead yt-searchbox,
+ytd-masthead yt-searchbox * { border-radius: 0 !important; }
 
 #dt-overlay {
   position: fixed; inset: 0; z-index: 2147483647;

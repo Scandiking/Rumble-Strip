@@ -289,9 +289,18 @@ document.addEventListener("play", (event) => {
   if (mustPause() && event.target.closest?.("#movie_player")) event.target.pause();
 }, true);
 
+// The Shorts filter chip has no link or label, and CSS cannot match text.
+// YouTube reuses chip elements, so the mark must also come off again.
+function markShortsChips() {
+  for (const chip of document.querySelectorAll("yt-chip-cloud-chip-renderer")) {
+    chip.toggleAttribute("dt-shorts", /^shorts/i.test(chip.textContent.trim()));
+  }
+}
+
 let ticking = false;
 setInterval(async () => {
   route();
+  markShortsChips();
   if (mustPause()) player()?.pause();
   document.querySelector('.ytp-autonav-toggle-button[aria-checked="true"]')?.click();
 
