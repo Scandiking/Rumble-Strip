@@ -13,7 +13,7 @@
 
 The grooves along the edge of a motorway do not stop your car. They make enough noise that you notice where you are heading. Rumble Strip does that for YouTube: Shorts and recommendations are gone, and every video you open has to answer one question first. Is this useful, or is it filler?
 
-The sorting is done by a small AI on your own computer, or by you. There is no account and no server.
+You do the sorting. There is no account, no subscription and no server. If you get tired of answering, an [optional helper](#the-optional-helper) on your own computer can do it for you.
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="assets/filler_dark.png"><img src="assets/filler.png" alt="The filler screen: &quot;This is filler. Aim for action. Have you been outside today?&quot;"></picture>
 
@@ -23,7 +23,7 @@ The sorting is done by a small AI on your own computer, or by you. There is no a
 - [What happens when you open a video](#what-happens-when-you-open-a-video)
 - [What else it does](#what-else-it-does)
 - [Install](#install)
-- [Setting up the AI](#setting-up-the-ai)
+- [The optional helper](#the-optional-helper)
 - [Privacy](#privacy)
 - [FAQ](#faq)
 - [Development](#development)
@@ -33,7 +33,7 @@ The sorting is done by a small AI on your own computer, or by you. There is no a
 
 ## What happens when you open a video
 
-The video stays paused until it is sorted.
+The video stays paused, and you are asked: "Does this seem useful to you?" If you have turned on the helper, it sorts the video for you:
 
 | Sorted as | For example | What happens |
 |:---|:---|:---|
@@ -45,9 +45,9 @@ Videos are sorted by subject, never by political side. Music only needs a slide,
 
 You have the final word. Every filler screen has a **This is not filler** button, and next to each video you can mark it as Useful, In between or Filler. Your choice counts from the next time you open the video, and can also count for similar videos from the same channel.
 
-| In between | Without the AI |
+| In between | The question |
 |:---:|:---:|
-| <picture><source media="(prefers-color-scheme: dark)" srcset="assets/in-between_dark.png"><img src="assets/in-between.png" alt="The in-between screen asks why you are watching, with a slider and the minutes left today"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="assets/ask-me_dark.png"><img src="assets/ask-me.png" alt="Without the AI you see the title and description, and are asked: Does this seem useful to you?"></picture> |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="assets/in-between_dark.png"><img src="assets/in-between.png" alt="The in-between screen asks why you are watching, with a slider and the minutes left today"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="assets/ask-me_dark.png"><img src="assets/ask-me.png" alt="You see the title and description, and are asked: Does this seem useful to you?"></picture> |
 
 ## What else it does
 
@@ -56,6 +56,12 @@ You have the final word. Every filler screen has a **This is not filler** button
 - Turns video lists into plain text: one title and a description per line, no thumbnails.
 - Shows a quiet panel next to the video with minutes left, time watched and videos you walked away from.
 - Has lists for channels that always play, or are always stopped.
+
+**Two looks**
+
+Flat, or Asphalt: road signs, metal knobs and tarmac.
+
+![The Asphalt look: a yellow road sign on tarmac, with a metal slider](assets/asphalt.png)
 
 **On other sites**
 
@@ -76,14 +82,18 @@ It is not on addons.mozilla.org yet. Until then:
 
 Click the icon in the toolbar to open the settings.
 
-## Setting up the AI
+## The optional helper
 
-This is optional. Without it, you are asked "Does this seem useful to you?" before each video.
+The helper is a small AI model that sorts videos so you don't have to. It is **off until you choose it**, and Rumble Strip works without it.
 
-1. Install [Ollama](https://ollama.com/download), a free program that runs AI models on your computer.
-2. Open the Rumble Strip settings and click **Download the AI** (3.3 GB).
+- **$0 for the model, $0 for the subscription.** There is no subscription.
+- **No account and no API key.** Nothing to sign up for, and no key to bring.
+- **An open-weight model on your own computer.** It works by reading the title and description. What you watch is not sent to an AI company.
+- **One job.** It sorts videos. It does not chat, write or nag you to upgrade.
 
-The settings page tests the speed by itself. If a video takes more than five seconds to sort, Rumble Strip asks you instead. The default model is `qwen3.5:4b`, developed with a graphics card with 8 GB of memory in mind.
+What it does cost: a 3.3 GB download and a fairly powerful computer. To turn it on, choose **A helper on my computer** in the settings, install [Ollama](https://ollama.com/download) (free, runs the model), and click **Download the helper**.
+
+The settings page tests the speed by itself. If a video takes more than five seconds to sort, you are asked instead. The default model is `qwen3.5:4b`, developed with a graphics card with 8 GB of memory in mind.
 
 ## Privacy
 
@@ -97,8 +107,11 @@ Because some of it is worth watching. The lecture and the washing machine repair
 **Can I get around it?**
 Easily. It is your browser, and you can remove the extension in two clicks. The point is to make you notice the choice, not to take it away.
 
-**The AI got it wrong. What now?**
-Click **This is not filler**, or change the sorting next to the video. If the AI does not answer at all, the video is treated as In between, so nothing is stopped because of an error.
+**The helper got it wrong. What now?**
+Click **This is not filler**, or change the sorting next to the video. If it does not answer at all, the video is treated as In between, so nothing is stopped because of an error.
+
+**Why is there a look with road signs and metal knobs?**
+Flat design won because it suits the companies that sell your attention: on a plain grey page, the ad is the thing that pops. That is my view, not a law of nature. Asphalt is a nod to a web that was more than six corporate sites full of ads and endless feeds, when people passed on Badger Badger Badger because it was funny, not because a feed pushed it.
 
 **YouTube changed and something is showing again.**
 That will happen from time to time. Please [open an issue](https://github.com/Scandiking/Rumble-Strip/issues/new) and say which page you were on.
@@ -116,6 +129,7 @@ Plain JavaScript and CSS. No dependencies and no build step beyond zipping the f
 | `classifier.js` | The prompt, the categories and the rules around them |
 | `content.js`, `content.css` | The stop screens and the panel on YouTube, and what is hidden there |
 | `classic.js`, `classic.css` | Video lists as plain text |
+| `asphalt.css` | The Asphalt look |
 | `sites.js` | Breaks on other sites |
 | `ui.js`, `ui.css` | The stop screen and slider, shared by all sites |
 | `options.*` | The settings page |

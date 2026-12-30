@@ -51,7 +51,8 @@ const DEFAULTS = {
   model: "qwen3.5:4b", budgetMinutes: 20, allowChannels: "", blockChannels: "", nudges: DEFAULT_NUDGES,
   trustedChannels: DEFAULT_TRUSTED, blockTitle: "This is filler.", blockLines: DEFAULT_BLOCK_LINES,
   sites: DEFAULT_SITES, pauseMinutes: 5, showTime: "on", adultNudges: DEFAULT_ADULT_NUDGES,
-  mode: "auto" // auto: the speed test decides | model | ask
+  theme: "flat", // flat | asphalt
+  mode: "ask" // ask: the user sorts | auto: the AI, unless it is slow | model: always the AI
 };
 const SLOW_SECONDS = 5;
 async function getSettings() {
@@ -211,12 +212,18 @@ async function getSetup() {
 }
 
 async function firstRunCheck() {
-  const { model } = await getSettings();
-  const { speedTest } = await browser.storage.local.get("speedTest");
+  const { speedTest, welcomed, mode: chosen } = await browser.storage.local.get(["speedTest", "welcomed", "mode"]);
+  // The AI used to be on by default. Whoever had it working then keeps it.
+  if (!chosen && speedTest && !speedTest.error) await browser.storage.local.set({ mode: "auto" });
+  if (!speedTest && !welcomed) {
+    await browser.storage.local.set({ welcomed: true });
+    browser.runtime.openOptionsPage();
+  }
+  const { model, mode } = await getSettings();
+  if (mode === "ask") return; // the AI is only touched after the user has chosen it
   // Try again after a failure: Ollama may just not have been running.
   if (speedTest && !speedTest.error && speedTest.model === model) return;
   runSpeedTest();
-  if (!speedTest) browser.runtime.openOptionsPage();
 }
 
 browser.storage.onChanged.addListener((changes) => {
@@ -420,7 +427,7 @@ function registerSites() {
     registered = matches.length ? await browser.contentScripts.register({
       matches,
       js: [{ file: "ui.js" }, { file: "sites.js" }],
-      css: [{ file: "ui.css" }],
+      css: [{ file: "ui.css" }, { file: "asphalt.css" }],
       runAt: "document_start"
     }) : null;
   }).catch((error) => console.warn("Rumble Strip: could not start on other sites", error));

@@ -46,3 +46,59 @@ function describe(item) {
 setInterval(() => {
   if (document.visibilityState === "visible") document.querySelectorAll(LIST_ITEMS).forEach(describe);
 }, 500);
+
+// The progress bar is stretched to both edges of the video (see classic.css). YouTube still
+// works out clicks from the width it set itself, so the mouse position is translated for it.
+// In a block, since all content scripts share their names.
+{
+  let player = null;
+
+  const measure = () => {
+    const bar = player.querySelector(".ytp-progress-bar");
+    if (!bar?.offsetWidth) return;
+    const outer = player.getBoundingClientRect();
+    const inner = bar.getBoundingClientRect();
+    const stretch = outer.width / inner.width;
+    const wide = stretch > 1.0001;
+    player.style.setProperty("--dt-stretch", wide ? stretch : 1);
+    // The point that stays in place when both ends reach the edges
+    player.style.setProperty("--dt-origin", wide ? `${(inner.left - outer.left) / (stretch - 1)}px` : "50%");
+  };
+  const resized = new ResizeObserver(measure);
+
+  setInterval(() => {
+    const found = document.getElementById("movie_player");
+    const bar = found?.querySelector(".ytp-progress-bar");
+    if (!bar || found === player) return;
+    resized.disconnect();
+    player = found;
+    resized.observe(player);
+    resized.observe(bar);
+  }, 500);
+
+  let dragging = false;
+
+  function translateMouse(event) {
+    if (!event.isTrusted || !player) return;
+    const bar = player.querySelector(".ytp-progress-bar");
+    const inside = !!bar?.contains(event.target);
+    if (event.type === "mousedown") dragging = inside;
+    const ours = inside || dragging;
+    if (event.type === "mouseup") dragging = false;
+    if (!ours) return;
+    const outer = player.getBoundingClientRect();
+    const inner = bar.getBoundingClientRect();
+    const clientX = inner.left + (event.clientX - outer.left) / outer.width * inner.width;
+    event.stopImmediatePropagation();
+    const { bubbles, cancelable, composed, detail, clientY, screenY, button, buttons, relatedTarget, ctrlKey, shiftKey, altKey, metaKey } = event;
+    const copy = new event.constructor(event.type, {
+      bubbles, cancelable, composed, detail, clientX, clientY, screenX: event.screenX + clientX - event.clientX, screenY,
+      button, buttons, relatedTarget, ctrlKey, shiftKey, altKey, metaKey,
+      ...(event.pointerId === undefined ? {} : { pointerId: event.pointerId, pointerType: event.pointerType, isPrimary: event.isPrimary })
+    });
+    if (!event.target.dispatchEvent(copy)) event.preventDefault();
+  }
+  for (const type of ["mousedown", "mousemove", "mouseup", "pointerdown", "pointermove", "pointerup"]) {
+    window.addEventListener(type, translateMouse, true);
+  }
+}

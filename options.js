@@ -50,12 +50,16 @@ send("settings").then((settings) => {
   byId("showTime").checked = settings.showTime === "on";
   byId("force").checked = settings.mode === "model";
   document.querySelector(`[name="who"][value="${settings.mode === "ask" ? "me" : "computer"}"]`).checked = true;
+  document.querySelector(`[name="theme"][value="${settings.theme === "asphalt" ? "asphalt" : "flat"}"]`).checked = true;
   settings.sites.forEach(addSiteRow);
   showSetup();
   setInterval(showSetup, 2000);
 });
 
 byId("showTime").addEventListener("change", () => save({ showTime: byId("showTime").checked ? "on" : "off" }));
+
+document.querySelectorAll('[name="theme"]').forEach((radio) =>
+  radio.addEventListener("change", () => save({ theme: radio.value })));
 
 // Who sorts. Stored as mode: ask (me) | auto (the AI, unless it is slow) | model (always the AI).
 async function saveMode() {
@@ -77,16 +81,16 @@ const UNTIL_THEN = "Until then, you are asked about each video.";
 const SETUP = {
   noOllama: () => [
     make("p", `Not ready yet. ${UNTIL_THEN}`),
-    make("p", "The AI runs in a free program called Ollama."),
+    make("p", "The helper runs in a free program called Ollama. No account needed."),
     steps(["Get Ollama from its website and install it.", "Start Ollama, if it does not start by itself.", "Come back here. This page notices it by itself."]),
     make("button", "Open ollama.com", { className: "main", onclick: () => browser.tabs.create({ url: "https://ollama.com/download" }) })
   ],
   noModel: ({ model, isDefault }) => [
-    make("p", `Ollama is running. One step left: download the AI itself. ${UNTIL_THEN}`),
-    make("button", `Download the AI${isDefault ? " (3.3 GB)" : ` (${model})`}`, { className: "main", onclick: () => send("pullModel").then(showSetup) })
+    make("p", `Ollama is running. One step left: download the helper itself. It is free. ${UNTIL_THEN}`),
+    make("button", `Download the helper${isDefault ? " (3.3 GB)" : ` (${model})`}`, { className: "main", onclick: () => send("pullModel").then(showSetup) })
   ],
   pulling: ({ pull }) => [
-    make("p", "Downloading the AI. You can close this page, but keep the browser open."),
+    make("p", "Downloading the helper. You can close this page, but keep the browser open."),
     make("progress", "", pull.total ? { max: pull.total, value: pull.done } : {}),
     make("p", pull.total ? `${gigabytes(pull.done)} of ${gigabytes(pull.total)} GB` : "Starting...")
   ],
@@ -94,17 +98,17 @@ const SETUP = {
     make("p", `The download stopped: ${pull.error}`),
     make("button", "Try again", { className: "main", onclick: () => send("pullModel").then(showSetup) })
   ],
-  testing: () => [make("p", "Testing how fast the AI is on this computer. The first time can take a few minutes.")],
+  testing: () => [make("p", "Testing how fast the helper is on this computer. The first time can take a few minutes.")],
   failed: () => [
-    make("p", "Ollama is running, but the AI did not answer. You are asked about each video instead."),
+    make("p", "Ollama is running, but the helper did not answer. You are asked about each video instead."),
     make("button", "Try again", { className: "main", onclick: startTest })
   ],
   slow: ({ seconds, mode }) => [
-    make("p", `The AI works, but needs ${seconds.toFixed(0)} seconds per video on this computer. ` +
+    make("p", `The helper works, but needs ${seconds.toFixed(0)} seconds per video on this computer. ` +
       (mode === "ask" ? "That is a long wait, so you are asked about each video instead." : "You have chosen to use it anyway."))
   ],
   ready: ({ seconds }) => [
-    make("p", `✓ Ready. The AI needs ${seconds < 1 ? "less than a second" : `about ${Math.round(seconds)} s`} per video.`)
+    make("p", `✓ Ready. The helper needs ${seconds < 1 ? "less than a second" : `about ${Math.round(seconds)} s`} per video.`)
   ]
 };
 
@@ -126,7 +130,8 @@ async function showSetup() {
   const computer = document.querySelector('[name="who"]:checked').value === "computer";
   byId("setup").hidden = !computer;
   byId("aiDetails").hidden = !computer;
-  if (!drawn) byId("setup").textContent = "Checking whether the AI is ready...";
+  if (!computer) return; // leave Ollama alone until the user has chosen the helper
+  if (!drawn) byId("setup").textContent = "Checking whether the helper is ready...";
   const setup = await send("setup");
   byId("speedTest").disabled = setup.state === "testing" || setup.installed === null;
   byId("speed").textContent = setup.error ? `Last answer from Ollama: ${setup.error}` : "";
@@ -353,7 +358,7 @@ byId("exportReasons").addEventListener("click", async () => {
 });
 
 // Backup. Remembered answers and the speed test belong to this computer and are left out.
-const BACKUP_KEYS = [...TEXTS, ...NUMBERS, "model", "mode", "showTime", "sites", "labels", "reasons", "stats", "siteStats", "usage"];
+const BACKUP_KEYS = [...TEXTS, ...NUMBERS, "model", "mode", "theme", "showTime", "sites", "labels", "reasons", "stats", "siteStats", "usage"];
 const LIST_KEYS = ["sites", "labels", "reasons"];
 // Copies saved before the rename from Defang Tube still load.
 const BACKUP_APPS = ["rumble-strip", "defang-tube"];

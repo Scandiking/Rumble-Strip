@@ -22,6 +22,37 @@ ytd-mini-guide-entry-renderer:not([aria-selected="true"]) { background: none !im
 /* The keyboard still needs to show where it is. */
 :is(ytd-guide-renderer, ytd-mini-guide-renderer) a:focus-visible { outline: 2px solid currentColor !important; outline-offset: -2px; }
 
+/* Player in the colours of the stop screens. Dark in both themes, since it lies on top of the
+   video. Only YouTube's own parts are named, so SponsorBlock keeps its segment colours. */
+#movie_player { --dt-yellow: #ffd54f; --dt-black: #0f0f0f; --dt-grey: #333; }
+#movie_player :is(.ytp-play-progress, .ytp-scrubber-button, .ytp-volume-slider-handle),
+#movie_player .ytp-volume-slider-handle::before,
+#movie_player .ytp-subtitles-button::after,
+#movie_player .ytp-menuitem[aria-checked="true"] .ytp-menuitem-toggle-checkbox { background: var(--dt-yellow) !important; }
+#movie_player .ytp-menuitem[aria-checked="true"] .ytp-menuitem-toggle-checkbox::after { background: var(--dt-black) !important; }
+#movie_player .ytp-menuitem-toggle-checkbox { background: #666 !important; }
+#movie_player :is(.ytp-popup, .ytp-playlist-menu, .ytp-share-panel, .ytp-overflow-panel, .ytp-bezel, .ytp-bezel-text, .ytp-tooltip-bottom-text, .ytp-tooltip-progress-bar-pill) {
+  background-color: var(--dt-black) !important; backdrop-filter: none !important;
+}
+/* One bar behind all the controls, from edge to edge, instead of a box around each. The sides
+   reach past the player, which cuts them off, so it fits every size and fullscreen.
+   Lighter than the page, with a thin line below, or it would blend in with YouTube's dark theme. */
+#movie_player .ytp-chrome-bottom :is(.ytp-play-button, .ytp-prev-button, .ytp-next-button, .ytp-volume-area, .ytp-time-wrapper, .ytp-chapter-title, .ytp-right-controls),
+#movie_player .ytp-chrome-bottom :is(.ytp-play-button, .ytp-prev-button, .ytp-next-button, .ytp-volume-area, .ytp-time-wrapper, .ytp-chapter-title, .ytp-right-controls)::after {
+  background-color: transparent !important; backdrop-filter: none !important;
+}
+#movie_player .ytp-chrome-controls::before {
+  content: ""; position: absolute; z-index: -1; inset: 0 -100vw 0; pointer-events: none;
+  background: #222; box-shadow: inset 0 -1px #444;
+}
+/* YouTube stops the progress bar 12px from each edge. What is in it is stretched to reach both
+   edges, SponsorBlock's segments included. classic.js measures how much, and corrects clicks. */
+#movie_player .ytp-progress-list { background: rgb(255 255 255 / 25%) !important; }
+#movie_player .ytp-progress-bar > * { scale: var(--dt-stretch, 1) 1 !important; transform-origin: var(--dt-origin, 50%) 50% !important; }
+#movie_player .ytp-menuitem:hover { background-color: var(--dt-grey) !important; }
+#movie_player .ytp-large-play-button-bg { fill: var(--dt-black) !important; fill-opacity: 1 !important; }
+#movie_player .ytp-large-play-button svg path:not(.ytp-large-play-button-bg) { fill: var(--dt-yellow) !important; }
+
 /* Tags under the search box: home and search. "Latest / Popular" on channels stays. */
 ytd-browse[page-subtype="home"] ytd-feed-filter-chip-bar-renderer,
 ytd-search #chip-bar,

@@ -1,8 +1,8 @@
 {
   "manifest_version": 2,
   "name": "Rumble Strip",
-  "version": "0.5.5",
-  "description": "A pause before the next video. Removes Shorts, sorts YouTube with AI on your own computer, and adds breaks on other sites.",
+  "version": "0.6.0",
+  "description": "A pause before the next video. Removes Shorts and recommendations, asks if a video is worth your time, and adds breaks on other sites.",
   "icons": { "48": "icon.svg", "96": "icon.svg" },
   "browser_specific_settings": { "gecko": {
     "id": "rumble-strip@scandiking",
@@ -15,7 +15,7 @@
   "content_scripts": [{
     "matches": ["*://www.youtube.com/*"],
     "js": ["ui.js", "content.js", "classic.js"],
-    "css": ["ui.css", "content.css", "classic.css"],
+    "css": ["ui.css", "content.css", "classic.css", "asphalt.css"],
     "run_at": "document_start"
   }],
   "browser_action": { "default_title": "Rumble Strip settings", "default_icon": "icon.svg", "default_area": "navbar" },

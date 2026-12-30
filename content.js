@@ -167,7 +167,7 @@ async function videoInfo(id) {
 
 const STAGES = {
   reading: "Reading video info",
-  loading: "Starting the AI on this computer. The first time can take a minute or two",
+  loading: "Starting the helper on this computer. The first time can take a minute or two",
   classifying: "Finding out what kind of video this is"
 };
 
@@ -230,7 +230,7 @@ async function check(id) {
   } else if (result.category === "music") {
     musicGate(id);
   } else {
-    gate(id, result.error && "The AI on this computer did not answer, so you decide.");
+    gate(id, result.error && "The helper on this computer did not answer, so you decide.");
   }
 }
 

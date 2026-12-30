@@ -12,7 +12,7 @@ You can delete reasons, your own sorting and remembered answers in the settings.
 
 ## Sent to Ollama on your own computer
 
-If Ollama is running and you have not chosen to sort videos yourself, the title, channel, category, tags and first 800 characters of the description of a video you open are sent to it at `127.0.0.1`. This also applies in private windows, if you allow the extension there. Rumble Strip refuses Ollama's cloud models. Ollama is a separate program with its own privacy terms, and downloads the model from its own servers when you ask for it.
+Nothing, unless you turn on the helper in the settings. If you do, the title, channel, category, tags and first 800 characters of the description of a video you open are sent to it at `127.0.0.1`. This also applies in private windows, if you allow the extension there. Rumble Strip refuses Ollama's cloud models. Ollama is a separate program with its own privacy terms, and downloads the model from its own servers when you ask for it.
 
 ## Sent to YouTube
 
