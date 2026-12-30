@@ -5,7 +5,7 @@
   "description": "Kills Shorts and gates YouTube videos with a local LLM.",
   "browser_specific_settings": { "gecko": { "id": "defang-tube@local" } },
   "permissions": ["storage", "*://*.youtube.com/*", "http://127.0.0.1/*"],
-  "background": { "scripts": ["background.js"] },
+  "background": { "scripts": ["classifier.js", "background.js"] },
   "content_scripts": [{
     "matches": ["*://www.youtube.com/*"],
     "js": ["content.js"],

@@ -20,15 +20,18 @@ Proposed success test after two weeks: no Shorts watched, extension still enable
 
 ## Behaviour
 
-The video stays paused until it has a verdict. Sorting is by type of content, never by political side.
+The video stays paused until it has a verdict. Sorting is by what the video gives the viewer: its subject, not its format or channel. Never by political side.
 
 | Verdict | Examples | What happens |
 | --- | --- | --- |
-| Allow | Tutorials, productivity, science, news organisations | Plays normally |
-| Block | Brainrot, gossip, celebrities, drama, reactions | Modal: “Lol fuck you” |
-| Middle | Commentary (Lotus Eaters, Shoe0nHead), podcasts, unsure | Type a reason, then spend from a 20 min daily budget |
+| Allow | How-to, courses and lectures, documentaries | Plays normally |
+| Block | Brainrot, gossip, drama, feuds, conspiracies, reactions, gaming, money challenges | Modal: “Lol fuck you” |
+| Middle | News, popular science, productivity systems, style, self-help, podcasts and commentary on real subjects (health, science, politics), unsure | Type a reason, then spend from a 20 min daily budget |
 
 - Channel lists override the model.
+- News is Middle on purpose. It is rarely useful, and what truly matters reaches you through people.
+- Useful podcasts are Middle, not Allow. They are long and work just as well as audio elsewhere.
+- One podcast channel can get different verdicts: an episode on food is Middle, one on a feud is Block.
 - Shorts links redirect to the home page.
 - If Ollama is down or returns junk, the video goes to the Middle gate.
 - A “Wrong verdict” button on the block screen opens the Middle gate.
@@ -51,9 +54,10 @@ The model returns a category as well as a verdict. Each category has its own pop
 | Category | Verdict | Popup |
 | --- | --- | --- |
 | Social and dating self-help (Psych Diamond, Francesca Psychology) | Middle, max 1 video a day (proposed) | “You don’t need 10 tips. Look people in the eye and smile. What will you try?” |
-| Clothing and style how-to | Allow | None |
+| Clothing and style | Middle | “Why this one?” |
 | Brainrot and gossip | Block | “Lol fuck you” |
-| Commentary | Middle | “Why this one?” |
+| Commentary on a real subject | Middle | “Why this one?” |
+| Feuds and conspiracies | Block | “Lol fuck you” |
 
 “Wrong verdict” saves the correct category. The latest corrections are sent to the model as examples.
 
@@ -79,7 +83,7 @@ The block screen offers one practical skill from a list, with a YouTube search l
 
 The test for a video is whether it gives something to do or learn, not whether it is agreeable.
 
-- **Comfort commentary** (e.g. Asmongold TV): Middle. Popup: “You probably agree already. What’s new here?”
+- **Comfort commentary** (e.g. Asmongold TV): Middle when it is about a real subject, Block when it is a feud or outrage. Middle popup: “You probably agree already. What’s new here?”
 - **Self-help:** the model flags sales pitches (course, coaching or book funnels). Helpful videos without a pitch rank higher. A sales link alone does not block.
 - **Small creators:** under 100k subscribers (proposed) is a plus, never a requirement. Finding new creators is not in v1.
 
