@@ -15,8 +15,10 @@ const DEFAULT_NUDGES = [
   "Silicon Valley gets paid for your time. You don't."
 ].join("\n");
 const DEFAULTS = {
-  model: "qwen3.5:4b", budgetMinutes: 20, allowChannels: "", blockChannels: "", nudges: DEFAULT_NUDGES
+  model: "qwen3.5:4b", budgetMinutes: 20, allowChannels: "", blockChannels: "", nudges: DEFAULT_NUDGES,
+  mode: "auto" // auto: the speed test decides | model | ask
 };
+const SLOW_SECONDS = 5;
 const VERDICTS = ["ALLOW", "MIDDLE", "BLOCK"];
 
 const SYSTEM_PROMPT = `You sort YouTube videos by TYPE of content. Never judge by political side.
@@ -83,10 +85,61 @@ function ensureLoaded(model) {
   return loading;
 }
 
+let testing = null;
+
+function runSpeedTest() {
+  testing ??= (async () => {
+    const { model } = await getSettings();
+    const result = { model, time: new Date().toISOString() };
+    try {
+      await ensureLoaded(model);
+      // The time stamp comes first, so Ollama cannot reuse an earlier run from its prompt cache.
+      const sample = JSON.stringify({
+        title: `${result.time} How to fix a running toilet`,
+        channel: "Speed test",
+        category: "Howto & Style",
+        tags: ["repair", "plumbing", "toilet", "home", "how to"],
+        description: "Step by step: close the valve, empty the tank, check the flapper and the float. ".repeat(10).slice(0, 800)
+      });
+      const started = performance.now();
+      await chat(model, sample, VERDICT_TIMEOUT);
+      result.seconds = (performance.now() - started) / 1000;
+    } catch (error) {
+      result.error = String(error.message || error);
+    }
+    await browser.storage.local.set({ speedTest: result });
+    return result;
+  })().finally(() => { testing = null; });
+  return testing;
+}
+
+async function getStatus() {
+  const { mode } = await getSettings();
+  const { speedTest } = await browser.storage.local.get("speedTest");
+  const slow = !!speedTest && (!!speedTest.error || speedTest.seconds > SLOW_SECONDS);
+  return { speedTest, testing: !!testing, mode: mode === "auto" ? (slow ? "ask" : "model") : mode };
+}
+
+async function firstRunCheck() {
+  const { model } = await getSettings();
+  const { speedTest } = await browser.storage.local.get("speedTest");
+  // Try again after a failure: Ollama may just not have been running.
+  if (speedTest && !speedTest.error && speedTest.model === model) return;
+  runSpeedTest();
+  if (!speedTest) browser.runtime.openOptionsPage();
+}
+
+browser.storage.onChanged.addListener((changes) => {
+  if (changes.model && changes.model.oldValue !== changes.model.newValue) runSpeedTest();
+});
+firstRunCheck();
+
 async function classify(video) {
   const settings = await getSettings();
   if (listed(settings.blockChannels, video.channel)) return { verdict: "BLOCK" };
   if (listed(settings.allowChannels, video.channel)) return { verdict: "ALLOW" };
+
+  if ((await getStatus()).mode === "ask") return { verdict: "ASK" };
 
   const key = "v:" + video.id;
   const cached = (await browser.storage.local.get(key))[key];
@@ -128,9 +181,14 @@ browser.runtime.onMessage.addListener((message) => {
   if (message.type === "reason") return saveReason(message.entry);
   if (message.type === "classify") return classify(message.video);
   if (message.type === "settings") return getSettings();
+  if (message.type === "status") return getStatus();
+  if (message.type === "speedTest") return runSpeedTest();
   if (message.type === "stage") return Promise.resolve(loading ? "loading" : "classifying");
   if (message.type === "warm") {
     // Failures show up in classify(), where the user can see them.
-    getSettings().then((settings) => ensureLoaded(settings.model)).catch(() => {});
+    // "Ask me" mode never uses the model, so leave the memory alone.
+    Promise.all([getSettings(), getStatus()])
+      .then(([settings, status]) => status.mode === "model" && ensureLoaded(settings.model))
+      .catch(() => {});
   }
 });

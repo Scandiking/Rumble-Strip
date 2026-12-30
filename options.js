@@ -1,6 +1,6 @@
 "use strict";
 
-const fields = ["model", "budgetMinutes", "allowChannels", "blockChannels", "nudges"];
+const fields = ["model", "budgetMinutes", "allowChannels", "blockChannels", "nudges", "mode"];
 const byId = (id) => document.getElementById(id);
 
 browser.runtime.sendMessage({ type: "settings" }).then((settings) => {
@@ -12,6 +12,7 @@ byId("save").addEventListener("click", async () => {
   values.budgetMinutes = Number(values.budgetMinutes);
   await browser.storage.local.set(values);
   byId("status").textContent = "Saved.";
+  showSpeed();
 });
 
 byId("clear").addEventListener("click", async () => {
@@ -20,6 +21,25 @@ byId("clear").addEventListener("click", async () => {
   byId("status").textContent = "Cache cleared.";
 });
 
+async function showSpeed() {
+  const { speedTest, testing, mode } = await browser.runtime.sendMessage({ type: "status" });
+  let text = "Not tested yet.";
+  if (testing) text = "Testing the model. Loading it can take a few minutes...";
+  else if (speedTest?.error) text = `The model did not answer (${speedTest.error}).`;
+  else if (speedTest) text = `The model needs ${speedTest.seconds.toFixed(1)} s per video.`;
+  if (!testing) text += mode === "ask" ? " You are asked about each video." : " The model judges each video.";
+  byId("speed").textContent = text;
+  byId("speedTest").disabled = testing;
+}
+
+byId("speedTest").addEventListener("click", () => {
+  browser.runtime.sendMessage({ type: "speedTest" }).then(showSpeed);
+  showSpeed();
+});
+
+setInterval(showSpeed, 2000);
+showSpeed();
+
 async function getReasons() {
   return (await browser.storage.local.get("reasons")).reasons || [];
 }
@@ -27,9 +47,10 @@ async function getReasons() {
 async function showReasons() {
   const items = (await getReasons()).reverse().map((entry) => {
     const item = document.createElement("li");
-    const outcome = entry.outcome === "watched" ? "Watched" : "Went home";
+    const outcome = { watched: "Watched", home: "Went home", no: "Not useful" }[entry.outcome];
     item.textContent = `${new Date(entry.time).toLocaleString()} | ${outcome} | ` +
-      `${entry.title || entry.id} (${entry.channel || "unknown channel"}): ${entry.reason}`;
+      `${entry.title || entry.id} (${entry.channel || "unknown channel"})` +
+      (entry.reason ? `: ${entry.reason}` : "");
     return item;
   });
   byId("reasons").replaceChildren(...items);

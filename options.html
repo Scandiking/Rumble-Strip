@@ -1,9 +1,16 @@
 <!doctype html>
 <meta charset="utf-8">
 <title>Defang Tube</title>
-<style>body{font:14px sans-serif;max-width:480px;margin:32px auto}input,textarea{width:100%;margin:4px 0 16px}button{margin-right:8px}</style>
+<style>body{font:14px sans-serif;max-width:480px;margin:32px auto}input,textarea,select{width:100%;margin:4px 0 16px}button{margin-right:8px}</style>
 <h1>Defang Tube</h1>
 <label>Ollama model<input id="model"></label>
+<label>Who judges a video?<select id="mode">
+<option value="auto">Automatic (the speed test decides)</option>
+<option value="model">The model</option>
+<option value="ask">Ask me</option>
+</select></label>
+<p id="speed"></p>
+<p><button id="speedTest">Run speed test</button></p>
 <label>Daily budget for middle stuff (minutes)<input id="budgetMinutes" type="number" min="0"></label>
 <label>Always allow (exact channel name, one per line)<textarea id="allowChannels" rows="6"></textarea></label>
 <label>Always block<textarea id="blockChannels" rows="6"></textarea></label>

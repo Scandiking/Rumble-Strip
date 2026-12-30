@@ -33,6 +33,17 @@ The video stays paused until it has a verdict. Sorting is by type of content, ne
 - If Ollama is down or returns junk, the video goes to the Middle gate.
 - A “Wrong verdict” button on the block screen opens the Middle gate.
 
+## Ask me mode
+
+For PCs that are too slow for the model, or have no Ollama.
+
+- On first run, a speed test loads the model and times one sample video. Over 5 seconds, or no answer, switches to Ask me mode. The user can override this in the settings and run the test again.
+- The video stays paused. The screen shows title, channel, the start of the description and “Does this seem useful to you?”. No thumbnail.
+- No goes home. Yes asks “What will you use it for?” and spends from the daily budget.
+- Channel lists still decide first, without asking.
+- Every gate ends with “Slide to watch” instead of a button, so watching never becomes a reflex.
+- Reasons and answers are saved in a local log that can be exported and cleared.
+
 ## Categories and popup messages
 
 The model returns a category as well as a verdict. Each category has its own popup lines, written by the user, not the model. No model training: rules and labelled examples go in the prompt.
