@@ -1,13 +1,13 @@
 # Defang Tube
 
 ## Setup (Windows 11)
-1. Install Ollama, then: `ollama pull qwen3.5:4b`
-2. Let the extension talk to Ollama. In PowerShell: `setx OLLAMA_ORIGINS "moz-extension://*"`
-   Then quit Ollama from the tray and start it again.
-   Note: this lets any installed Firefox/Waterfox extension use your Ollama.
-3. Waterfox: `about:debugging#/runtime/this-firefox` > Load Temporary Add-on > pick `manifest.json`.
+1. Install the extension (below). Its settings page opens and guides you through the rest:
+   installing Ollama from https://ollama.com and downloading the model with a button.
+   Without Ollama it still works: you are asked about each video.
+   `OLLAMA_ORIGINS` is not needed. The extension removes the Origin header from its own requests.
+2. Temporary, in Waterfox: `about:debugging#/runtime/this-firefox` > Load Temporary Add-on > pick `manifest.json`.
    Temporary add-ons disappear on restart.
-4. Permanent: `about:addons` > gear > Install Add-on From File > `defang-tube-0.4.0.xpi`.
+3. Permanent: `about:addons` > gear > Install Add-on From File > `defang-tube-0.5.0.xpi`.
    Then restart Waterfox. This matters most if a temporary copy is loaded: it keeps running until the restart. Tested in Waterfox 6.7.11, which accepts the unsigned file.
    If Waterfox refuses the unsigned file, get it signed as "unlisted" on addons.mozilla.org.
 

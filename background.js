@@ -59,6 +59,17 @@ async function getSettings() {
 }
 
 const OLLAMA = "http://127.0.0.1:11434";
+
+// Ollama refuses requests from browser extensions unless the user sets a variable in a
+// terminal. Requests without an Origin header are let through, so drop it from our own.
+browser.webRequest.onBeforeSendHeaders.addListener(
+  ({ originUrl, requestHeaders }) => originUrl?.startsWith(browser.runtime.getURL(""))
+    ? { requestHeaders: requestHeaders.filter(({ name }) => name.toLowerCase() !== "origin") }
+    : {},
+  { urls: ["http://127.0.0.1/*"] },
+  ["blocking", "requestHeaders"]
+);
+
 const VERDICT_TIMEOUT = 60000;
 // A cold load can take over a minute, and Ollama aborts it if we disconnect.
 const LOAD_TIMEOUT = 300000;
@@ -125,6 +136,71 @@ async function getStatus() {
   const { speedTest } = await browser.storage.local.get("speedTest");
   const slow = !!speedTest && (!!speedTest.error || speedTest.seconds > SLOW_SECONDS);
   return { speedTest, testing: !!testing, mode: mode === "auto" ? (slow ? "ask" : "model") : mode };
+}
+
+let pull = null; // download in progress: { done, total } or { error }
+
+async function pullModel() {
+  if (pull && !pull.error) return;
+  pull = { done: 0, total: 0 };
+  try {
+    const { model } = await getSettings();
+    const response = await fetch(OLLAMA + "/api/pull", { method: "POST", body: JSON.stringify({ model }) });
+    if (!response.ok) throw new Error("Ollama HTTP " + response.status);
+    const parts = new Map(); // a model is several files
+    const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
+    let rest = "";
+    let success = false;
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      const lines = (rest + value).split("\n");
+      rest = lines.pop();
+      for (const line of lines.filter(Boolean)) {
+        const { error, status, digest, total, completed = 0 } = JSON.parse(line);
+        if (error) throw new Error(error);
+        if (status === "success") success = true;
+        if (total) parts.set(digest, { total, completed });
+      }
+      const sum = (key) => [...parts.values()].reduce((all, part) => all + part[key], 0);
+      pull = { done: sum("completed"), total: sum("total") };
+    }
+    if (!success) throw new Error("the connection was lost");
+    pull = null;
+    runSpeedTest();
+  } catch (error) {
+    pull = { error: String(error.message || error) };
+  }
+}
+
+let wasUsable = false;
+
+// Everything the settings page needs to tell the user what to do next.
+async function getSetup() {
+  const { model } = await getSettings();
+  let installed = null; // null: Ollama does not answer
+  try {
+    const response = await fetch(OLLAMA + "/api/tags", { signal: AbortSignal.timeout(3000) });
+    if (response.ok) installed = ((await response.json()).models || []).map((entry) => entry.name);
+  } catch { /* not installed, or not started */ }
+  const usable = !!installed && (installed.includes(model) || installed.includes(model + ":latest"));
+  const { speedTest: before } = await browser.storage.local.get("speedTest");
+  // Ollama was just started or the model just arrived: an old error no longer counts.
+  if (usable && !wasUsable && !pull && (!before || before.error || before.model !== model)) runSpeedTest();
+  wasUsable = usable;
+  if (usable && pull?.error) pull = null;
+
+  const { speedTest, testing: busy, mode } = await getStatus();
+  const state = !installed ? "noOllama"
+    : pull ? (pull.error ? "pullFailed" : "pulling")
+    : !usable ? "noModel"
+    : busy ? "testing"
+    : !speedTest || speedTest.error ? "failed"
+    : speedTest.seconds > SLOW_SECONDS ? "slow" : "ready";
+  return {
+    state, model, mode, installed, pull, isDefault: model === DEFAULTS.model,
+    seconds: speedTest?.seconds, error: state === "failed" ? speedTest?.error : undefined
+  };
 }
 
 async function firstRunCheck() {
@@ -332,6 +408,8 @@ browser.runtime.onMessage.addListener((message, sender) => {
   if (message.type === "settings") return getSettings();
   if (message.type === "status") return getStatus();
   if (message.type === "speedTest") return runSpeedTest();
+  if (message.type === "setup") return getSetup();
+  if (message.type === "pullModel") pullModel();
   if (message.type === "stage") return Promise.resolve(loading ? "loading" : "classifying");
   if (message.type === "warm") {
     // Failures show up in classify(), where the user can see them.

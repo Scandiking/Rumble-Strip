@@ -76,7 +76,7 @@ async function saveSkipped() {
 
 function block(id) {
   state = "blocked";
-  const appeal = element("button", "Wrong verdict");
+  const appeal = element("button", "This is not filler");
   appeal.addEventListener("click", () => gate(id));
   showOverlay(blockTitle, appeal);
   if (!blockLine) return;
@@ -99,7 +99,7 @@ async function gate(id, note, question = "Why are you watching this?") {
   if (id !== currentId) return;
   state = "gate";
   if (left <= 0) {
-    showOverlay("Budget spent. Go do something else.");
+    showOverlay("That was today's limit. Go do something else.");
     return;
   }
   const input = element("input");
@@ -113,7 +113,7 @@ async function gate(id, note, question = "Why are you watching this?") {
   });
   slide.enable(false);
   input.addEventListener("input", () => slide.enable(reason().length >= 15));
-  showOverlay("Middle stuff", element("p", note || "Commentary or unsure."), input, slide.track);
+  showOverlay("In between.", element("p", note || "Not filler, but not clearly useful either."), input, slide.track);
   beforeHome = () => reason() && save(id, "home", reason());
 }
 
@@ -171,8 +171,8 @@ async function videoInfo(id) {
 
 const STAGES = {
   reading: "Reading video info",
-  loading: "Loading the model into memory. The first time can take a minute or two",
-  classifying: "Model is judging the video"
+  loading: "Starting the AI on this computer. The first time can take a minute or two",
+  classifying: "Finding out what kind of video this is"
 };
 
 function showProgress() {
@@ -234,7 +234,7 @@ async function check(id) {
   } else if (result.category === "music") {
     musicGate(id);
   } else {
-    gate(id, result.error && `Classifier failed: ${result.error}`);
+    gate(id, result.error && "The AI on this computer did not answer, so you decide.");
   }
 }
 
@@ -294,7 +294,7 @@ function total(days, kind) {
   return { seconds: sorted.reduce((sum, [, seconds]) => sum + seconds, 0), sorted };
 }
 
-const LABELS = { ALLOW: "Allow", MIDDLE: "Middle", BLOCK: "Block" };
+const LABELS = { ALLOW: "Useful", MIDDLE: "In between", BLOCK: "Filler" };
 
 function labelButtons(id, chosen) {
   const row = element("div");
@@ -333,7 +333,7 @@ async function drawDashboard() {
     panel.append(node);
   };
   line(`${Math.max(0, Math.ceil((budgetSeconds - used) / 60))} min left today`, "dt-big");
-  line(state === "budgeted" ? "This video is using it." : "This video does not use it.");
+  line(state === "budgeted" ? "This video counts." : "This video does not count.");
   if (nudge) line(nudge, "dt-panel-nudge");
 
   const watched = total([day], "watched");

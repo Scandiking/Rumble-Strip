@@ -1,39 +1,95 @@
 <!doctype html>
+<html lang="en">
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
 <title>Defang Tube</title>
-<style>html{scroll-padding-bottom:72px}body{font:14px sans-serif;max-width:640px;margin:32px auto}input,textarea,select{width:100%;margin:4px 0 16px}button{margin-right:8px}.site{display:flex;gap:8px;align-items:center}.site input,.site select{margin:4px 0}.site input[type=checkbox]{width:auto}.site label,.site span{white-space:nowrap}#private{font-weight:bold}input:not([type=checkbox]),textarea,select{box-sizing:border-box}#bar{position:sticky;bottom:0;padding:12px 0;background:#fff;border-top:1px solid #ccc}</style>
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="options.css">
+<main>
+<header>
+<img src="icon.svg" alt="" width="56" height="56">
 <h1>Defang Tube</h1>
-<label>Ollama model<input id="model"></label>
-<label>Who judges a video?<select id="mode">
-<option value="auto">Automatic (the speed test decides)</option>
-<option value="model">The model</option>
-<option value="ask">Ask me</option>
-</select></label>
-<p id="speed"></p>
-<p><button id="speedTest">Run speed test</button></p>
-<label>Daily budget for middle stuff (minutes)<input id="budgetMinutes" type="number" min="0"></label>
-<label>Always allow (exact channel name, one per line)<textarea id="allowChannels" rows="6"></textarea></label>
-<label>Trusted: plays without asking, unless the model blocks the video<textarea id="trustedChannels" rows="6"></textarea></label>
-<label>Always block<textarea id="blockChannels" rows="6"></textarea></label>
-<label>Heading on blocked videos<input id="blockTitle"></label>
-<label>Lines on blocked videos (one per line, empty for none)<textarea id="blockLines" rows="8"></textarea></label>
-<label>Offline hints (one per line, empty for none)<textarea id="nudges" rows="12"></textarea></label>
+</header>
+<p>YouTube is built to keep you watching. Defang Tube puts a short stop in front of each video, so you choose what to watch instead of sliding from one video to the next. It also removes Shorts and recommendations.</p>
+
+<section>
+<h2>What happens when you open a video</h2>
+<dl>
+<div><dt>Useful</dt><dd><b>Plays right away.</b> How to do something, lectures, documentaries.</dd></div>
+<div><dt>In between</dt><dd><b>You write why you want to watch it, then it plays.</b> News, podcasts, self-help, entertainment. These share a daily limit.</dd></div>
+<div><dt>Filler</dt><dd><b>Is stopped.</b> Pranks, drama, celebrity gossip, gaming, sport. If that was wrong, you can say so and watch it anyway.</dd></div>
+</dl>
+<p><label>Daily limit for in-between videos: <input id="budgetMinutes" type="number" min="0" max="1440" required> minutes</label></p>
+<p class="quiet">Music only asks you to slide a button, and does not use the limit.</p>
+</section>
+
+<section>
+<h2 id="whoTitle">Who sorts the videos?</h2>
+<p>Something has to decide which of the three a video is before it plays. That can be your computer, or you.</p>
+<div role="radiogroup" aria-labelledby="whoTitle">
+<label class="choice"><input type="radio" name="who" value="computer"><span><b>My computer</b><br>A small AI reads the title and description and sorts the video. It is like ChatGPT, but it runs on your own computer, so what you watch is not sent to an AI company. It is free, and needs a fairly powerful computer.</span></label>
+<div id="setup" role="status" hidden></div>
+<label class="choice"><input type="radio" name="who" value="me"><span><b>Me</b><br>You see the title and description and answer one question: “Does this seem useful to you?” There is nothing to install.</span></label>
+</div>
+<details id="aiDetails">
+<summary>More about the AI</summary>
+<p><label>AI model<select id="model"></select></label></p>
+<p class="quiet">Models that are on this computer. Get others with Ollama. Defang Tube is tested with qwen3.5:4b.</p>
+<p><label class="check"><input id="force" type="checkbox"> Use the AI even if it is slow</label></p>
+<p><button id="speedTest">Test the speed again</button> <span id="speed"></span></p>
+<p><button id="clear">Sort all videos again</button> <span class="quiet">The AI remembers its answers. This makes it forget them.</span></p>
+</details>
+</section>
+
+<section>
+<h2>Channels you already know</h2>
+<p>These rules come before the sorting. Write one channel name per line, exactly as it is on YouTube.</p>
+<p><label>Always play<textarea id="allowChannels" rows="3"></textarea></label></p>
+<p><label>Play, unless the video is filler<textarea id="trustedChannels" rows="5"></textarea></label></p>
+<p><label>Always stop<textarea id="blockChannels" rows="3"></textarea></label></p>
+</section>
+
+<section>
 <h2>Other sites</h2>
-<p>Limit: slide to get in, with a break every few minutes. This list saves itself. Reload a site that is already open.</p>
+<p>TikTok, Instagram and similar sites are not sorted video by video. With <b>Breaks</b>, you slide a button to get in, and get a break every few minutes. You can always continue. <b>Closed</b> shuts the site completely.</p>
+<p>Defang Tube can only work on a site after you allow it there.</p>
 <div id="sites"></div>
-<p><button id="addSite">Add a site</button><button id="approveAll">Approve all sites</button></p>
-<p id="private"></p>
-<label>Minutes between breaks<input id="pauseMinutes" type="number" min="1"></label>
-<label>Hints on adult sites (one per line)<textarea id="adultNudges" rows="8"></textarea></label>
-<label>Show time spent in the corner of these sites<select id="showTime"><option value="on">On</option><option value="off">Off</option></select></label>
-<div id="bar"><button id="save">Save settings</button> <span id="status"></span></div>
-<h2>Backup</h2>
-<p>Settings, lists, labels and statistics. Do this before you uninstall.</p>
-<p><button id="export">Export</button><button id="import">Import</button><input id="importFile" type="file" accept=".json" hidden></p>
-<h2>Clean up</h2>
-<button id="clear">Forget cached verdicts</button> <button id="clearLabels">Forget my labels</button>
-<h2>Your reasons</h2>
-<p>Stored only on this PC. The newest 1000 are kept.</p>
-<button id="exportReasons">Export as JSON</button><button id="clearReasons">Delete all reasons</button>
+<p><button id="addSite">Add a site</button> <button id="approveAll">Allow on all of these</button></p>
+<p id="private" class="notice" hidden>Defang Tube is not active in private windows. To change that, open the menu &gt; Add-ons and themes &gt; Defang Tube, and set “Run in Private Windows” to Allow.</p>
+<p><label>A break every <input id="pauseMinutes" type="number" min="1" max="1440" required> minutes</label></p>
+<p><label class="check"><input id="showTime" type="checkbox"> Show time spent today in the corner of these sites</label></p>
+<p class="quiet">Sites marked “Adult” share one timer and have their own messages. The statistics never say which of them you visited.</p>
+</section>
+
+<section>
+<h2>The messages you see</h2>
+<p>Short texts on the stop screens. Change them to something that works on you.</p>
+<details>
+<summary>Change the messages</summary>
+<p><label>Heading when a video is filler<input id="blockTitle"></label></p>
+<p class="quiet">In the boxes below, write one message per line. One is picked at random each time. Leave a box empty for no message.</p>
+<p><label>When a video is filler<textarea id="blockLines" rows="8"></textarea></label></p>
+<p><label>Things to do instead<textarea id="nudges" rows="12"></textarea></label></p>
+<p><label>On adult sites<textarea id="adultNudges" rows="8"></textarea></label></p>
+</details>
+</section>
+
+<section>
+<h2>Your data</h2>
+<p>Your settings, answers and statistics are stored only on this computer. If you remove Defang Tube they are deleted, so save a copy first.</p>
+<p><button id="export">Save a copy</button> <button id="import">Load a copy</button><input id="importFile" type="file" accept=".json" hidden></p>
+<details>
+<summary>Reasons you have written</summary>
+<p><button id="exportReasons">Save as a file</button> <button id="clearReasons">Delete all reasons</button></p>
 <ul id="reasons"></ul>
+</details>
+<details>
+<summary>Your own sorting</summary>
+<p>Next to a video you can choose Useful, In between or Filler yourself. Defang Tube remembers that for similar videos from the same channel.</p>
+<p><button id="clearLabels">Forget my choices</button></p>
+</details>
+</section>
+</main>
+<div id="saved" role="status"></div>
 <script src="options.js"></script>
+</html>

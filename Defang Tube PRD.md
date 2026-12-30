@@ -52,6 +52,16 @@ For PCs that are too slow for the model, or have no Ollama.
 
 The card follows YouTube's light or dark theme, has at least 7:1 text contrast and uses three font sizes.
 
+## Settings page
+
+Written for someone who knows ChatGPT from a browser and has never heard of Ollama or local models.
+
+- Says why before it asks for anything: what the extension does, the three outcomes, then who sorts.
+- Screen words are Useful, In between and Filler. The code still says ALLOW, MIDDLE and BLOCK.
+- Checks Ollama, the model and the speed by itself, and shows only the next step.
+- The model is picked from a list of what is on the computer, so a name cannot be mistyped.
+- Everything saves itself. Deleting takes two clicks. Technical choices are folded away.
+
 ## Old-school look
 
 - Sidebar: square buttons, no animation. Profile images are square everywhere.
