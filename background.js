@@ -18,6 +18,55 @@ function listed(list, channel) {
   return !!name && list.split("\n").some((line) => line.trim().toLowerCase() === name);
 }
 
+const OLLAMA = "http://127.0.0.1:11434";
+const VERDICT_TIMEOUT = 60000;
+// A cold load can take over a minute, and Ollama aborts it if we disconnect.
+const LOAD_TIMEOUT = 300000;
+
+async function chat(model, content, timeout) {
+  const response = await fetch(OLLAMA + "/api/chat", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    signal: AbortSignal.timeout(timeout),
+    body: JSON.stringify({
+      model,
+      stream: false,
+      think: false,
+      keep_alive: "30m",
+      options: { temperature: 0 },
+      format: {
+        type: "object",
+        properties: { verdict: { type: "string", enum: VERDICTS } },
+        required: ["verdict"]
+      },
+      messages: [
+        { role: "system", content: SYSTEM_PROMPT },
+        { role: "user", content }
+      ]
+    })
+  });
+  if (!response.ok) {
+    throw new Error(`Ollama HTTP ${response.status} ${(await response.text()).slice(0, 200)}`);
+  }
+  return (await response.json()).message.content;
+}
+
+async function isLoaded(model) {
+  const response = await fetch(OLLAMA + "/api/ps", { signal: AbortSignal.timeout(5000) });
+  if (!response.ok) throw new Error("Ollama HTTP " + response.status);
+  return ((await response.json()).models || []).some((entry) => entry.name === model);
+}
+
+let loading = null; // shared by all tabs, so the model is loaded once
+
+function ensureLoaded(model) {
+  loading ??= (async () => {
+    // The first prompt after a load is slow too, so send a real one.
+    if (!(await isLoaded(model))) await chat(model, "{}", LOAD_TIMEOUT);
+  })().finally(() => { loading = null; });
+  return loading;
+}
+
 async function classify(video) {
   const settings = await getSettings();
   if (listed(settings.blockChannels, video.channel)) return { verdict: "BLOCK" };
@@ -28,35 +77,15 @@ async function classify(video) {
   if (cached) return { verdict: cached };
 
   try {
-    const response = await fetch("http://127.0.0.1:11434/api/chat", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      signal: AbortSignal.timeout(60000),
-      body: JSON.stringify({
-        model: settings.model,
-        stream: false,
-        think: false,
-        keep_alive: "30m",
-        options: { temperature: 0 },
-        format: {
-          type: "object",
-          properties: { verdict: { type: "string", enum: VERDICTS } },
-          required: ["verdict"]
-        },
-        messages: [
-          { role: "system", content: SYSTEM_PROMPT },
-          { role: "user", content: JSON.stringify({
-              title: video.title,
-              channel: video.channel,
-              category: video.category,
-              tags: (video.tags || []).slice(0, 15),
-              description: (video.description || "").slice(0, 800)
-          }) }
-        ]
-      })
+    await ensureLoaded(settings.model);
+    const content = JSON.stringify({
+      title: video.title,
+      channel: video.channel,
+      category: video.category,
+      tags: (video.tags || []).slice(0, 15),
+      description: (video.description || "").slice(0, 800)
     });
-    if (!response.ok) throw new Error("Ollama HTTP " + response.status);
-    const verdict = JSON.parse((await response.json()).message.content).verdict;
+    const verdict = JSON.parse(await chat(settings.model, content, VERDICT_TIMEOUT)).verdict;
     if (!VERDICTS.includes(verdict)) throw new Error("Bad verdict");
     await browser.storage.local.set({ [key]: verdict });
     return { verdict };
@@ -66,7 +95,26 @@ async function classify(video) {
   }
 }
 
+const MAX_REASONS = 1000;
+let lastWrite = Promise.resolve(); // one write at a time, so tabs do not overwrite each other
+
+function saveReason(entry) {
+  const write = lastWrite.then(async () => {
+    const { reasons = [] } = await browser.storage.local.get("reasons");
+    reasons.push({ time: new Date().toISOString(), ...entry });
+    await browser.storage.local.set({ reasons: reasons.slice(-MAX_REASONS) });
+  });
+  lastWrite = write.catch(() => {});
+  return write;
+}
+
 browser.runtime.onMessage.addListener((message) => {
+  if (message.type === "reason") return saveReason(message.entry);
   if (message.type === "classify") return classify(message.video);
   if (message.type === "settings") return getSettings();
+  if (message.type === "stage") return Promise.resolve(loading ? "loading" : "classifying");
+  if (message.type === "warm") {
+    // Failures show up in classify(), where the user can see them.
+    getSettings().then((settings) => ensureLoaded(settings.model)).catch(() => {});
+  }
 });

@@ -19,3 +19,35 @@ byId("clear").addEventListener("click", async () => {
   await browser.storage.local.remove(Object.keys(all).filter((key) => key.startsWith("v:")));
   byId("status").textContent = "Cache cleared.";
 });
+
+async function getReasons() {
+  return (await browser.storage.local.get("reasons")).reasons || [];
+}
+
+async function showReasons() {
+  const items = (await getReasons()).reverse().map((entry) => {
+    const item = document.createElement("li");
+    const outcome = entry.outcome === "watched" ? "Watched" : "Went home";
+    item.textContent = `${new Date(entry.time).toLocaleString()} | ${outcome} | ` +
+      `${entry.title || entry.id} (${entry.channel || "unknown channel"}): ${entry.reason}`;
+    return item;
+  });
+  byId("reasons").replaceChildren(...items);
+}
+
+byId("exportReasons").addEventListener("click", async () => {
+  const blob = new Blob([JSON.stringify(await getReasons(), null, 2)], { type: "application/json" });
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = "defang-tube-reasons.json";
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+});
+
+byId("clearReasons").addEventListener("click", async () => {
+  await browser.storage.local.remove("reasons");
+  await showReasons();
+  byId("status").textContent = "Reasons deleted.";
+});
+
+showReasons();

@@ -1,6 +1,7 @@
 "use strict";
 
 let currentId = null;
+let currentVideo = null; // title and channel for the reason log
 let state = "idle"; // idle | checking | blocked | gate | allowed | budgeted
 let budgetSeconds = 20 * 60;
 
@@ -22,13 +23,19 @@ function element(tag, text) {
   return node;
 }
 
+let beforeHome = null; // set by the gate, so "Go home" can save the reason first
+
 function showOverlay(heading, ...children) {
+  beforeHome = null;
   removeOverlay();
   const overlay = element("div");
   overlay.id = "dt-overlay";
   const box = element("div");
   const home = element("button", "Go home");
-  home.addEventListener("click", () => location.assign("/"));
+  home.addEventListener("click", async () => {
+    await beforeHome?.();
+    location.assign("/");
+  });
   box.append(element("h1", heading), ...children, home);
   overlay.append(box);
   for (const type of ["keydown", "keyup", "keypress"]) {
@@ -57,12 +64,24 @@ async function gate(id, note) {
   const go = element("button", `Watch (${Math.ceil(left / 60)} min left today)`);
   go.disabled = true;
   input.addEventListener("input", () => { go.disabled = input.value.trim().length < 15; });
+  const save = async (outcome) => {
+    const reason = input.value.trim();
+    if (!reason) return;
+    const { title = "", channel = "" } = currentVideo?.id === id ? currentVideo : {};
+    try {
+      await browser.runtime.sendMessage({ type: "reason", entry: { id, title, channel, reason, outcome } });
+    } catch (error) {
+      console.warn("Defang Tube: could not save the reason", error);
+    }
+  };
   go.addEventListener("click", () => {
+    save("watched");
     state = "budgeted";
     removeOverlay();
     player()?.play();
   });
   showOverlay("Middle stuff", element("p", note || "Commentary or unsure."), input, go);
+  beforeHome = () => save("home");
 }
 
 async function videoInfo(id) {
@@ -89,16 +108,50 @@ async function videoInfo(id) {
   return info;
 }
 
+const STAGES = {
+  reading: "Reading video info",
+  loading: "Loading the model into memory. The first time can take a minute or two",
+  classifying: "Model is judging the video"
+};
+
+function showProgress() {
+  const started = Date.now();
+  const line = element("p");
+  let stage = "reading";
+  const draw = () => {
+    line.textContent = `${STAGES[stage]} (${Math.floor((Date.now() - started) / 1000)} s)`;
+  };
+  draw();
+  showOverlay("Checking...", line);
+  const timer = setInterval(async () => {
+    draw();
+    if (stage === "reading") return;
+    try {
+      stage = await browser.runtime.sendMessage({ type: "stage" });
+    } catch {
+      // Keep the last known stage; the counter still runs.
+    }
+  }, 500);
+  return {
+    classifying() { stage = "classifying"; },
+    stop() { clearInterval(timer); }
+  };
+}
+
 async function check(id) {
   state = "checking";
-  showOverlay("Checking...");
+  const progress = showProgress();
   let result;
   try {
     const video = await videoInfo(id);
+    if (id === currentId) currentVideo = video;
+    progress.classifying();
     result = await browser.runtime.sendMessage({ type: "classify", video });
     budgetSeconds = (await browser.runtime.sendMessage({ type: "settings" })).budgetMinutes * 60;
   } catch (error) {
     result = { verdict: "MIDDLE", error: String(error.message || error) };
+  } finally {
+    progress.stop();
   }
   if (id !== currentId) return; // user navigated away while we waited
 
@@ -154,6 +207,7 @@ setInterval(async () => {
   if (seconds >= budgetSeconds && state === "budgeted") gate(currentId);
 }, 1000);
 
+browser.runtime.sendMessage({ type: "warm" }).catch(() => {});
 window.addEventListener("yt-navigate-start", () => setTimeout(route, 0));
 window.addEventListener("yt-navigate-finish", route);
 route();
