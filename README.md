@@ -7,7 +7,7 @@
    Note: this lets any installed Firefox/Waterfox extension use your Ollama.
 3. Waterfox: `about:debugging#/runtime/this-firefox` > Load Temporary Add-on > pick `manifest.json`.
    Temporary add-ons disappear on restart.
-4. Permanent: `about:addons` > gear > Install Add-on From File > `defang-tube-0.3.1.xpi`.
+4. Permanent: `about:addons` > gear > Install Add-on From File > `defang-tube-0.3.2.xpi`.
    Then restart Waterfox. This matters most if a temporary copy is loaded: it keeps running until the restart. Tested in Waterfox 6.7.11, which accepts the unsigned file.
    If Waterfox refuses the unsigned file, get it signed as "unlisted" on addons.mozilla.org.
 

@@ -214,6 +214,7 @@ async function getDashboard(id) {
 }
 
 // Other sites. A pass lasts pauseMinutes of use and is shared by all tabs on the site.
+const MAX_TICK = 5; // seconds; a longer gap means nobody was there
 const PASS_IDLE = 10 * 60 * 1000; // coming back after this counts as a new visit
 const passes = new Map();
 const unsavedSiteSeconds = {};
@@ -225,6 +226,10 @@ async function findSite(host) {
   const site = settings.sites.find((entry) => host === entry.host || host.endsWith("." + entry.host));
   return { settings, site };
 }
+
+// Adult sites share one timer and one counter: moving to another one is no fresh start,
+// and their addresses are never written down.
+const siteKey = (site) => site.adult ? "adult" : site.host;
 
 function saveSiteSeconds(key) {
   const seconds = unsavedSiteSeconds[key];
@@ -239,17 +244,19 @@ function saveSiteSeconds(key) {
 async function siteTick(host, active) {
   const { settings, site } = await findSite(host);
   if (!site || site.mode === "off") return { mode: "off" };
-  // Adult sites share one counter, so their addresses are never written down.
-  const key = site.adult ? "adult" : site.host;
-  let pass = passes.get(site.host);
+  const key = siteKey(site);
+  let pass = passes.get(key);
   if (pass && Date.now() - pass.seen > PASS_IDLE) {
-    passes.delete(site.host);
+    passes.delete(key);
     pass = null;
   }
   if (active && pass?.left > 0) {
-    pass.left--;
+    // Clock time, not number of ticks: a slow page ticks too rarely, two tabs too often.
+    const gap = (Date.now() - pass.seen) / 1000;
+    const seconds = gap > MAX_TICK ? 1 : Math.max(0, gap);
+    pass.left -= seconds;
     pass.seen = Date.now();
-    unsavedSiteSeconds[key] = (unsavedSiteSeconds[key] || 0) + 1;
+    unsavedSiteSeconds[key] = (unsavedSiteSeconds[key] || 0) + seconds;
     if (unsavedSiteSeconds[key] >= 10 || pass.left <= 0) await saveSiteSeconds(key);
   }
   const { siteStats } = await browser.storage.local.get("siteStats");
@@ -268,7 +275,7 @@ async function siteTick(host, active) {
 
 async function siteOpen(host) {
   const { settings, site } = await findSite(host);
-  if (site?.mode === "limit") passes.set(site.host, { left: settings.pauseMinutes * 60, seen: Date.now() });
+  if (site?.mode === "limit") passes.set(siteKey(site), { left: settings.pauseMinutes * 60, seen: Date.now() });
 }
 
 async function siteLeave(tab) {

@@ -59,7 +59,7 @@ Works on whole sites, without the model. Each site is Off, Limit or Block, and t
 - The break fades in over 250 ms.
 - A small label shows minutes spent today. Never time left, no running seconds, no warning colours. It can be turned off.
 - Instagram only limits the feed, Reels and Explore. Messages and profiles stay open.
-- Adult sites have their own hints. Their addresses are not logged, only total minutes.
+- Adult sites have their own hints and share one timer, across tabs and sites. Their addresses are not logged, only total minutes.
 - The browser asks for access to each site. Private windows must be allowed by the user in about:addons.
 
 ## Dashboard
