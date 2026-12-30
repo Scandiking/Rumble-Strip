@@ -15,7 +15,7 @@ The grooves along the edge of a motorway do not stop your car. They make enough 
 
 The sorting is done by a small AI on your own computer, or by you. There is no account and no server.
 
-![The filler screen: "This is filler. Aim for action. Have you been outside today?"](assets/filler.png)
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/filler_dark.png"><img src="assets/filler.png" alt="The filler screen: &quot;This is filler. Aim for action. Have you been outside today?&quot;"></picture>
 
 <details>
 <summary><b>Table of contents</b></summary>
@@ -47,7 +47,7 @@ You have the final word. Every filler screen has a **This is not filler** button
 
 | In between | Without the AI |
 |:---:|:---:|
-| <img src="assets/in-between.png" alt="The in-between screen asks why you are watching, with a slider and the minutes left today"> | <img src="assets/ask-me.png" alt="Without the AI you see the title and description, and are asked: Does this seem useful to you?"> |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="assets/in-between_dark.png"><img src="assets/in-between.png" alt="The in-between screen asks why you are watching, with a slider and the minutes left today"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="assets/ask-me_dark.png"><img src="assets/ask-me.png" alt="Without the AI you see the title and description, and are asked: Does this seem useful to you?"></picture> |
 
 ## What else it does
 
@@ -61,9 +61,9 @@ You have the final word. Every filler screen has a **This is not filler** button
 
 TikTok, Instagram and any site you add can have **Breaks**: slide to get in, then a pause every five minutes. You can always continue. **Closed** shuts a site completely. On Instagram only the feed, Reels and Explore are affected, so messages stay open. Rumble Strip works on a site only after you allow it there.
 
-![The break screen: "Time for a break. Here today: 25 min."](assets/break.png)
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/break_dark.png"><img src="assets/break.png" alt="The break screen: &quot;Time for a break. Here today: 25 min.&quot;"></picture>
 
-You can change the limits, the sites and nearly all the messages in the settings.
+You can change the limits, the sites and nearly all the messages in the settings. The stop screens follow YouTube's light or dark theme, and your browser's theme on other sites.
 
 ## Install
 

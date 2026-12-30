@@ -75,3 +75,7 @@ html[dark] #dt-dashboard { --dt-card: #272727; --dt-strong: #f1f1f1; --dt-text: 
 }
 #dt-dashboard button[aria-pressed="true"] { background: var(--dt-strong); color: var(--dt-card); }
 #dt-dashboard button:focus-visible { outline: 2px solid var(--dt-strong); outline-offset: 2px; }
+
+/* Stop screens: YouTube's own theme, not the browser's. */
+html:not([dark]) :is(#dt-overlay, .dt-overlay-out) { color-scheme: light; }
+html[dark] :is(#dt-overlay, .dt-overlay-out) { color-scheme: dark; }
