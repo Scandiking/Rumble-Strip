@@ -56,6 +56,10 @@ You have the final word. Every filler screen has a **This is not filler** button
 **On YouTube**
 - Removes Shorts, recommendations, end screens, autoplay, comments and the notification bell.
 - Turns video lists into plain text: one title and a description per line, no thumbnails.
+- Ends the endless feed. Home, subscriptions, search and channel pages stop after 50 videos, with a button if you want 50 more.
+- Puts a warning after every tenth video on home and subscriptions, like the ones on a pack of cigarettes: "This is called doomscrolling." You can write your own.
+- Can show who each video is from, and a small still. The still is a frame from the video itself, not the thumbnail the channel made. Both are off until you turn them on.
+- Removes the glow YouTube puts around the video in dark theme.
 - Shows a quiet panel next to the video with minutes left, time watched and videos you walked away from.
 - Has lists for channels that always play, or are always stopped.
 
@@ -63,7 +67,11 @@ You have the final word. Every filler screen has a **This is not filler** button
 
 **Flat** is plain and quiet. **Asphalt** is road signs, metal knobs and tarmac, from when buttons looked like buttons. It covers the stop screens, YouTube's top bar, the video lists, the player, the panel and the settings page, where the scrollbar is a knob that rattles over the grooves. Both have a light and a dark version.
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="assets/asphalt-player_dark.jpg"><img src="assets/asphalt-player.jpg" alt="YouTube in the Asphalt look: a tarmac control bar with a lane line for progress, and a dark blue sign with minutes left today next to the video"></picture>
+In Asphalt, videos on home and search are yellow signs on a road, with rumble strips along the edges and grass outside. In the player, a traffic light replaces the play and pause icons: green when playing, yellow when paused, blinking yellow while loading and red when the connection is lost.
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/asphalt-feed_dark.jpg"><img src="assets/asphalt-feed.jpg" alt="A video list in the Asphalt look: yellow signs on a road with white lines, rumble strips and grass. Between two of them is a warning: &quot;This is called doomscrolling.&quot;"></picture>
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/asphalt-player_dark.jpg"><img src="assets/asphalt-player.jpg" alt="YouTube in the Asphalt look: a paused video with a traffic light showing yellow, a tarmac control bar, and a dark blue sign with minutes left today next to the video"></picture>
 
 **On other sites**
 
