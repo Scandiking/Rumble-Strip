@@ -291,6 +291,11 @@ setInterval(() => {
     middle.className = "dt-light";
     middle.dataset.show = show;
     middle.setAttribute("aria-hidden", "true");
+    middle.append(...["red", "amber", "green"].map((colour) => {
+      const lamp = document.createElement("span");
+      lamp.className = `dt-lamp-${colour}`;
+      return lamp;
+    }));
     if (show === "flash") middle.addEventListener("animationend", () => middle.remove());
     player.append(middle);
   }

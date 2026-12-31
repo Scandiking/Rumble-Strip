@@ -76,7 +76,7 @@ Written for someone who knows ChatGPT from a browser and has never heard of Olla
 ## Player look
 
 - YouTube's glow around the video (ambient mode) is hidden in both looks.
-- Asphalt: the progress line is solid. Played is yellow, loaded is nearly white, the rest is a fainter white. SponsorBlock's colours lie on top.
+- Asphalt: the progress line is solid. Played is yellow, the rest is white, a little fainter where it is not loaded yet. SponsorBlock's colours lie on top.
 - Asphalt: the play button is a traffic light. Green while playing, yellow on pause, blinking yellow while loading, red on errors, no connection, or 10 seconds of loading. The lamps keep their places, so it works without colour vision. A big one in the middle of the video flashes on play and pause, and stays while the video is loading.
 - To do: retake the pictures in `assets/` and `store/`.
 
