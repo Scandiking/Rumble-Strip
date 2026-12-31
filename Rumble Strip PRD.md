@@ -70,7 +70,7 @@ Written for someone who knows ChatGPT from a browser and has never heard of Olla
 - After every tenth video on home and subscriptions comes a warning in the style of a cigarette pack. The lines can be edited in the settings.
 - No endless feed: home, subscriptions, search and channel videos show 50 at a time, then a “Show 50 more” button.
 - The search box has the same left edge and width as the list below it. Both are in the middle of the page.
-- In Asphalt, the top bar is tarmac and each video is a yellow sign.
+- In Asphalt, the top bar is tarmac and each video is a yellow sign. On home and search the signs stand on a road with white lines and rumble strips, with grass outside.
 - YouTube's lists do not contain descriptions. They are fetched from YouTube for videos near the screen, without cookies.
 
 ## Player look

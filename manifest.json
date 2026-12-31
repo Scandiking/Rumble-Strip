@@ -1,7 +1,7 @@
 {
   "manifest_version": 2,
   "name": "Rumble Strip",
-  "version": "0.6.23",
+  "version": "0.6.25",
   "description": "A pause before the next video. Removes Shorts and recommendations, asks if a video is worth your time, and adds breaks on other sites.",
   "icons": { "48": "icon.svg", "96": "icon.svg" },
   "browser_specific_settings": { "gecko": {
@@ -18,6 +18,7 @@
     "css": ["ui.css", "content.css", "classic.css", "asphalt.css"],
     "run_at": "document_start"
   }],
+  "web_accessible_resources": ["grass.webp"],
   "browser_action": { "default_title": "Rumble Strip settings", "default_icon": "icon.svg", "default_area": "navbar" },
   "options_ui": { "page": "options.html", "open_in_tab": true }
 }

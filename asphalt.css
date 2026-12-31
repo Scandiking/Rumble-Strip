@@ -166,5 +166,38 @@ html[data-dt-theme="asphalt"] .dt-more button {
   box-shadow: inset 0 1px #fff, 0 2px 3px rgb(0 0 0 / 50%);
 }
 
+/* Home and search: the signs stand on a road, with a painted line and grooves along both edges,
+   and grass outside (Grass004 from ambientCG, CC0). The road is as wide as the list (900px) and its two edges (84px each). */
+html[data-dt-theme="asphalt"] :is(ytd-browse[page-subtype="home"], ytd-search) {
+  --dt-tarmac: #77777a; --dt-shade: transparent; --dt-gravel: #8b8068;
+  position: relative; isolation: isolate; min-height: calc(100vh - 56px);
+  background: linear-gradient(var(--dt-shade) 0 0), url("grass.webp") 0 0 / 512px, #4d5a2c !important;
+}
+html[data-dt-theme="asphalt"][dark] :is(ytd-browse[page-subtype="home"], ytd-search) { --dt-tarmac: #242426; --dt-shade: rgb(5 10 5 / 68%); --dt-gravel: #35312a; }
+html[data-dt-theme="asphalt"] :is(ytd-browse[page-subtype="home"], ytd-search)::before,
+html[data-dt-theme="asphalt"] :is(ytd-browse[page-subtype="home"], ytd-search)::after {
+  content: ""; position: absolute; z-index: -1; top: 0; bottom: 0; pointer-events: none;
+}
+html[data-dt-theme="asphalt"] :is(ytd-browse[page-subtype="home"], ytd-search)::before {
+  left: 50%; width: min(100%, 1068px); translate: -50% 0;
+  background: var(--dt-strip), var(--dt-grain), var(--dt-tarmac); box-shadow: 0 0 0 7px var(--dt-gravel), 0 0 14px 8px rgb(0 0 0 / 45%);
+}
+html[data-dt-theme="asphalt"] :is(ytd-browse[page-subtype="home"], ytd-search)::after { right: max(0px, 50% - 534px); width: 84px; background: var(--dt-strip); transform: scaleX(-1); }
+/* The list keeps off the edges of the road */
+html[data-dt-theme="asphalt"] ytd-browse[page-subtype="home"] ytd-rich-grid-renderer > :is(#contents, .dt-more) { width: calc(100% - 168px) !important; }
+html[data-dt-theme="asphalt"] ytd-search :is(ytd-section-list-renderer > #contents, ytd-search-header-renderer, .dt-more) { width: min(852px, 100% - 168px) !important; }
+/* Loose text gets a white plate, since neither black nor white reads well on tarmac */
+html[data-dt-theme="asphalt"] :is(ytd-browse[page-subtype="home"], ytd-search) :is(.dt-more p, ytd-rich-shelf-renderer #title, ytd-search-header-renderer ytd-button-renderer) {
+  width: fit-content; padding: 4px 12px; border-radius: 5px !important; background: #f3f2ec; color: #0f0f0f !important; box-shadow: 0 1px 3px rgb(0 0 0 / 60%);
+}
+html[data-dt-theme="asphalt"] :is(ytd-browse[page-subtype="home"], ytd-search) ytd-search-header-renderer ytd-button-renderer { margin-right: 8px; padding: 0; }
+html[data-dt-theme="asphalt"] :is(ytd-browse[page-subtype="home"], ytd-search) ytd-search-header-renderer ytd-button-renderer :is(a, button) { color: #0f0f0f !important; }
+@media (max-width: 899px) {
+  html[data-dt-theme="asphalt"] :is(ytd-browse[page-subtype="home"], ytd-search)::before { width: 100%; background: var(--dt-grain), var(--dt-tarmac); }
+  html[data-dt-theme="asphalt"] :is(ytd-browse[page-subtype="home"], ytd-search)::after { display: none; }
+  html[data-dt-theme="asphalt"] ytd-browse[page-subtype="home"] ytd-rich-grid-renderer > :is(#contents, .dt-more),
+  html[data-dt-theme="asphalt"] ytd-search :is(ytd-section-list-renderer > #contents, ytd-search-header-renderer, .dt-more) { width: 100% !important; }
+}
+
 /* No room for the road next to the sign */
 @media (max-width: 1279px) { html[data-dt-theme="asphalt"] #dt-overlay::before, html[data-dt-theme="asphalt"] #dt-overlay::after { display: none; } }

@@ -140,7 +140,7 @@ Plain JavaScript and CSS. No dependencies and no build step beyond zipping the f
 | `classifier.js` | The prompt, the categories and the rules around them |
 | `content.js`, `content.css` | The stop screens and the panel on YouTube, and what is hidden there |
 | `classic.js`, `classic.css` | Video lists as plain text, 50 videos at a time |
-| `asphalt.css` | The Asphalt look |
+| `asphalt.css`, `grass.webp` | The Asphalt look |
 | `sites.js` | Breaks on other sites |
 | `ui.js`, `ui.css` | The stop screen and slider, shared by all sites |
 | `options.*` | The settings page |
@@ -150,7 +150,7 @@ Plain JavaScript and CSS. No dependencies and no build step beyond zipping the f
 With [7-Zip](https://www.7-zip.org/) on your path:
 
 ```sh
-7z a -tzip rumble-strip.xpi manifest.json icon.svg LICENSE *.js *.css options.html
+7z a -tzip rumble-strip.xpi manifest.json icon.svg grass.webp LICENSE *.js *.css options.html
 ```
 
 Check the result with Mozilla's linter: `npx web-ext lint --source-dir rumble-strip.xpi`.
@@ -167,3 +167,5 @@ Needs Node and a running Ollama.
 ## License
 
 [GPLv3](LICENSE)
+
+The grass is [Grass004](https://ambientcg.com/view?id=Grass004) from ambientCG, [CC0](https://docs.ambientcg.com/license/).
