@@ -135,6 +135,7 @@ const DEFAULTS = {
   model: "qwen3.5:4b", budgetMinutes: 20, allowChannels: "", blockChannels: "", nudges: DEFAULT_NUDGES,
   trustedChannels: DEFAULT_TRUSTED, blockTitle: "This is filler.", blockLines: DEFAULT_BLOCK_LINES,
   sites: DEFAULT_SITES, pauseMinutes: 5, showTime: "on", adultNudges: DEFAULT_ADULT_NUDGES,
+  showChannel: "off", // the channel under each title in YouTube's lists
   theme: "flat", // flat | asphalt
   mode: "ask" // ask: the user sorts | auto: the AI, unless it is slow | model: always the AI
 };

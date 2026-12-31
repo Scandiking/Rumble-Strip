@@ -66,7 +66,10 @@ Written for someone who knows ChatGPT from a browser and has never heard of Olla
 
 - Sidebar: square buttons, no animation. Profile images are square everywhere.
 - No tags under the search box on home and search.
-- Video lists show one title and description per line. No thumbnails, channel name, views, date, length or menu.
+- Video lists show one title and description per line. No thumbnails, views, date, length or menu. The channel name is a setting, off by default.
+- No endless feed: home, subscriptions, search and channel videos show 50 at a time, then a “Show 50 more” button.
+- The search box has the same left edge and width as the list below it.
+- In Asphalt, the top bar is tarmac and each video is a yellow sign.
 - YouTube's lists do not contain descriptions. They are fetched from YouTube for videos near the screen, without cookies.
 
 ## Player look: to do

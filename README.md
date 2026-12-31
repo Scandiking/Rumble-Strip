@@ -61,7 +61,7 @@ You have the final word. Every filler screen has a **This is not filler** button
 
 **Two looks**
 
-**Flat** is plain and quiet. **Asphalt** is road signs, metal knobs and tarmac, from when buttons looked like buttons. It covers the stop screens, the player, the panel and the settings page, where the scrollbar is a knob that rattles over the grooves. Both have a light and a dark version.
+**Flat** is plain and quiet. **Asphalt** is road signs, metal knobs and tarmac, from when buttons looked like buttons. It covers the stop screens, YouTube's top bar, the video lists, the player, the panel and the settings page, where the scrollbar is a knob that rattles over the grooves. Both have a light and a dark version.
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="assets/asphalt-player_dark.jpg"><img src="assets/asphalt-player.jpg" alt="YouTube in the Asphalt look: a tarmac control bar with a lane line for progress, and a dark blue sign with minutes left today next to the video"></picture>
 
@@ -139,7 +139,7 @@ Plain JavaScript and CSS. No dependencies and no build step beyond zipping the f
 | `background.js` | Settings, storage, timers and the connection to Ollama |
 | `classifier.js` | The prompt, the categories and the rules around them |
 | `content.js`, `content.css` | The stop screens and the panel on YouTube, and what is hidden there |
-| `classic.js`, `classic.css` | Video lists as plain text |
+| `classic.js`, `classic.css` | Video lists as plain text, 50 videos at a time |
 | `asphalt.css` | The Asphalt look |
 | `sites.js` | Breaks on other sites |
 | `ui.js`, `ui.css` | The stop screen and slider, shared by all sites |

@@ -80,9 +80,10 @@ ytd-playlist-video-renderer ytd-video-meta-block { display: none !important; }
 
 /* One video per line */
 ytd-rich-grid-renderer { --ytd-rich-grid-items-per-row: 1 !important; }
-ytd-rich-grid-renderer > #contents { display: block !important; max-width: 900px; margin: 0 !important; padding: 16px 24px 0 !important; }
+ytd-rich-grid-renderer > #contents { display: block !important; box-sizing: border-box; width: 100% !important; max-width: 900px; align-self: flex-start; margin: 0 !important; padding: 16px 24px 0 !important; }
 ytd-rich-item-renderer { display: block !important; width: auto !important; max-width: none !important; margin: 0 0 20px !important; }
-ytd-video-renderer { margin: 0 0 20px !important; }
+ytd-video-renderer,
+ytd-search yt-lockup-view-model { margin: 0 0 20px !important; }
 /* Playlists, and the sideways rows on channel front pages */
 ytd-grid-renderer > #items,
 yt-horizontal-list-renderer #items { display: block !important; transform: none !important; max-width: 900px; }
@@ -97,3 +98,33 @@ ytd-app #frosted-glass { height: 56px !important; }
   color: #606060; font: 14px/1.4 Roboto, Arial, sans-serif;
 }
 html[dark] .dt-about { color: #aaa; }
+/* Who the video is from: a setting. Not on a channel's own page, where they are all the same. */
+.dt-channel { margin: 4px 0 0; color: #4a4a4a; font: 500 14px/1.4 Roboto, Arial, sans-serif; }
+html[dark] .dt-channel { color: #c0c0c0; }
+html:not([data-dt-channels="on"]) .dt-channel,
+.dt-channel:empty,
+ytd-browse[page-subtype="channels"] .dt-channel { display: none; }
+/* Titles a little softer than YouTube's black on white */
+html:not([dark]) :is(yt-lockup-view-model, ytd-video-renderer, ytd-playlist-video-renderer) :is(h3, h3 a, #video-title) { color: #333 !important; }
+
+/* 50 videos at a time (see classic.js) */
+[data-dt-over] { display: none !important; }
+.dt-more { box-sizing: border-box; width: 100%; max-width: 900px; align-self: flex-start; padding: 8px 24px 48px; color: #4a4a4a; font: 16px/1.5 Roboto, Arial, sans-serif; }
+ytd-search .dt-more { padding-left: 0; }
+html[dark] .dt-more { color: #c0c0c0; }
+.dt-more p { margin: 0 0 12px; }
+.dt-more button { padding: 10px 18px; border: 1px solid currentColor; background: none; color: inherit; font: inherit; cursor: pointer; }
+.dt-more button:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+
+/* Search results are as wide as the list on the home page */
+ytd-search ytd-section-list-renderer > #contents { max-width: 852px; }
+/* The search box lines up with the list. On narrow windows YouTube folds it into a button. */
+@media (min-width: 900px) {
+  html[data-dt-aligned] ytd-masthead #center {
+    position: absolute; left: var(--dt-list-left); width: min(var(--dt-list-width), 100vw - var(--dt-list-left) - 260px);
+    margin: 0 !important; padding: 0 !important; min-width: 0 !important; max-width: none !important; flex: none !important;
+  }
+  html[data-dt-aligned] ytd-masthead yt-searchbox { flex: 1 !important; width: 100% !important; max-width: none !important; margin: 0 !important; padding: 0 !important; }
+  /* YouTube keeps room for an icon to the left of the box */
+  html[data-dt-aligned] ytd-masthead .ytSearchboxComponentInputBox { margin-left: 0 !important; }
+}

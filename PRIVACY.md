@@ -33,7 +33,7 @@ Nothing, unless you turn on the helper in the settings. If you do, the title, ch
 
 ## Sent to YouTube
 
-Rumble Strip asks YouTube for the details of the video you open, and for descriptions of videos in lists near the screen. The descriptions are requested without cookies. YouTube can still see your IP address, as when you use the site normally.
+Rumble Strip asks YouTube for the details of the video you open, and for descriptions and channel names of videos in lists near the screen. These are requested without cookies. YouTube can still see your IP address, as when you use the site normally.
 
 ## Questions
 

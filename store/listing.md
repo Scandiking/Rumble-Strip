@@ -25,7 +25,7 @@ Before a video plays, you are asked: "Does this seem useful to you?" You can als
 - In between (news, podcasts, entertainment): you write why you want to watch it. These share a daily limit.
 - Filler (pranks, drama, gossip, gaming, sport): is stopped. You can overrule it.
 
-What changes on YouTube: Shorts, recommendations, end screens, autoplay, comments, the notification bell and some buttons are removed. Video lists show titles and descriptions without thumbnails.
+What changes on YouTube: Shorts, recommendations, end screens, autoplay, comments, the notification bell and some buttons are removed. Video lists show titles and descriptions without thumbnails, 50 videos at a time.
 
 Other sites: TikTok, Instagram and sites you add can have a break every few minutes, or be closed. This works only on sites you allow. The list has a separate section for adult sites.
 

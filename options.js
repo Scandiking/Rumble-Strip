@@ -48,6 +48,7 @@ send("settings").then((settings) => {
     autosave(byId(id), NUMBERS.includes(id) ? Number : String);
   }
   byId("showTime").checked = settings.showTime === "on";
+  byId("showChannel").checked = settings.showChannel === "on";
   byId("force").checked = settings.mode === "model";
   document.querySelector(`[name="who"][value="${settings.mode === "ask" ? "me" : "computer"}"]`).checked = true;
   setTheme(settings.theme === "asphalt" ? "asphalt" : "flat");
@@ -56,7 +57,9 @@ send("settings").then((settings) => {
   setInterval(showSetup, 2000);
 });
 
-byId("showTime").addEventListener("change", () => save({ showTime: byId("showTime").checked ? "on" : "off" }));
+for (const id of ["showTime", "showChannel"]) {
+  byId(id).addEventListener("change", () => save({ [id]: byId(id).checked ? "on" : "off" }));
+}
 
 function setTheme(theme) {
   document.documentElement.dataset.dtTheme = theme;
@@ -408,7 +411,7 @@ byId("exportReasons").addEventListener("click", async () => {
 });
 
 // Backup. Remembered answers and the speed test belong to this computer and are left out.
-const BACKUP_KEYS = [...TEXTS, ...NUMBERS, "model", "mode", "theme", "showTime", "sites", "labels", "reasons", "stats", "siteStats", "usage"];
+const BACKUP_KEYS = [...TEXTS, ...NUMBERS, "model", "mode", "theme", "showTime", "showChannel", "sites", "labels", "reasons", "stats", "siteStats", "usage"];
 const LIST_KEYS = ["sites", "labels", "reasons"];
 // Copies saved before the rename from Defang Tube still load.
 const BACKUP_APPS = ["rumble-strip", "defang-tube"];
