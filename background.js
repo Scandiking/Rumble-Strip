@@ -151,6 +151,7 @@ const DEFAULTS = {
   feedLines: DEFAULT_FEED_LINES,
   showStill: "off", // a frame from the video next to each title in YouTube's lists
   showChannel: "off", // the channel under each title in YouTube's lists
+  showTags: "on", // sorting, subject and tags in YouTube's lists and in the side panel
   theme: "flat", // flat | asphalt
   mode: "ask" // ask: the user sorts | auto: the AI, unless it is slow | model: always the AI
 };
@@ -331,7 +332,8 @@ browser.storage.onChanged.addListener((changes) => {
 });
 firstRunCheck();
 
-async function classify(video, isPrivate) {
+// What is known about a video without asking the helper, or null. Needs the ID and the channel.
+async function known(video) {
   const settings = await getSettings();
   if (listed(settings.blockChannels, video.channel)) return { verdict: "BLOCK" };
   if (listed(settings.allowChannels, video.channel)) return { verdict: "ALLOW" };
@@ -339,21 +341,31 @@ async function classify(video, isPrivate) {
   const { labels = [] } = await browser.storage.local.get("labels");
   const own = labels.find((label) => label.id === video.id);
   if (own) return { verdict: own.verdict, category: own.category };
-  if ((await getStatus()).mode === "ask") return { verdict: "ASK" };
+  if ((await getStatus()).mode === "ask") return null;
 
   const key = "v:" + video.id;
   const cached = (await browser.storage.local.get(key))[key];
-  const version = classifierVersion(settings.model);
-  // The cache holds the model's own verdict, so changes to the trusted list apply at once.
-  const trust = (answer) =>
-    applyLabels(applyTrust(answer, settings.trustedChannels, video.channel), labels, video);
-  if (cached?.version === version) return trust({ verdict: cached.verdict, category: cached.category });
+  if (cached?.version !== classifierVersion(settings.model)) return null;
+  return adjust({ verdict: cached.verdict, category: cached.category }, video, settings, labels);
+}
 
+// The cache holds the model's own verdict, so changes to the trusted list apply at once.
+const adjust = (answer, video, settings, labels) =>
+  applyLabels(applyTrust(answer, settings.trustedChannels, video.channel), labels, video);
+
+async function classify(video, isPrivate) {
+  const answer = await known(video);
+  if (answer) return answer;
+  if ((await getStatus()).mode === "ask") return { verdict: "ASK" };
+
+  const settings = await getSettings();
   try {
     await ensureLoaded(settings.model);
     const answer = parseAnswer(await chat(settings.model, video, VERDICT_TIMEOUT));
-    if (!isPrivate) await browser.storage.local.set({ [key]: { ...answer, version } });
-    return trust(answer);
+    const version = classifierVersion(settings.model);
+    if (!isPrivate) await browser.storage.local.set({ ["v:" + video.id]: { ...answer, version } });
+    const { labels = [] } = await browser.storage.local.get("labels");
+    return adjust(answer, video, settings, labels);
   } catch (error) {
     // Fail to the gate, not open and not blocked. Not cached.
     return { verdict: "MIDDLE", error: String(error.message || error) };
@@ -554,6 +566,7 @@ browser.runtime.onMessage.addListener((message, sender) => {
   if (message.type === "dashboard") return getDashboard(message.id);
   if (message.type === "reason") return saveReason(message.entry);
   if (message.type === "classify") return classify(message.video, isPrivate);
+  if (message.type === "known") return known(message.video);
   if (message.type === "settings") return getSettings();
   if (message.type === "status") return getStatus();
   if (message.type === "speedTest") return runSpeedTest();

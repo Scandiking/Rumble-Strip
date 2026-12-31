@@ -111,6 +111,16 @@ html[dark] .dt-channel { color: #c0c0c0; }
 html:not([data-dt-channels="on"]) .dt-channel,
 .dt-channel:empty,
 ytd-browse[page-subtype="channels"] .dt-channel { display: none; }
+/* Tags: how the video is sorted is filled in, the rest only has a line around it */
+.dt-tags {
+  --dt-ink: #4a4a4a; --dt-paper: #fff;
+  display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 0; padding: 0; list-style: none; font: 14px/1.4 Roboto, Arial, sans-serif;
+}
+html[dark] .dt-tags { --dt-ink: #c0c0c0; --dt-paper: #0f0f0f; }
+.dt-tags li { padding: 1px 8px; border: 1px solid var(--dt-ink); color: var(--dt-ink); }
+.dt-tags .dt-sort { background: var(--dt-ink); color: var(--dt-paper); font-weight: 500; }
+html[data-dt-tags="off"] .dt-tags,
+.dt-tags:empty { display: none; }
 /* Titles a little softer than YouTube's black on white */
 html:not([dark]) :is(yt-lockup-view-model, ytd-video-renderer, ytd-playlist-video-renderer) :is(h3, h3 a, #video-title) { color: #333 !important; }
 

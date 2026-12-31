@@ -37,6 +37,7 @@ The video stays paused until it has a verdict. Sorting is by what the video give
 - One podcast channel can get different verdicts: an episode on food is Middle, one on a feud is Block.
 - Shorts links redirect to the home page.
 - If Ollama is down or returns junk, the video goes to the Middle gate.
+- “Watch anyway” is a small link on the filler screen and on the limit screen. It asks for one small task (turn a shape, or name a capital), then “Slide to watch this video”. It covers that video only, and the time counts towards the daily limit.
 - A “Wrong verdict” button on the block screen opens the Middle gate.
 
 ## Ask me mode
@@ -66,7 +67,7 @@ Written for someone who knows ChatGPT from a browser and has never heard of Olla
 
 - Sidebar: square buttons, no animation. Profile images are square everywhere.
 - No tags under the search box on home and search.
-- Video lists show one title and description per line. No thumbnails, views, date, length or menu. The channel name and a small still are settings, off by default. The still is a frame picked by YouTube, never the thumbnail the channel made.
+- Video lists show one title and description per line, with tags under: the sorting if it is known, the subject, and up to three of the channel’s tags. The lists never start the helper. No thumbnails, views, date, length or menu. The channel name and a small still are settings, off by default. The still is a frame picked by YouTube, never the thumbnail the channel made.
 - After every tenth video on home and subscriptions comes a warning in the style of a cigarette pack. The lines can be edited in the settings.
 - No endless feed: home, subscriptions, search and channel videos show 50 at a time, then a “Show 50 more” button.
 - The search box has the same left edge and width as the list below it. Both are in the middle of the page.
@@ -102,9 +103,9 @@ A calm text panel to the right of the video, where YouTube shows recommendations
 
 ## When the minutes are used up
 
-Status: proposed, not built.
+Status: partly built. The small task and the slider for one video work (`hurdle.js`). Not built: Save for tomorrow, the question about what you will remember, letting a video finish, and changes to the limit counting from tomorrow.
 
-**Today:** the screen says “That was today's limit. Go do something else.” The only button is Go home, and it can cut a video off mid-sentence. Useful videos and music still play. That is a wall, and a wall makes people remove the extension. It also has a hole: raising the limit in the settings works at once.
+**Before the task was added:** the screen said “That was today's limit. Go do something else.” The only button was Go home, and it could cut a video off mid-sentence. Useful videos and music still play. That is a wall, and a wall makes people remove the extension. It also has a hole: raising the limit in the settings works at once.
 
 **Goal:** going past the limit is possible, but never a reflex. No “Extend” button, and no pool of extra minutes. The user opens one video, not more time.
 
@@ -157,7 +158,7 @@ A page of its own, opened from the settings and from a small link in the panel n
 
 - Now, only the last 7 days are kept, as seconds per category. Tags, channels, time of day and Useful, In between or Filler are not in the statistics.
 - When the user sorts the videos, no category is saved, so those videos have no subject. Use YouTube's own category for them.
-- Save sums per day, not a list of videos. Keep them for 12 months, then delete.
+- Save sums per day, not a list of videos. Keep them for 3 months, then delete. A setting can change this to 12 months, or to never delete.
 - Tags and channels say a lot about a person. They are saved only if the user turns that on, and can be deleted separately.
 - Private windows are never counted. The page says so, since the numbers will then be too low.
 - Update the privacy notice in the settings and `PRIVACY.md` before release. Nothing leaves the computer.
@@ -276,7 +277,7 @@ English is the default. Norwegian appears when Waterfox or Firefox runs in Norwe
 - [ ] Keep the “Wrong verdict” button, or is it too easy a loophole?
 - [ ] Is 20 minutes the right Middle budget?
 - [ ] Is a one-minute wait enough of a hurdle past the limit, or too much? Try it for two weeks.
-- [ ] Should filler that the user opens anyway have its own limit?
-- [ ] Are 12 months of statistics useful, or is 3 enough?
+- [x] Should filler that the user opens anyway have its own limit? No, it uses the daily limit, but is not stopped by it.
+- [x] Are 12 months of statistics useful, or is 3 enough? 3 by default. The user can choose 12, or keep everything.
 - [ ] Read transcripts when title and description are not enough?
 - [ ] Does Waterfox accept the unsigned `.xpi`, or does it need unlisted signing?

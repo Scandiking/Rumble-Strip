@@ -9,7 +9,7 @@ Everything is kept in the browser's storage for the extension.
 | What | How much is kept |
 | --- | --- |
 | Your settings, including your list of sites | Until you change them |
-| The reasons you write, with video ID, title, channel, time and outcome | The newest 1000 |
+| The reasons you write and the videos you chose to watch anyway, with video ID, title, channel, time and outcome | The newest 1000 |
 | Your own sorting, with video ID, title, channel, category and time | The newest 500 videos |
 | Time watched and videos you walked away from, per day and kind of video | The last 7 days |
 | Time used of the daily limit | Today |
@@ -33,7 +33,7 @@ Nothing, unless you turn on the helper in the settings. If you do, the title, ch
 
 ## Sent to YouTube
 
-Rumble Strip asks YouTube for the details of the video you open, and for descriptions and channel names of videos in lists near the screen. These are requested without cookies. If you turn on stills in the settings, one picture per video is also fetched from YouTube's picture server. YouTube can still see your IP address, as when you use the site normally.
+Rumble Strip asks YouTube for the details of the video you open, and for descriptions, channel names, subjects and tags of videos in lists near the screen. These are requested without cookies. If you turn on stills in the settings, one picture per video is also fetched from YouTube's picture server. YouTube can still see your IP address, as when you use the site normally.
 
 ## Questions
 

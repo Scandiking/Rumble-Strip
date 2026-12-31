@@ -68,6 +68,7 @@ html[dark] #dt-dashboard { --dt-card: #272727; --dt-strong: #f1f1f1; --dt-text: 
 #dt-dashboard .dt-panel-nudge { margin-top: 16px; font-size: 16px; color: var(--dt-strong); }
 #dt-dashboard .dt-heading { margin-top: 16px; font-weight: 500; color: var(--dt-strong); }
 #dt-dashboard .dt-sub { padding-left: 12px; }
+#dt-dashboard .dt-tags { --dt-ink: var(--dt-text); --dt-paper: var(--dt-card); margin-top: 12px; }
 #dt-dashboard .dt-labels { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
 #dt-dashboard button {
   padding: 6px 14px; border: 1px solid currentColor; border-radius: 0; background: none; color: inherit;

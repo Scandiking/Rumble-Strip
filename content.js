@@ -3,8 +3,11 @@
 let currentId = null;
 let currentVideo = null; // title and channel for the reason log
 let currentCategory = "other";
+let currentVerdict = null; // null when nobody has sorted the video yet
 let unsavedSeconds = 0; // watched, but not yet added to the statistics
-let state = "idle"; // idle | checking | blocked | gate | allowed | budgeted
+let state = "idle"; // idle | checking | blocked | gate | allowed | budgeted | anyway
+const isPlaying = () => ["allowed", "budgeted", "anyway"].includes(state);
+const usesLimit = () => ["budgeted", "anyway"].includes(state);
 let budgetSeconds = 20 * 60;
 
 // The later ones are in case YouTube renames its parts.
@@ -84,10 +87,32 @@ function block(id) {
   const appeal = element("button", "This is not filler");
   appeal.addEventListener("click", () => gate(id));
   showOverlay(blockTitle, appeal);
+  addWatchAnyway(id);
   if (!blockLine) return;
   const line = element("p", blockLine);
   line.className = "dt-line";
   document.querySelector("#dt-overlay h1").after(line);
+}
+
+// A stop screen is a hurdle, not a wall: a small link, one task, and then the slider.
+// It opens this one video, also past the daily limit. The time still counts.
+function addWatchAnyway(id) {
+  const link = element("button", "Watch anyway");
+  link.className = "dt-link";
+  link.addEventListener("click", () => {
+    state = "gate";
+    showOverlay("One small task first.", element("p", "Then you can watch this one video."), smallTask(() => {
+      const slide = slider("Slide to watch this video", () => {
+        save(id, "anyway", "");
+        state = "anyway";
+        removeOverlay();
+        player()?.play();
+      });
+      slide.enable(true);
+      showOverlay("Still want to watch it?", slide.track);
+    }));
+  });
+  document.querySelector("#dt-overlay .dt-controls").append(link);
 }
 
 // Returns false if it could not be saved.
@@ -109,6 +134,7 @@ async function gate(id, note, question = "Why are you watching this?") {
   state = "gate";
   if (left !== null && left <= 0) {
     showOverlay("That was today's limit. Go do something else.");
+    addWatchAnyway(id);
     return;
   }
   const input = element("input");
@@ -233,6 +259,7 @@ async function check(id) {
   await picking;
   if (id !== currentId) return; // user navigated away while we waited
   currentCategory = result.category || "other";
+  currentVerdict = !problem && LABELS[result.verdict] ? result.verdict : null;
   // No hint at all means the user has turned hints off.
   if (nudge && result.category === "serious_talk") {
     nudge = LISTEN_HINTS[Math.floor(Math.random() * LISTEN_HINTS.length)];
@@ -265,6 +292,7 @@ function route() {
   saveWatched();
   currentId = id;
   currentCategory = "other";
+  currentVerdict = null;
   document.getElementById("dt-dashboard")?.remove();
   if (id) {
     check(id);
@@ -311,6 +339,33 @@ function total(days, kind) {
 
 const LABELS = { ALLOW: "Useful", MIDDLE: "In between", BLOCK: "Filler" };
 
+// How the video is sorted, what kind it is, and a few of the tags the channel gave it.
+// Tags that only repeat the title or the channel say nothing new.
+const MAX_TAGS = 3;
+function tagList(verdict, kind, { title = "", channel = "", category = "", tags = [] }) {
+  const list = element("ul");
+  list.className = "dt-tags";
+  const add = (text, className = "") => {
+    const item = element("li", text);
+    item.className = className;
+    list.append(item);
+  };
+  if (LABELS[verdict]) add(LABELS[verdict], "dt-sort");
+  const name = CATEGORY_NAMES[kind];
+  const subject = name && name !== CATEGORY_NAMES.other ? name : category;
+  if (subject) add(subject);
+  const seen = [title, channel, subject].map((text) => text.toLowerCase());
+  let left = MAX_TAGS;
+  for (const tag of tags.map((text) => text.trim())) {
+    const small = tag.toLowerCase();
+    if (!left || !small || tag.length > 30 || seen.some((text) => text.includes(small))) continue;
+    seen.push(small);
+    add(tag);
+    left--;
+  }
+  return list;
+}
+
 function labelButtons(id, chosen) {
   const row = element("div");
   row.className = "dt-labels";
@@ -343,7 +398,7 @@ const panelPlace = () => document.querySelector("ytd-watch-flexy #secondary-inne
 async function drawDashboard() {
   const id = currentId;
   const place = panelPlace();
-  if (!place || !["allowed", "budgeted"].includes(state)) return;
+  if (!place || !isPlaying()) return;
   const { today: day, week, label, used } = await browser.runtime.sendMessage({ type: "dashboard", id });
   if (id !== currentId) return;
 
@@ -356,7 +411,9 @@ async function drawDashboard() {
     panel.append(node);
   };
   line(`${Math.max(0, Math.ceil((budgetSeconds - used) / 60))} min left today`, "dt-big");
-  line(state === "budgeted" ? "This video counts." : "This video does not count.");
+  line(usesLimit() ? "This video counts." : "This video does not count.");
+  const tags = tagList(label || currentVerdict, currentCategory, currentVideo?.id === id ? currentVideo : {});
+  if (tags.children.length) panel.append(tags);
   if (nudge) line(nudge, "dt-panel-nudge");
 
   const watched = total([day], "watched");
@@ -390,7 +447,7 @@ let ticks = 0;
 let missing = 0; // seconds without a place for the panel
 function updateDashboard() {
   const panel = document.getElementById("dt-dashboard");
-  const showing = ["allowed", "budgeted"].includes(state);
+  const showing = isPlaying();
   if (!showing) panel?.remove();
   // While the page loads, the panel can end up in a placeholder that YouTube hides.
   else if (!panel || panel.parentElement !== panelPlace() || ++ticks % 30 === 0) drawDashboard().catch(() => {});
@@ -407,9 +464,9 @@ setInterval(async () => {
   document.querySelector('.ytp-autonav-toggle-button[aria-checked="true"]')?.click();
 
   const video = player();
-  if (["allowed", "budgeted"].includes(state) && video && !video.paused && ++unsavedSeconds >= 10) saveWatched();
+  if (isPlaying() && video && !video.paused && ++unsavedSeconds >= 10) saveWatched();
   updateDashboard();
-  if (state !== "budgeted" || !video || video.paused || ticking) return;
+  if (!usesLimit() || !video || video.paused || ticking) return;
   ticking = true;
   let seconds = 0;
   try {

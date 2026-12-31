@@ -50,6 +50,7 @@ send("settings").then((settings) => {
   byId("showTime").checked = settings.showTime === "on";
   byId("showStill").checked = settings.showStill === "on";
   byId("showChannel").checked = settings.showChannel === "on";
+  byId("showTags").checked = settings.showTags === "on";
   byId("force").checked = settings.mode === "model";
   document.querySelector(`[name="who"][value="${settings.mode === "ask" ? "me" : "computer"}"]`).checked = true;
   setTheme(settings.theme === "asphalt" ? "asphalt" : "flat");
@@ -58,7 +59,7 @@ send("settings").then((settings) => {
   setInterval(showSetup, 2000);
 });
 
-for (const id of ["showTime", "showChannel", "showStill"]) {
+for (const id of ["showTime", "showTags", "showChannel", "showStill"]) {
   byId(id).addEventListener("change", () => save({ [id]: byId(id).checked ? "on" : "off" }));
 }
 
@@ -395,7 +396,7 @@ async function getReasons() {
 
 async function showReasons() {
   const items = (await getReasons()).reverse().map((entry) => {
-    const outcome = { watched: "Watched", home: "Went home", no: "Not useful" }[entry.outcome];
+    const outcome = { watched: "Watched", home: "Went home", no: "Not useful", anyway: "Watched anyway" }[entry.outcome];
     const about = `${new Date(entry.time).toLocaleString()} | ${outcome} | ` +
       `${entry.title || entry.id} (${entry.channel || "unknown channel"})`;
     const item = document.createElement("li");
@@ -412,7 +413,7 @@ byId("exportReasons").addEventListener("click", async () => {
 });
 
 // Backup. Remembered answers and the speed test belong to this computer and are left out.
-const BACKUP_KEYS = [...TEXTS, ...NUMBERS, "model", "mode", "theme", "showTime", "showChannel", "showStill", "sites", "labels", "reasons", "stats", "siteStats", "usage"];
+const BACKUP_KEYS = [...TEXTS, ...NUMBERS, "model", "mode", "theme", "showTime", "showTags", "showChannel", "showStill", "sites", "labels", "reasons", "stats", "siteStats", "usage"];
 const LIST_KEYS = ["sites", "labels", "reasons"];
 // Copies saved before the rename from Defang Tube still load.
 const BACKUP_APPS = ["rumble-strip", "defang-tube"];

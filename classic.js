@@ -1,6 +1,6 @@
 "use strict";
 
-// Puts the description, and the channel if the user wants it, under each title in YouTube's
+// Puts the description, tags, and the channel if the user wants it, under each title in YouTube's
 // lists. The lists do not contain the description, so it is fetched, but only for videos near
 // the screen. The request is sent without cookies, so it is not tied to the user's account.
 
@@ -11,6 +11,18 @@ const details = new Map(); // video ID -> promise
 const setChannels = (value) => { document.documentElement.dataset.dtChannels = value === "on" ? "on" : "off"; };
 browser.storage.local.get("showChannel").then(({ showChannel }) => setChannels(showChannel)).catch(() => {});
 browser.storage.onChanged.addListener(({ showChannel }) => { if (showChannel) setChannels(showChannel.newValue); });
+
+// The same for the tags, which are shown unless the user turns them off.
+const setTags = (value) => { document.documentElement.dataset.dtTags = value === "off" ? "off" : "on"; };
+browser.storage.local.get("showTags").then(({ showTags }) => setTags(showTags)).catch(() => {});
+browser.storage.onChanged.addListener((changes) => {
+  if (changes.showTags) setTags(changes.showTags.newValue);
+  // A video or channel was sorted, so what the lists say may be out of date. describe() fills them in again.
+  if (["labels", "mode", "model", "allowChannels", "trustedChannels", "blockChannels"].some((key) => changes[key]) ||
+    Object.keys(changes).some((key) => key.startsWith("v:"))) {
+    document.querySelectorAll(".dt-about").forEach((about) => { delete about.dataset.id; });
+  }
+});
 
 // A frame from the middle of the video, picked by YouTube and not by the channel. Off unless
 // the user wants it, and then nothing is fetched.
@@ -62,14 +74,17 @@ async function fetchDetails(id) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ videoId: id, context: { client: { clientName: "WEB", clientVersion } } })
     });
-    const { videoDetails } = await response.json();
+    const { videoDetails, microformat } = await response.json();
     return {
+      title: videoDetails?.title || "",
+      tags: videoDetails?.keywords || [],
+      category: microformat?.playerMicroformatRenderer?.category || "",
       channel: videoDetails?.author || "",
       text: (videoDetails?.shortDescription || "").replace(/\s+/g, " ").trim().slice(0, 400)
     };
   } catch (error) {
     console.warn("Rumble Strip: no description", error);
-    return { channel: "", text: "" };
+    return { title: "", tags: [], category: "", channel: "", text: "" };
   }
 }
 
@@ -87,16 +102,24 @@ function describe(item) {
     channel.className = "dt-channel";
     about = document.createElement("p");
     about.className = "dt-about";
-    item.append(channel, about);
+    const tags = document.createElement("ul");
+    tags.className = "dt-tags";
+    item.append(channel, about, tags);
   }
   const channel = about.previousElementSibling;
+  const oldTags = about.nextElementSibling;
   about.dataset.id = id;
   about.textContent = channel.textContent = "";
+  oldTags.replaceChildren();
   if (!details.has(id)) details.set(id, fetchDetails(id));
   details.get(id).then((video) => {
     if (about.dataset.id !== id) return;
     channel.textContent = video.channel;
     about.textContent = video.text;
+    // Only what is already known. The lists never start the helper.
+    return browser.runtime.sendMessage({ type: "known", video: { id, channel: video.channel } }).catch(() => null).then((answer) => {
+      if (about.dataset.id === id) about.nextElementSibling.replaceWith(tagList(answer?.verdict, answer?.category, video));
+    });
   });
 }
 

@@ -32,6 +32,14 @@
   padding: 12px 16px; border: 0; border-radius: 4px; background: var(--dt-button); color: #000;
   font: 14px sans-serif; cursor: pointer;
 }
+/* "Watch anyway": there if you look for it, but not the first thing you reach for */
+#dt-overlay button.dt-link { align-self: center; padding: 4px 8px; background: none; color: var(--dt-quiet); text-decoration: underline; }
+#dt-overlay .dt-link:focus-visible { outline: 2px solid currentColor; }
+#dt-overlay .dt-task, #dt-overlay .dt-task > div { display: flex; flex-direction: column; gap: 16px; }
+#dt-overlay .dt-task > p:empty { display: none; }
+#dt-overlay .dt-row { display: flex; gap: 16px; }
+#dt-overlay .dt-row > * { flex: 1; min-width: 0; }
+#dt-overlay .dt-row svg { box-sizing: border-box; height: 172px; padding: 8px; border: 1px solid var(--dt-line); fill: var(--dt-strong); }
 #dt-overlay h2 { font-size: 22px; margin: 0 0 8px; }
 #dt-overlay .dt-description {
   max-height: 160px; overflow: auto; margin-top: 12px;

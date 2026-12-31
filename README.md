@@ -39,9 +39,11 @@ The video stays paused, and you are asked: "Does this seem useful to you?" If yo
 |:---|:---|:---|
 | **Useful** | How-to videos, lectures, documentaries | Plays right away |
 | **In between** | News, podcasts, self-help, entertainment | You write why you want to watch it, then slide to play. These videos share a daily limit of 20 minutes |
-| **Filler** | Pranks, drama, celebrity gossip, gaming, sport | Is stopped |
+| **Filler** | Pranks, drama, celebrity gossip, gaming, sport | Is stopped, with a small **Watch anyway** link |
 
 Videos are sorted by subject, never by political side. Music only needs a slide, and does not use the limit.
+
+**Watch anyway** is a hurdle, not a wall: turn a shape until it matches another, or name a capital, then slide. A wrong answer gives you a new task. It opens that one video, and the time counts towards the daily limit. The same link is there when the limit is used up.
 
 You have the final word. Every filler screen has a **This is not filler** button, and next to each video you can mark it as Useful, In between or Filler. Your choice counts from the next time you open the video, and can also count for similar videos from the same channel.
 
@@ -58,7 +60,8 @@ You have the final word. Every filler screen has a **This is not filler** button
 - Turns video lists into plain text: one title and a description per line, no thumbnails.
 - Ends the endless feed. Home, subscriptions, search and channel pages stop after 50 videos, with a button if you want 50 more.
 - Puts a warning after every tenth video on home and subscriptions, like the ones on a pack of cigarettes: "This is called doomscrolling." You can write your own.
-- Can show who each video is from, and a small still. The still is a frame from the video itself, not the thumbnail the channel made. Both are off until you turn them on.
+- Shows tags in video lists and next to the video: how it is sorted, if you or the helper have done that, the subject, and up to three of the channel's own tags. You can turn them off.
+- Can show who each video is from, and a small still. The still is a frame from the video itself, not the thumbnail the channel made. These two are off until you turn them on.
 - Removes the glow YouTube puts around the video in dark theme.
 - Shows a quiet panel next to the video with minutes left, time watched and videos you walked away from.
 - Has lists for channels that always play, or are always stopped.
@@ -147,6 +150,7 @@ Plain JavaScript and CSS. No dependencies and no build step beyond zipping the f
 | `background.js` | Settings, storage, timers and the connection to Ollama |
 | `classifier.js` | The prompt, the categories and the rules around them |
 | `content.js`, `content.css` | The stop screens and the panel on YouTube, and what is hidden there |
+| `hurdle.js` | The small tasks behind "Watch anyway" |
 | `classic.js`, `classic.css` | Video lists as plain text, 50 videos at a time |
 | `asphalt.css`, `grass.webp` | The Asphalt look |
 | `sites.js` | Breaks on other sites |
