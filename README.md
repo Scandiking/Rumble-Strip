@@ -66,11 +66,11 @@ You have the final word. Every filler screen has a **This is not filler** button
 - Shows a quiet panel next to the video with minutes left, time watched and videos you walked away from.
 - Has lists for channels that always play, or are always stopped.
 
-**Two looks**
+**Three looks**
 
-**Flat** is plain and quiet. **Asphalt** is road signs, metal knobs and tarmac, from when buttons looked like buttons. It covers the stop screens, YouTube's top bar, the video lists, the player, the panel and the settings page, where the scrollbar is a knob that rattles over the grooves. Both have a light and a dark version.
+**Flat** is plain and quiet. **Office** is light grey, white and blue, so it fits in at work, on campus or in a café. **Asphalt** is road signs, metal knobs and tarmac, from when buttons looked like buttons. It covers the stop screens, YouTube's top bar, the video lists, the player, the panel and the settings page, where the scrollbar is a knob that rattles over the grooves. All three have a light and a dark version.
 
-In Asphalt, videos on home and search are yellow signs on a road, with rumble strips along the edges and grass outside. In the player, a traffic light replaces the play and pause icons: green when playing, yellow when paused, blinking yellow while loading and red when the connection is lost.
+In Asphalt, videos on home and search are yellow signs on a road, with rumble strips along the edges and grass outside. In the player, a traffic light replaces the play and pause icons: green when playing, yellow when paused, blinking yellow while loading and red when the connection is lost. While a page loads, a wheel spins instead of YouTube's grey boxes.
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="assets/asphalt-feed_dark.jpg"><img src="assets/asphalt-feed.jpg" alt="A video list in the Asphalt look: yellow signs on a road with white lines, rumble strips and grass. Between two of them is a warning: &quot;This is called doomscrolling.&quot;"></picture>
 
@@ -78,7 +78,7 @@ In Asphalt, videos on home and search are yellow signs on a road, with rumble st
 
 **On other sites**
 
-TikTok, Instagram and any site you add can have **Breaks**: slide to get in, then a pause every five minutes. You can always continue. **Closed** shuts a site completely. On Instagram only the feed, Reels and Explore are affected, so messages stay open. Turn a site on with its switch in the settings. Your browser then asks if Rumble Strip may access it.
+TikTok, Instagram and any site you add can have **Breaks**: slide to get in, then a pause every five minutes, or the number of minutes you choose for that site. You can always continue. **After each video** is for series and films: the pause comes when the episode is over, however long it is. **Closed** shuts a site completely. On Instagram only the feed, Reels and Explore are affected, so messages stay open. Turn a site on with its switch in the settings. Your browser then asks if Rumble Strip may access it.
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="assets/break_dark.png"><img src="assets/break.png" alt="The break screen: &quot;Time for a break. Here today: 25 min.&quot;"></picture>
 
@@ -153,6 +153,7 @@ Plain JavaScript and CSS. No dependencies and no build step beyond zipping the f
 | `hurdle.js` | The small tasks behind "Watch anyway" |
 | `classic.js`, `classic.css` | Video lists as plain text, 50 videos at a time |
 | `asphalt.css`, `grass.webp` | The Asphalt look |
+| `office.css` | The Office look |
 | `sites.js` | Breaks on other sites |
 | `ui.js`, `ui.css` | The stop screen and slider, shared by all sites |
 | `options.*` | The settings page |
@@ -162,7 +163,7 @@ Plain JavaScript and CSS. No dependencies and no build step beyond zipping the f
 With [7-Zip](https://www.7-zip.org/) on your path:
 
 ```sh
-7z a -tzip rumble-strip.xpi manifest.json icon.svg grass.webp LICENSE *.js *.css options.html
+7z a -tzip rumble-strip.xpi manifest.json icon.svg grass.webp LICENSE THIRD-PARTY.txt *.js *.css options.html
 ```
 
 Check the result with Mozilla's linter: `npx web-ext lint --source-dir rumble-strip.xpi`.
@@ -179,5 +180,7 @@ Needs Node and a running Ollama.
 ## License
 
 [GPLv3](LICENSE)
+
+The Office look uses colours, corners and shadows from Microsoft's [Fluent UI](https://github.com/microsoft/fluentui), under the MIT license in [THIRD-PARTY.txt](THIRD-PARTY.txt). Rumble Strip is not made or endorsed by Microsoft.
 
 The grass is [Grass004](https://ambientcg.com/view?id=Grass004) from ambientCG, [CC0](https://docs.ambientcg.com/license/).

@@ -12,6 +12,15 @@ let shown = null; // null | "wait" | "enter" | "pause" | "block" | "broken"
 const overlayUp = () => shown !== null;
 const mediaPlaying = () => [...document.querySelectorAll("video, audio")].some((media) => !media.paused);
 
+// The longest video on the page, for sites with a break after each video. Trailers and
+// advertisements are shorter than five minutes, and live streams have no end.
+const LONG = 5 * 60;
+function longVideo() {
+  const longest = [...document.querySelectorAll("video")].filter(({ duration }) => duration >= LONG && duration < Infinity)
+    .sort((a, b) => b.duration - a.duration)[0];
+  return { page: location.pathname, duration: longest?.duration || 0, position: longest?.currentTime || 0, ended: !!longest?.ended };
+}
+
 function isFeed(host) {
   const rule = Object.entries(FEEDS).find(([site]) => host === site || host.endsWith("." + site));
   return !rule || rule[1].test(location.pathname);
@@ -61,8 +70,10 @@ function show(kind, site = {}) {
   const today = element("p", `${site.adult ? "On sites like this" : "Here"} today: ${duration(site.today)}.`);
   if (kind === "block") return drawOverlay("Closed.", hint, [leave]);
 
-  const minutes = `${site.minutes} minute${site.minutes === 1 ? "" : "s"}`;
-  const slide = slider(kind === "pause" ? `Slide for ${minutes} more` : `Slide for ${minutes}`, async () => {
+  const more = kind === "pause";
+  const amount = site.mode === "video" ? `Slide for one ${more ? "more " : ""}video`
+    : `Slide for ${site.minutes} ${more ? "more " : ""}minute${site.minutes === 1 ? "" : "s"}`;
+  const slide = slider(amount, async () => {
     try {
       await browser.runtime.sendMessage({ type: "siteOpen", host: location.hostname });
       hide();
@@ -113,7 +124,7 @@ async function check() {
     return;
   }
   const active = !overlayUp() && (document.visibilityState === "visible" || mediaPlaying());
-  const site = await browser.runtime.sendMessage({ type: "siteTick", host: location.hostname, active });
+  const site = await browser.runtime.sendMessage({ type: "siteTick", host: location.hostname, active, video: longVideo() });
   const wanted = site.mode === "off" ? null : site.mode === "block" ? "block"
     : site.open ? null : site.paused ? "pause" : "enter";
   drawTime(wanted === null ? site : null);

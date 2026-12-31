@@ -2,8 +2,8 @@
 
 // Overlay and slider, shared by content.js (YouTube) and sites.js (other sites).
 
-// The look is chosen in the settings: flat or asphalt (asphalt.css).
-const setTheme = (theme) => { document.documentElement.dataset.dtTheme = theme === "asphalt" ? "asphalt" : "flat"; };
+// The look is chosen in the settings: flat, asphalt (asphalt.css) or office (office.css).
+const setTheme = (theme) => { document.documentElement.dataset.dtTheme = ["asphalt", "office"].includes(theme) ? theme : "flat"; };
 browser.storage.local.get("theme").then(({ theme }) => setTheme(theme)).catch(() => {});
 browser.storage.onChanged.addListener(({ theme }) => { if (theme) setTheme(theme.newValue); });
 

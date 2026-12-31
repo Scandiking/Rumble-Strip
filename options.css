@@ -19,7 +19,7 @@ b, summary { color: var(--strong); }
 p { margin: 12px 0; }
 section { margin-top: 40px; padding-top: 24px; border-top: 1px solid var(--line); }
 .quiet { color: var(--quiet); }
-.notice { padding: 12px 16px; border-left: 4px solid var(--strong); background: var(--card); }
+.notice { padding: 12px 16px; border: 1px solid var(--line); background: var(--card); }
 
 h3 + .notice, h3 + [hidden] + .notice { margin-top: 12px; }
 .notice > :first-child { margin-top: 0; }
@@ -60,8 +60,9 @@ details ul:not(#reasons) { margin: 12px 0; padding-left: 24px; }
 details li { margin-bottom: 8px; }
 progress { display: block; width: 100%; height: 12px; accent-color: var(--strong); }
 
-.site { display: grid; grid-template-columns: auto minmax(0, 1fr) 104px 60px auto; gap: 8px; align-items: center; margin-bottom: 8px; }
+.site { display: grid; grid-template-columns: auto minmax(0, 1fr) 172px 76px 60px auto; gap: 8px; align-items: center; margin-bottom: 8px; }
 .site input:not([type]) { width: 100%; margin: 0; }
+.site input[type="number"] { width: 100%; }
 .site > .switch { justify-self: center; }
 .site span { grid-column: 2 / -1; }
 .site span:empty { display: none; }
@@ -83,6 +84,34 @@ button.switch[aria-checked="true"]::before { left: 25px; background: #ffc800; }
   background: var(--strong); color: var(--page);
 }
 #saved:empty { display: none; }
+
+/* Office: the colours come from office.css */
+html[data-dt-theme="office"] {
+  --page: var(--dt-surface); --card: var(--dt-subtle); --strong: var(--dt-ink); --text: var(--dt-ink); --quiet: var(--dt-soft); --line: light-dark(#d1d1d1, #666);
+}
+html[data-dt-theme="office"] body { background: var(--dt-canvas); font-family: var(--dt-font); }
+html[data-dt-theme="office"] main { max-width: 740px; }
+html[data-dt-theme="office"] :is(header, main > p, section) {
+  margin: 0 0 16px; padding: 24px; border: 1px solid var(--dt-stroke); border-radius: 8px; background: var(--dt-surface);
+}
+html[data-dt-theme="office"] :is(h1, h2, h3) { font-weight: 600; }
+html[data-dt-theme="office"] .logo rect { fill: #0f548c; }
+html[data-dt-theme="office"] .logo g { fill: #fff; }
+html[data-dt-theme="office"] :is(dl div, .choice, .notice, button, a.button, input:not([type="radio"], [type="checkbox"]), textarea, select) { border-radius: 4px; }
+html[data-dt-theme="office"] #saved { border-radius: 4px; }
+html[data-dt-theme="office"] :is(input, textarea, select) { border-color: var(--dt-control); }
+html[data-dt-theme="office"] .site input:read-only { border-color: transparent; }
+html[data-dt-theme="office"] .notice { border-color: var(--dt-tint-edge); background: var(--dt-tint); }
+html[data-dt-theme="office"] button:not(.handle) { background: var(--dt-surface); font-weight: 600; }
+html[data-dt-theme="office"] button:not(.handle):hover { background: var(--dt-subtle); }
+html[data-dt-theme="office"] .choice:has(:checked) { border-color: var(--dt-brand-edge); background: var(--dt-tint); }
+html[data-dt-theme="office"] :is(input, progress) { accent-color: var(--dt-brand-ink); }
+html[data-dt-theme="office"] a:not(.button) { color: var(--dt-brand-ink); }
+html[data-dt-theme="office"] :is(button.main, a.main, a.button) { border-color: var(--dt-brand-edge); background: var(--dt-brand); color: #fff; }
+html[data-dt-theme="office"] .site button.switch { border-color: var(--dt-control); border-radius: 13px; }
+html[data-dt-theme="office"] button.switch::before { border-radius: 50%; background: var(--dt-control); }
+html[data-dt-theme="office"] .site button.switch[aria-checked="true"] { border-color: var(--dt-brand-edge); background: var(--dt-brand); }
+html[data-dt-theme="office"] button.switch[aria-checked="true"]::before { background: #fff; }
 
 /* Asphalt: each section is an enamel plate standing on the road. The grain and the metal come
    from asphalt.css. */

@@ -202,3 +202,21 @@ html[data-dt-theme="asphalt"] :is(ytd-browse[page-subtype="home"], ytd-search) y
 
 /* No room for the road next to the sign */
 @media (max-width: 1279px) { html[data-dt-theme="asphalt"] #dt-overlay::before, html[data-dt-theme="asphalt"] #dt-overlay::after { display: none; } }
+
+
+/* Loading: a spinning wheel instead of YouTube's grey boxes, which show where thumbnails would
+   have been. The Office look has a ring in the same places. */
+html[data-dt-theme="asphalt"] { --dt-loader: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='48' fill='%230b0b0c'/%3E%3Ccircle cx='50' cy='50' r='46.5' fill='none' stroke='%233d3d40' stroke-width='3' stroke-dasharray='4 3.3'/%3E%3Ccircle cx='50' cy='50' r='38' fill='none' stroke='%232c2c2f' stroke-width='1.5'/%3E%3Cpath d='M25 32a31 31 0 0 1 12-10' fill='none' stroke='%23eee' stroke-width='3' transform='rotate(-8 50 50) translate(-5 -5)'/%3E%3Ccircle cx='50' cy='50' r='31' fill='%231a1a1c' stroke='%23d2d2d6' stroke-width='4'/%3E%3Cg fill='%23c9c9cc' stroke='%2377777c'%3E%3Cpath d='M45 50 43 20h14l-2 30z' transform='rotate(0 50 50)'/%3E%3Cpath d='M45 50 43 20h14l-2 30z' transform='rotate(72 50 50)'/%3E%3Cpath d='M45 50 43 20h14l-2 30z' transform='rotate(144 50 50)'/%3E%3Cpath d='M45 50 43 20h14l-2 30z' transform='rotate(216 50 50)'/%3E%3Cpath d='M45 50 43 20h14l-2 30z' transform='rotate(288 50 50)'/%3E%3C/g%3E%3Ccircle cx='50' cy='50' r='11' fill='%23e4e4e6' stroke='%2377777c'/%3E%3Cg fill='%234a4a4e'%3E%3Ccircle cx='50' cy='43' r='1.7' transform='rotate(36 50 50)'/%3E%3Ccircle cx='50' cy='43' r='1.7' transform='rotate(108 50 50)'/%3E%3Ccircle cx='50' cy='43' r='1.7' transform='rotate(180 50 50)'/%3E%3Ccircle cx='50' cy='43' r='1.7' transform='rotate(252 50 50)'/%3E%3Ccircle cx='50' cy='43' r='1.7' transform='rotate(324 50 50)'/%3E%3C/g%3E%3C/svg%3E"); --dt-loading: var(--dt-grain), #77777a; }
+html[data-dt-theme="asphalt"][dark] { --dt-loading: var(--dt-grain), #242426; }
+html:is([data-dt-theme="asphalt"], [data-dt-theme="office"]) :is(#home-page-skeleton, #watch-page-skeleton, #player.skeleton) > * { visibility: hidden !important; }
+html:is([data-dt-theme="asphalt"], [data-dt-theme="office"]) #home-page-skeleton { position: fixed !important; inset: 56px 0 0; height: auto !important; overflow: hidden; background: var(--dt-loading) !important; }
+html:is([data-dt-theme="asphalt"], [data-dt-theme="office"]) :is(#home-page-skeleton, #player.skeleton)::after {
+  content: ""; position: absolute; inset: 0; width: 96px; height: 96px; margin: auto; background: var(--dt-loader) center / contain no-repeat;
+}
+html:is([data-dt-theme="asphalt"], [data-dt-theme="office"]) ytd-continuation-item-renderer :is(#ghost-cards, #ghost-comment-section) { display: none !important; }
+html:is([data-dt-theme="asphalt"], [data-dt-theme="office"]) ytd-continuation-item-renderer tp-yt-paper-spinner { width: 56px !important; height: 56px !important; background: var(--dt-loader) center / contain no-repeat; }
+html:is([data-dt-theme="asphalt"], [data-dt-theme="office"]) ytd-continuation-item-renderer tp-yt-paper-spinner > * { display: none !important; }
+@keyframes dt-spin { to { rotate: 360deg; } }
+@media (prefers-reduced-motion: no-preference) {
+  html:is([data-dt-theme="asphalt"], [data-dt-theme="office"]) :is(#home-page-skeleton::after, #player.skeleton::after, ytd-continuation-item-renderer tp-yt-paper-spinner) { animation: dt-spin 1.1s linear infinite; }
+}

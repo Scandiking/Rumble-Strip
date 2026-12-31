@@ -5,6 +5,7 @@
 <title>Rumble Strip</title>
 <link rel="icon" href="icon.svg">
 <link rel="stylesheet" href="asphalt.css">
+<link rel="stylesheet" href="office.css">
 <link rel="stylesheet" href="options.css">
 <main>
 <header>
@@ -62,7 +63,7 @@
 
 <section>
 <h2>Other sites</h2>
-<p>TikTok, Instagram and similar sites are not sorted video by video. With <b>Breaks</b>, you slide a button to get in, and get a break every few minutes. You can always continue. <b>Closed</b> shuts the site completely.</p>
+<p>TikTok, Instagram and similar sites are not sorted video by video. With <b>Breaks</b>, you slide a button to get in, and get a break every few minutes. You can always continue. <b>After each video</b> is for series and films: the break comes when an episode is over, however long it is. <b>Closed</b> shuts the site completely.</p>
 <p>Use the switch next to a site to turn it on. Your browser then asks if Rumble Strip may access that site. Say yes, or Rumble Strip cannot show you the breaks.</p>
 <p class="quiet">Drag ⠿ to change the order, or select it and use the up and down arrow keys.</p>
 <div id="sites"></div>
@@ -87,7 +88,7 @@
 <p>This page may close when you do that. Click the Rumble Strip icon to open it again.</p>
 </div>
 <p class="quiet">Private stays private: what you do there is never saved. The time is only remembered until you close the browser, so the breaks work.</p>
-<p><label>A break every <input id="pauseMinutes" type="number" min="1" max="1440" required> minutes</label></p>
+<p><label>A break every <input id="pauseMinutes" type="number" min="1" max="1440" required> minutes, unless a site has its own number</label></p>
 <p><label class="check"><input id="showTime" type="checkbox"> Show time spent today in the corner of these sites</label></p>
 </section>
 
@@ -96,6 +97,7 @@
 <p>For this page, the stop screens, and YouTube's top bar, video lists, player and side panel.</p>
 <div role="radiogroup" aria-labelledby="lookTitle">
 <label class="choice"><input type="radio" name="theme" value="flat"><span><b>Flat</b><br>Plain and quiet.</span></label>
+<label class="choice"><input type="radio" name="theme" value="office"><span><b>Office</b><br>Light grey, white and blue, like the programs people use at work. Fits in at the office, on campus or in a café.</span></label>
 <label class="choice"><input type="radio" name="theme" value="asphalt"><span><b>Asphalt</b><br>Road signs, metal and tarmac. From when buttons looked like buttons.</span></label>
 </div>
 <p><label class="check"><input id="showTags" type="checkbox"> Show tags in YouTube's lists and next to the video: how it is sorted, if that is known, the subject, and a few of the channel's own tags</label></p>

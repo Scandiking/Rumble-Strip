@@ -78,12 +78,15 @@ const DEFAULT_ADULT_NUDGES = [
   "Who would you like to meet? Send a message to someone real."
 ].join("\n");
 // mode: off | limit | block. A site only works after the user has approved access to it.
+// mode: off | limit (a break every few minutes) | video (a break after each video) | block.
+// minutes: this site's own time between breaks, instead of pauseMinutes.
 const DEFAULT_SITES = [
   { host: "tiktok.com", mode: "limit", adult: false },
   { host: "instagram.com", mode: "limit", adult: false },
   { host: "facebook.com", mode: "off", adult: false },
   { host: "x.com", mode: "off", adult: false },
   { host: "reddit.com", mode: "off", adult: false },
+  { host: "netflix.com", mode: "off", kind: "video", adult: false },
   { host: "pornhub.com", mode: "limit", adult: true },
   { host: "xvideos.com", mode: "limit", adult: true },
   { host: "xnxx.com", mode: "limit", adult: true },
@@ -152,7 +155,7 @@ const DEFAULTS = {
   showStill: "off", // a frame from the video next to each title in YouTube's lists
   showChannel: "off", // the channel under each title in YouTube's lists
   showTags: "on", // sorting, subject and tags in YouTube's lists and in the side panel
-  theme: "flat", // flat | asphalt
+  theme: "flat", // flat | asphalt | office
   mode: "ask" // ask: the user sorts | auto: the AI, unless it is slow | model: always the AI
 };
 const SLOW_SECONDS = 5;
@@ -449,7 +452,7 @@ async function getDashboard(id) {
   };
 }
 
-// Other sites. A pass lasts pauseMinutes of use and is shared by all tabs on the site.
+// Other sites. A pass lasts some minutes of use, or until a video is over, and is shared by all tabs on the site.
 const MAX_TICK = 5; // seconds; a longer gap means nobody was there
 const PASS_IDLE = 10 * 60 * 1000; // coming back after this counts as a new visit
 const passes = new Map();
@@ -477,12 +480,40 @@ function saveSiteSeconds(key) {
   });
 }
 
-async function siteTick(host, active, isPrivate) {
+// Adult sites share one timer, so they cannot have their own number of minutes.
+const minutesFor = (site, settings) => (!site.adult && site.minutes) || settings.pauseMinutes;
+
+// Break after each video: an episode can be any length, so the time does not matter. It counts as
+// watched after 80 %, since many sites jump to the next one during the credits. Going back to
+// choose another one before that is not a break.
+const SEEN = 0.8;
+function videoOver(pass, tabId, now) {
+  const before = pass.video;
+  if (before && before.tabId !== tabId) {
+    if (!now?.duration) return false; // another tab, without a video of its own
+    pass.video = null;
+    return before.seen;
+  }
+  const other = before && now && (now.page !== before.page || (now.duration && Math.abs(now.duration - before.duration) > 2));
+  if (before?.seen && (other || now?.ended)) return true;
+  if (now?.duration) {
+    const late = now.position >= now.duration * SEEN;
+    // Near the end the first time it is seen: this one has had its break, or the page has a new
+    // address but not the new video yet. Wait for the next.
+    const old = late && (before && !other ? before.old : true);
+    const seen = !old && (late || (!other && !!before?.seen));
+    pass.video = { ...now, tabId, old, seen };
+    return seen && now.ended;
+  }
+  return false;
+}
+
+async function siteTick(host, active, isPrivate, video, tabId) {
   const { settings, site } = await findSite(host);
   if (!site || site.mode === "off") return { mode: "off" };
   const key = siteKey(site);
   let pass = passes.get(key);
-  if (pass && Date.now() - pass.seen > PASS_IDLE) {
+  if (pass && (Date.now() - pass.seen > PASS_IDLE || (!site.adult && pass.mode !== site.mode))) {
     passes.delete(key);
     pass = null;
   }
@@ -491,6 +522,7 @@ async function siteTick(host, active, isPrivate) {
     const gap = (Date.now() - pass.seen) / 1000;
     const seconds = gap > MAX_TICK ? 1 : Math.max(0, gap);
     pass.left -= seconds;
+    if (site.mode === "video" && videoOver(pass, tabId, video)) pass.left = 0;
     pass.seen = Date.now();
     if (isPrivate) {
       const { sites } = privateToday();
@@ -508,7 +540,7 @@ async function siteTick(host, active, isPrivate) {
     open: pass?.left > 0,
     paused: !!pass && pass.left <= 0,
     today: saved + (unsavedSiteSeconds[key] || 0) + (privateToday().sites[key] || 0),
-    minutes: settings.pauseMinutes,
+    minutes: minutesFor(site, settings),
     showTime: settings.showTime === "on",
     nudges: (site.adult ? settings.adultNudges : settings.nudges).split("\n").map((line) => line.trim()).filter(Boolean)
   };
@@ -516,7 +548,9 @@ async function siteTick(host, active, isPrivate) {
 
 async function siteOpen(host) {
   const { settings, site } = await findSite(host);
-  if (site?.mode === "limit") passes.set(siteKey(site), { left: settings.pauseMinutes * 60, seen: Date.now() });
+  if (!["limit", "video"].includes(site?.mode)) return;
+  const left = site.mode === "video" ? Infinity : minutesFor(site, settings) * 60;
+  passes.set(siteKey(site), { mode: site.mode, left, seen: Date.now() });
 }
 
 async function siteLeave(tab) {
@@ -539,7 +573,7 @@ function registerSites() {
     registered = matches.length ? await browser.contentScripts.register({
       matches,
       js: [{ file: "ui.js" }, { file: "sites.js" }],
-      css: [{ file: "ui.css" }, { file: "asphalt.css" }],
+      css: [{ file: "ui.css" }, { file: "asphalt.css" }, { file: "office.css" }],
       runAt: "document_start"
     }) : null;
   }).catch((error) => console.warn("Rumble Strip: could not start on other sites", error));
@@ -556,7 +590,7 @@ browser.browserAction.onClicked.addListener(() => browser.runtime.openOptionsPag
 browser.runtime.onMessage.addListener((message, sender) => {
   const isPrivate = !!sender.tab?.incognito;
   if (isPrivate && ["label", "stats", "reason"].includes(message.type)) return Promise.resolve();
-  if (message.type === "siteTick") return siteTick(message.host, message.active, isPrivate);
+  if (message.type === "siteTick") return siteTick(message.host, message.active, isPrivate, message.video, sender.tab?.id);
   if (message.type === "used") return usedSeconds();
   if (message.type === "useSecond") return useSecond(isPrivate);
   if (message.type === "siteOpen") return siteOpen(message.host);

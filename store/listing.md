@@ -27,11 +27,11 @@ Before a video plays, you are asked: "Does this seem useful to you?" You can als
 
 What changes on YouTube: Shorts, recommendations, end screens, autoplay, comments, the notification bell and some buttons are removed. Video lists show titles, descriptions and tags without thumbnails, 50 videos at a time.
 
-Other sites: TikTok, Instagram and sites you add can have a break every few minutes, or be closed. This works only on sites you allow. The list has a separate section for adult sites.
+Other sites: TikTok, Instagram and sites you add can have a break every few minutes or after each episode, or be closed. This works only on sites you allow. The list has a separate section for adult sites.
 
 The helper is a small AI model, and it is off until you choose it. It runs on your own computer and costs nothing: no account, no API key, no subscription. It needs Ollama, a free separate program, about 5.5 GB of downloads in all on Windows and a fairly powerful computer.
 
-Two looks: Flat, or Asphalt with road signs and metal knobs.
+Three looks: Flat, Office in light grey, white and blue, or Asphalt with road signs and metal knobs.
 
 Privacy: Social media companies make money by studying what holds your attention, and using it to keep you there. Rumble Strip has nothing to sell and no one to report to. Your answers, your reasons and your statistics never leave your computer. There is no server to send them to. No account, no analytics. If you turn on the helper, the title, channel, category, tags and start of the description of videos you open are sent to Ollama on your own computer. Descriptions are fetched from YouTube.
 

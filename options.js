@@ -53,10 +53,15 @@ send("settings").then((settings) => {
   byId("showTags").checked = settings.showTags === "on";
   byId("force").checked = settings.mode === "model";
   document.querySelector(`[name="who"][value="${settings.mode === "ask" ? "me" : "computer"}"]`).checked = true;
-  setTheme(settings.theme === "asphalt" ? "asphalt" : "flat");
+  setTheme(["asphalt", "office"].includes(settings.theme) ? settings.theme : "flat");
   settings.sites.forEach(addSiteRow);
   showSetup();
   setInterval(showSetup, 2000);
+});
+
+// Sites without their own number show this one.
+byId("pauseMinutes").addEventListener("change", () => {
+  document.querySelectorAll(".site input[type=number]").forEach((field) => { field.placeholder = byId("pauseMinutes").value; });
 });
 
 for (const id of ["showTime", "showTags", "showChannel", "showStill"]) {
@@ -229,8 +234,8 @@ confirmed("clearReasons", async () => {
 const originOf = (host) => `*://*.${host}/*`;
 
 // The site list saves itself, row by row. The switch is on when the site has a mode and the
-// browser has given access. kind remembers Breaks or Closed while the site is off.
-function addSiteRow({ host = "", mode = "limit", kind = mode === "block" ? "block" : "limit", adult = false } = {}) {
+// browser has given access. kind remembers the choice in the list while the site is off.
+function addSiteRow({ host = "", mode = "limit", kind = mode === "off" ? "limit" : mode, minutes, adult = false } = {}) {
   const row = document.createElement("div");
   row.className = "site";
   const handle = document.createElement("button");
@@ -245,15 +250,21 @@ function addSiteRow({ host = "", mode = "limit", kind = mode === "block" ? "bloc
   name.setAttribute("aria-label", "Site address");
   name.readOnly = !!host;
   const select = document.createElement("select");
-  for (const [value, text] of [["limit", "Breaks"], ["block", "Closed"]]) select.append(new Option(text, value, false, value === kind));
+  for (const [value, text] of [["limit", "Breaks"], ...(adult ? [] : [["video", "After each video"]]), ["block", "Closed"]]) select.append(new Option(text, value, false, value === kind));
   select.setAttribute("aria-label", `What to do on ${host || "this site"}`);
+  // Adult sites share one timer, so only the others can have their own minutes.
+  const every = make("input", "", { type: "number", min: 1, max: 1440, value: minutes || "", placeholder: byId("pauseMinutes").value });
+  every.title = "Minutes between breaks. Empty: the same as the other sites.";
+  every.setAttribute("aria-label", `Minutes between breaks on ${host || "this site"}. Empty: the same as the other sites.`);
+  const showMinutes = () => { every.style.visibility = !adult && select.value === "limit" ? "" : "hidden"; };
+  showMinutes();
   const toggle = make("button", "", { className: "switch" });
   toggle.setAttribute("role", "switch");
   const add = make("button", "Add");
   const status = make("span", "");
   status.setAttribute("role", "status");
   const remove = make("button", "Remove");
-  row.append(handle, name, select, host ? toggle : add, remove, status);
+  row.append(handle, name, select, every, host ? toggle : add, remove, status);
   byId(adult ? "adultSites" : "sites").append(row);
 
   let on = false;
@@ -262,7 +273,7 @@ function addSiteRow({ host = "", mode = "limit", kind = mode === "block" ? "bloc
     toggle.setAttribute("aria-checked", String(on));
     toggle.setAttribute("aria-label", `Rumble Strip on ${host}`);
   };
-  const store = () => saveSite({ host, mode, kind: select.value, adult });
+  const store = () => saveSite({ host, mode, kind: select.value, adult, ...(minutes ? { minutes } : {}) });
   // Nothing may be awaited before the request, or the browser refuses to ask.
   const turnOn = async () => {
     const asked = browser.permissions.request({ origins: [originOf(host)] });
@@ -288,12 +299,23 @@ function addSiteRow({ host = "", mode = "limit", kind = mode === "block" ? "bloc
     name.readOnly = true;
     handle.setAttribute("aria-label", `Move ${host}. Use the up and down arrow keys.`);
     select.setAttribute("aria-label", `What to do on ${host}`);
+    every.setAttribute("aria-label", `Minutes between breaks on ${host}. Empty: the same as the other sites.`);
     add.replaceWith(toggle);
     await turnOn();
     await saveOrder();
     toggle.focus();
   });
+  every.addEventListener("change", () => {
+    if (!every.checkValidity()) {
+      every.value = minutes || "";
+      say("Not saved. Write a whole number from 1 to 1440, or leave it empty.");
+      return;
+    }
+    minutes = Number(every.value) || undefined;
+    if (host) store().then(() => say("Saved"));
+  });
   select.addEventListener("change", () => {
+    showMinutes();
     if (mode !== "off") mode = select.value;
     if (host) store();
   });
@@ -346,7 +368,7 @@ function makeMovable(row, handle) {
 
 async function saveOrder() {
   const { sites } = await browser.runtime.sendMessage({ type: "settings" });
-  const order = [...document.querySelectorAll(".site input")].map((input) => input.value);
+  const order = [...document.querySelectorAll(".site input:not([type])")].map((input) => input.value);
   sites.sort((a, b) => order.indexOf(a.host) - order.indexOf(b.host));
   await save({ sites });
 }
@@ -372,7 +394,7 @@ function cleanHost(text) {
 
 byId("approveAll").addEventListener("click", async () => {
   // Read from the page: nothing may be awaited before the request.
-  const origins = [...document.querySelectorAll(".site input:read-only")].map((input) => originOf(input.value));
+  const origins = [...document.querySelectorAll(".site input:not([type]):read-only")].map((input) => originOf(input.value));
   if (!origins.length || !await browser.permissions.request({ origins }).catch(() => false)) return;
   const { sites } = await send("settings");
   await browser.storage.local.set({ sites: sites.map((site) =>

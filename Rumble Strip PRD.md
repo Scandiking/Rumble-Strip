@@ -71,6 +71,8 @@ Written for someone who knows ChatGPT from a browser and has never heard of Olla
 - After every tenth video on home and subscriptions comes a warning in the style of a cigarette pack. The lines can be edited in the settings.
 - No endless feed: home, subscriptions, search and channel videos show 50 at a time, then a “Show 50 more” button.
 - The search box has the same left edge and width as the list below it. Both are in the middle of the page.
+- Office is for use among other people: it looks like the programs at work. Values from Microsoft's Fluent UI (MIT), without its fonts, icons or name. Light grey page, white surfaces, thin lines, corners of 4 to 8 px and one blue. No blur or gradients. A frosted glass look was tried and dropped: too showy.
+- YouTube's grey loading boxes are replaced in two looks: a spinning wheel in Asphalt and a ring in Office.
 - In Asphalt, the top bar is tarmac and each video is a yellow sign. On home and search the signs stand on a road with white lines and rumble strips, with grass outside.
 - YouTube's lists do not contain descriptions. They are fetched from YouTube for videos near the screen, without cookies.
 
@@ -86,7 +88,10 @@ Written for someone who knows ChatGPT from a browser and has never heard of Olla
 Works on whole sites, without the model. Each site is Off, Limit or Block, and the user can add any site.
 
 - **Limit** (default): slide to get in, then a break every 5 minutes with a hint and today's total. Slide for 5 more. There is no hard daily stop: a wall makes people remove the extension.
+- A site can have its own number of minutes. Adult sites share one timer, so they cannot.
+- **After each video** (default for Netflix, which is off until turned on): slide in, then a break when a video of at least 5 minutes is over, since episodes have different lengths. It counts as over when it ends, or when another one starts after 80 % was watched. Live streams and players inside a frame from another site are not noticed. To do: test on Netflix itself.
 - **Block** is a choice, never the default.
+- Twitch: on ice. Breaks can be used there like on any other site. If someone asks: remove recommendations and keep followed channels. No messages in the chat.
 - The break fades in over 250 ms.
 - A small label shows minutes spent today. Never time left, no running seconds, no warning colours. It can be turned off.
 - Instagram only limits the feed, Reels and Explore. Messages and profiles stay open.
@@ -152,7 +157,7 @@ A page of its own, opened from the settings and from a small link in the panel n
 - A pattern is only claimed when there is enough data: at least three weeks for weekdays.
 - Compare the user only with their own earlier weeks, never with other people.
 - No points, badges, streaks, red numbers or notifications.
-- Follows the Flat and Asphalt looks, light and dark.
+- Follows the Flat, Office and Asphalt looks, light and dark. Office is the look to design it in first: tables and simple bars are at home there.
 
 **What must change in the data**
 
