@@ -392,7 +392,8 @@ function updateDashboard() {
   const panel = document.getElementById("dt-dashboard");
   const showing = ["allowed", "budgeted"].includes(state);
   if (!showing) panel?.remove();
-  else if (!panel || ++ticks % 30 === 0) drawDashboard().catch(() => {});
+  // While the page loads, the panel can end up in a placeholder that YouTube hides.
+  else if (!panel || panel.parentElement !== panelPlace() || ++ticks % 30 === 0) drawDashboard().catch(() => {});
   if (!showing || panelPlace()) missing = 0;
   else if (++missing === 20) {
     showNotice("Rumble Strip found no room for its side panel. YouTube may have changed its page. Check for an update of Rumble Strip.");

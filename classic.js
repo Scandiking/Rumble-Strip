@@ -12,6 +12,47 @@ const setChannels = (value) => { document.documentElement.dataset.dtChannels = v
 browser.storage.local.get("showChannel").then(({ showChannel }) => setChannels(showChannel)).catch(() => {});
 browser.storage.onChanged.addListener(({ showChannel }) => { if (showChannel) setChannels(showChannel.newValue); });
 
+// A frame from the middle of the video, picked by YouTube and not by the channel. Off unless
+// the user wants it, and then nothing is fetched.
+let stills = false;
+const setStills = (value) => {
+  stills = value === "on";
+  if (!stills) document.querySelectorAll(".dt-still").forEach((still) => still.remove());
+};
+browser.storage.local.get("showStill").then(({ showStill }) => setStills(showStill)).catch(() => {});
+browser.storage.onChanged.addListener(({ showStill }) => { if (showStill) setStills(showStill.newValue); });
+
+const OWN_LINK = 'a[href^="/watch"]:not(.dt-still)';
+
+function showStillFor(item, id) {
+  let still = item.querySelector(":scope > .dt-still");
+  if (still?.dataset.id === id) return;
+  still?.remove();
+  still = document.createElement("a");
+  still.className = "dt-still";
+  still.dataset.id = id;
+  still.href = `/watch?v=${id}`;
+  // The title is the same link, so the keyboard and screen readers can skip this one.
+  still.tabIndex = -1;
+  still.setAttribute("aria-hidden", "true");
+  still.addEventListener("click", (event) => {
+    if (event.button || event.ctrlKey || event.shiftKey || event.metaKey || event.altKey) return;
+    const link = item.querySelector(`h3 ${OWN_LINK}, ${OWN_LINK}#video-title`);
+    if (!link) return;
+    event.preventDefault();
+    link.click(); // YouTube then opens it without loading the whole page
+  });
+  const image = document.createElement("img");
+  image.alt = "";
+  image.referrerPolicy = "no-referrer";
+  // Without a still, YouTube sends a small grey picture instead.
+  image.addEventListener("load", () => { if (image.naturalWidth <= 120) still.replaceChildren(); });
+  image.addEventListener("error", () => still.replaceChildren());
+  image.src = `https://i.ytimg.com/vi/${id}/mq2.jpg`;
+  still.append(image);
+  item.append(still);
+}
+
 async function fetchDetails(id) {
   try {
     const clientVersion = window.wrappedJSObject?.ytcfg?.get("INNERTUBE_CLIENT_VERSION") || "2.20261201.00.00";
@@ -35,9 +76,10 @@ async function fetchDetails(id) {
 function describe(item) {
   const box = item.getBoundingClientRect();
   if (!box.width || box.bottom < -500 || box.top > innerHeight + 500) return;
-  const url = item.querySelector('a[href^="/watch"]')?.href;
+  const url = item.querySelector(OWN_LINK)?.href;
   const id = url && new URL(url).searchParams.get("v");
   let about = item.querySelector(":scope > .dt-about");
+  if (id && stills) showStillFor(item, id);
   // YouTube reuses these elements for other videos.
   if (!id || about?.dataset.id === id) return;
   if (!about) {
@@ -63,13 +105,42 @@ function describe(item) {
 const PAGE_SIZE = 50;
 const limits = new Map(); // address -> how many videos the user has asked for
 
-function limitList(list, rows) {
+// A warning after every tenth video in the feed, in random order.
+const WARN_EVERY = 10;
+let warnings = [];
+const setWarnings = (text) => {
+  warnings = text.split("\n").map((line) => line.trim()).filter(Boolean)
+    .map((line) => [Math.random(), line]).sort(([a], [b]) => a - b).map(([, line]) => line);
+};
+browser.runtime.sendMessage({ type: "settings" }).then(({ feedLines }) => setWarnings(feedLines)).catch(() => {});
+browser.storage.onChanged.addListener(({ feedLines }) => { if (feedLines) setWarnings(feedLines.newValue || ""); });
+
+// It lies inside the row, since YouTube keeps track of the rows themselves.
+function warn(row, text) {
+  let warning = row.querySelector(":scope > .dt-warning");
+  if (!text) {
+    warning?.remove();
+    return;
+  }
+  if (!warning) {
+    warning = document.createElement("p");
+    warning.className = "dt-warning";
+    row.append(warning);
+  }
+  if (warning.textContent !== text) warning.textContent = text;
+}
+
+function limitList(list, rows, feed = false) {
   const limit = limits.get(location.href) || PAGE_SIZE;
   let count = 0;
   for (const row of rows) {
     const full = count >= limit;
     row.toggleAttribute("data-dt-over", full);
-    if (!full && row.checkVisibility() && (row.matches(LIST_ITEMS) || row.querySelector(LIST_ITEMS))) count++;
+    const counts = !full && row.checkVisibility() && (row.matches(LIST_ITEMS) || row.querySelector(LIST_ITEMS));
+    if (counts) count++;
+    // Not after the last one, where the button is
+    const due = feed && warnings.length && counts && count % WARN_EVERY === 0 && count < limit;
+    if (feed) warn(row, due ? warnings[(count / WARN_EVERY - 1) % warnings.length] : "");
   }
   const loader = list.querySelector(":scope > #contents > ytd-continuation-item-renderer");
   const full = count >= limit;
@@ -100,7 +171,7 @@ const isLoader = (row) => row.matches("ytd-continuation-item-renderer");
 function limitLists() {
   // Home, subscriptions and the videos of a channel
   for (const list of document.querySelectorAll("ytd-rich-grid-renderer")) {
-    if (list.checkVisibility()) limitList(list, [...list.querySelectorAll(":scope > #contents > *")].filter((row) => !isLoader(row)));
+    if (list.checkVisibility()) limitList(list, [...list.querySelectorAll(":scope > #contents > *")].filter((row) => !isLoader(row)), !list.closest('[page-subtype="channels"]'));
   }
   // Search: the results come in several sections
   const search = document.querySelector("ytd-search ytd-section-list-renderer");
@@ -115,9 +186,12 @@ function alignSearch() {
   const style = getComputedStyle(list);
   const left = list.getBoundingClientRect().left + parseFloat(style.paddingLeft);
   const width = list.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+  // The box stops before the first button to the right, if the list is wider than that.
+  const buttons = [...document.querySelectorAll("ytd-masthead #end #buttons > *")].map((button) => button.getBoundingClientRect()).filter((box) => box.width);
+  const end = buttons.length ? Math.min(...buttons.map((box) => box.left)) : document.documentElement.clientWidth - 80;
   const root = document.documentElement;
   root.style.setProperty("--dt-list-left", `${left}px`);
-  root.style.setProperty("--dt-list-width", `${width}px`);
+  root.style.setProperty("--dt-list-width", `${Math.max(200, Math.min(width, end - 16 - left))}px`);
   root.toggleAttribute("data-dt-aligned", true);
 }
 
@@ -182,4 +256,54 @@ setInterval(() => {
   for (const type of ["mousedown", "mousemove", "mouseup", "pointerdown", "pointermove", "pointerup"]) {
     window.addEventListener(type, translateMouse, true);
   }
+}
+
+// The traffic lights in the Asphalt look (see asphalt.css): one on the play button, and a big one
+// in the middle of the video. The big one flashes on play and pause, and stays while loading.
+{
+  const LOST_AFTER = 10000; // loading this long counts as a lost connection
+  let waitingSince = 0;
+
+  const lightFor = (player, video) => {
+    const waiting = !video.paused && !video.ended && video.readyState < HTMLMediaElement.HAVE_FUTURE_DATA;
+    if (!waiting) waitingSince = 0;
+    else waitingSince ||= Date.now();
+    if (!navigator.onLine || video.error || player.querySelector(".ytp-error")?.checkVisibility()) return "red";
+    if (waiting) return Date.now() - waitingSince > LOST_AFTER ? "red" : "wait";
+    return video.paused || video.ended ? "yellow" : "green";
+  };
+  const update = () => {
+    const player = document.getElementById("movie_player");
+    const video = player?.querySelector("video");
+    if (!video) return;
+    const light = lightFor(player, video);
+    if (player.dataset.dtLight !== light) player.dataset.dtLight = light;
+    // Red covers the picture only when the video has stopped, and never YouTube's own error text.
+    const stuck = waitingSince > 0 && !player.querySelector(".ytp-error")?.checkVisibility();
+    const middle = player.querySelector(":scope > .dt-light");
+    if (stuck && middle?.dataset.show !== "stay") showMiddle(player, "stay");
+    else if (!stuck && middle?.dataset.show === "stay") middle.remove();
+  };
+  // A new element each time, so the animation starts over.
+  function showMiddle(player, show) {
+    player.querySelector(":scope > .dt-light")?.remove();
+    const middle = document.createElement("div");
+    middle.className = "dt-light";
+    middle.dataset.show = show;
+    middle.setAttribute("aria-hidden", "true");
+    if (show === "flash") middle.addEventListener("animationend", () => middle.remove());
+    player.append(middle);
+  }
+  function flash(event) {
+    const player = document.getElementById("movie_player");
+    if (!player?.contains(event.target) || event.target.seeking) return;
+    update();
+    if (player.querySelector(":scope > .dt-light")?.dataset.show !== "stay") showMiddle(player, "flash");
+  }
+  document.addEventListener("play", flash, true);
+  document.addEventListener("pause", flash, true);
+  for (const type of ["play", "playing", "pause", "waiting", "seeked", "ended", "error"]) document.addEventListener(type, update, true);
+  window.addEventListener("online", update);
+  window.addEventListener("offline", update);
+  setInterval(update, 500);
 }

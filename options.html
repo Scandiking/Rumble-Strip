@@ -99,6 +99,7 @@
 <label class="choice"><input type="radio" name="theme" value="asphalt"><span><b>Asphalt</b><br>Road signs, metal and tarmac. From when buttons looked like buttons.</span></label>
 </div>
 <p><label class="check"><input id="showChannel" type="checkbox"> Show who each video is from in YouTube's lists</label></p>
+<p><label class="check"><input id="showStill" type="checkbox"> Show a small still from each video in YouTube's lists. Not the thumbnail the channel made, but a frame from the video itself.</label></p>
 </section>
 
 <section>
@@ -109,6 +110,7 @@
 <p><label>Heading when a video is filler<input id="blockTitle"></label></p>
 <p class="quiet">In the boxes below, write one message per line. One is picked at random each time. Leave a box empty for no message.</p>
 <p><label>When a video is filler<textarea id="blockLines" rows="8"></textarea></label></p>
+<p><label>Between every ten videos in the feed<textarea id="feedLines" rows="8"></textarea></label></p>
 <p><label>Things to do instead<textarea id="nudges" rows="12"></textarea></label></p>
 <p><label>On adult sites<textarea id="adultNudges" rows="8"></textarea></label></p>
 </details>
@@ -145,7 +147,7 @@
 </ul>
 <p>Nothing you do in private windows is saved.</p>
 <p><b>Sent to YouTube</b></p>
-<p>Rumble Strip asks YouTube for the details of the video you open, and for descriptions and channel names of videos in lists.</p>
+<p>Rumble Strip asks YouTube for the details of the video you open, and for descriptions and channel names of videos in lists. If you turn on stills, it also gets those from YouTube.</p>
 <p><b>Sent to the helper</b></p>
 <p>Nothing, unless you turn it on. Then it gets the title, channel, category, tags and the start of the description of videos you open. It runs in Ollama on this computer. Ollama is a separate program with its own privacy terms.</p>
 </details>

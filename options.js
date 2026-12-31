@@ -3,7 +3,7 @@
 const byId = (id) => document.getElementById(id);
 const send = (type) => browser.runtime.sendMessage({ type });
 
-const TEXTS = ["allowChannels", "trustedChannels", "blockChannels", "blockTitle", "blockLines", "nudges", "adultNudges"];
+const TEXTS = ["allowChannels", "trustedChannels", "blockChannels", "blockTitle", "blockLines", "feedLines", "nudges", "adultNudges"];
 const NUMBERS = ["budgetMinutes", "pauseMinutes"];
 
 let hideSaved = 0;
@@ -48,6 +48,7 @@ send("settings").then((settings) => {
     autosave(byId(id), NUMBERS.includes(id) ? Number : String);
   }
   byId("showTime").checked = settings.showTime === "on";
+  byId("showStill").checked = settings.showStill === "on";
   byId("showChannel").checked = settings.showChannel === "on";
   byId("force").checked = settings.mode === "model";
   document.querySelector(`[name="who"][value="${settings.mode === "ask" ? "me" : "computer"}"]`).checked = true;
@@ -57,7 +58,7 @@ send("settings").then((settings) => {
   setInterval(showSetup, 2000);
 });
 
-for (const id of ["showTime", "showChannel"]) {
+for (const id of ["showTime", "showChannel", "showStill"]) {
   byId(id).addEventListener("change", () => save({ [id]: byId(id).checked ? "on" : "off" }));
 }
 
@@ -411,7 +412,7 @@ byId("exportReasons").addEventListener("click", async () => {
 });
 
 // Backup. Remembered answers and the speed test belong to this computer and are left out.
-const BACKUP_KEYS = [...TEXTS, ...NUMBERS, "model", "mode", "theme", "showTime", "showChannel", "sites", "labels", "reasons", "stats", "siteStats", "usage"];
+const BACKUP_KEYS = [...TEXTS, ...NUMBERS, "model", "mode", "theme", "showTime", "showChannel", "showStill", "sites", "labels", "reasons", "stats", "siteStats", "usage"];
 const LIST_KEYS = ["sites", "labels", "reasons"];
 // Copies saved before the rename from Defang Tube still load.
 const BACKUP_APPS = ["rumble-strip", "defang-tube"];

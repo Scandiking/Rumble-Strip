@@ -67,10 +67,48 @@ html[data-dt-theme="asphalt"] #dt-dashboard {
 html[data-dt-theme="asphalt"] #movie_player .ytp-chrome-controls::before {
   background: linear-gradient(rgb(20 20 22 / 60%) 0 0), var(--dt-grain), #29292b; box-shadow: inset 0 1px #0009, inset 0 2px #fff2, inset 0 -1px #555;
 }
-html[data-dt-theme="asphalt"] #movie_player .ytp-progress-list {
-  background: repeating-linear-gradient(90deg, rgb(255 255 255 / 75%) 0 16px, rgb(0 0 0 / 45%) 16px 26px) !important;
+html[data-dt-theme="asphalt"] #movie_player .ytp-progress-list { background: rgb(255 255 255 / 40%) !important; }
+html[data-dt-theme="asphalt"] #movie_player .ytp-load-progress { background: rgb(255 255 255 / 80%) !important; }
+html[data-dt-theme="asphalt"] #movie_player .ytp-play-progress { background: #ffc800 !important; }
+
+/* A traffic light instead of the play and pause icons. classic.js sets data-dt-light:
+   green (playing), yellow (paused), wait (loading, yellow that blinks), red (error or no connection). */
+html[data-dt-theme="asphalt"] #movie_player { --dt-red: #4a1510; --dt-amber: #453600; --dt-green: #0d3a1a; }
+html[data-dt-theme="asphalt"] #movie_player[data-dt-light="red"] { --dt-red: #ff4133; }
+html[data-dt-theme="asphalt"] #movie_player:is([data-dt-light="yellow"], [data-dt-light="wait"]) { --dt-amber: #ffc800; }
+html[data-dt-theme="asphalt"] #movie_player[data-dt-light="green"] { --dt-green: #2fe063; }
+html[data-dt-theme="asphalt"] #movie_player[data-dt-light] :is(.ytp-play-button, .ytp-large-play-button) svg { opacity: 0 !important; }
+html[data-dt-theme="asphalt"] #movie_player[data-dt-light] :is(.ytp-play-button, .ytp-large-play-button)::before {
+  content: "" !important; display: block !important; opacity: 1 !important;
 }
-html[data-dt-theme="asphalt"] #movie_player .ytp-load-progress { background: rgb(255 255 255 / 20%) !important; }
+html[data-dt-theme="asphalt"] #movie_player[data-dt-light] :is(.ytp-play-button, .ytp-large-play-button)::before,
+html[data-dt-theme="asphalt"] #movie_player[data-dt-light] > .dt-light {
+  --lamp: 4.5px;
+  position: absolute; inset: 0; margin: auto; width: 16px; height: 38px; border-radius: 5px !important; pointer-events: none;
+  background:
+    radial-gradient(circle at 50% 18%, var(--dt-red) 0 var(--lamp), transparent calc(var(--lamp) + .5px)),
+    radial-gradient(circle at 50% 50%, var(--dt-amber) 0 var(--lamp), transparent calc(var(--lamp) + .5px)),
+    radial-gradient(circle at 50% 82%, var(--dt-green) 0 var(--lamp), transparent calc(var(--lamp) + .5px)),
+    #0f0f0f !important;
+  box-shadow: 0 0 0 1px #8c8c8c;
+}
+html[data-dt-theme="asphalt"] #movie_player[data-dt-light] .ytp-large-play-button::before { scale: 2; }
+html[data-dt-theme="asphalt"] #movie_player[data-dt-light] > .dt-light {
+  --lamp: 18px; z-index: 40; width: 64px; height: 152px; border-radius: 14px !important;
+  box-shadow: 0 0 0 2px #8c8c8c, 0 4px 16px rgb(0 0 0 / 60%);
+}
+html[data-dt-theme="asphalt"] .dt-light[data-show="flash"] { animation: dt-flash 900ms forwards; }
+/* Short stops in the loading do not need a light */
+html[data-dt-theme="asphalt"] .dt-light[data-show="stay"] { animation: dt-appear 200ms 400ms backwards; }
+@keyframes dt-flash { 0%, 60% { opacity: 1; } 100% { opacity: 0; } }
+/* YouTube's own signs in the same place. On a click, its play and pause sign comes before the
+   video has stopped, so it is always hidden. The signs for volume have a text, and stay. */
+html[data-dt-theme="asphalt"] #movie_player .ytp-spinner,
+html[data-dt-theme="asphalt"] #movie_player .ytp-bezel-text-hide .ytp-bezel { display: none !important; }
+@keyframes dt-blink { 50%, 100% { --dt-amber: #453600; } }
+@media (prefers-reduced-motion: no-preference) {
+  html[data-dt-theme="asphalt"] #movie_player[data-dt-light="wait"] { animation: dt-blink 1s step-end infinite; }
+}
 html[data-dt-theme="asphalt"] #movie_player :is(.ytp-scrubber-button, .ytp-volume-slider-handle) {
   border-radius: 3px !important; background: var(--dt-metal) !important; box-shadow: 0 0 0 1px #333, 0 1px 3px #000;
 }
@@ -95,6 +133,8 @@ html[data-dt-theme="asphalt"] :is(yt-lockup-view-model, ytd-video-renderer, ytd-
 }
 html[data-dt-theme="asphalt"][dark] :is(yt-lockup-view-model, ytd-video-renderer, ytd-playlist-video-renderer):has(> .dt-about) { --dt-sign: #e0ab00; }
 html[data-dt-theme="asphalt"] :is(yt-lockup-view-model, ytd-video-renderer, ytd-playlist-video-renderer):has(> .dt-about) :is(h3, h3 a, #video-title) { color: #0f0f0f !important; }
+html[data-dt-theme="asphalt"] :is(yt-lockup-view-model, ytd-video-renderer, ytd-playlist-video-renderer):has(> .dt-about):has(> .dt-still) { min-height: 126px; padding-left: 198px !important; }
+html[data-dt-theme="asphalt"] .dt-still { top: 18px; left: 22px; box-shadow: 0 0 0 1px #0f0f0f; }
 html[data-dt-theme="asphalt"] :is(.dt-about, .dt-channel) { color: #262200; }
 html[data-dt-theme="asphalt"] .dt-more button {
   border: 1px solid #4a4a4e; border-radius: 5px !important; background: var(--dt-metal); color: #0f0f0f;

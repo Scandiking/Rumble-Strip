@@ -66,19 +66,19 @@ Written for someone who knows ChatGPT from a browser and has never heard of Olla
 
 - Sidebar: square buttons, no animation. Profile images are square everywhere.
 - No tags under the search box on home and search.
-- Video lists show one title and description per line. No thumbnails, views, date, length or menu. The channel name is a setting, off by default.
+- Video lists show one title and description per line. No thumbnails, views, date, length or menu. The channel name and a small still are settings, off by default. The still is a frame picked by YouTube, never the thumbnail the channel made.
+- After every tenth video on home and subscriptions comes a warning in the style of a cigarette pack. The lines can be edited in the settings.
 - No endless feed: home, subscriptions, search and channel videos show 50 at a time, then a “Show 50 more” button.
-- The search box has the same left edge and width as the list below it.
+- The search box has the same left edge and width as the list below it. Both are in the middle of the page.
 - In Asphalt, the top bar is tarmac and each video is a yellow sign.
 - YouTube's lists do not contain descriptions. They are fetched from YouTube for videos near the screen, without cookies.
 
-## Player look: to do
+## Player look
 
-Status: decided, not built.
-
-- **Remove the glow around the video.** YouTube calls it ambient mode: the colours of the video spill out onto the page in dark theme. It showed up in the test browser, but not in the author's own Waterfox, so it probably depends on a YouTube setting. Rumble Strip should hide it for everyone, in both looks. Done when a dark-theme test with ambient mode on shows a plain background.
-- **Solid white progress line in Asphalt.** The dashed lane line is a nice idea, but it is jarring right under a moving picture. Make it one solid white line. Played, loaded and remaining parts must still be easy to tell apart, and SponsorBlock's colours must stay visible. The dashes can stay where nothing moves.
-- Retake the player pictures in `assets/` and `store/` afterwards.
+- YouTube's glow around the video (ambient mode) is hidden in both looks.
+- Asphalt: the progress line is solid. Played is yellow, loaded is nearly white, the rest is a fainter white. SponsorBlock's colours lie on top.
+- Asphalt: the play button is a traffic light. Green while playing, yellow on pause, blinking yellow while loading, red on errors, no connection, or 10 seconds of loading. The lamps keep their places, so it works without colour vision. A big one in the middle of the video flashes on play and pause, and stays while the video is loading.
+- To do: retake the pictures in `assets/` and `store/`.
 
 ## Other sites
 
@@ -111,10 +111,11 @@ Status: proposed, not built.
 1. The screen says “That was today's 20 minutes.” with one thing to do instead. The main buttons are **Go home** and **Save for tomorrow**.
 2. Below them, in plain small text: “I still want to watch this one.”
 3. That asks “What will you remember from this tomorrow?” The user writes a short answer.
-4. Then a one-minute wait, with the thing to do still on the screen. It only counts while the tab is visible. No running seconds.
+4. Then one small task, picked at random: turn a shape until it matches another, or a quiz question such as “What is the capital of Peru?”. A wrong answer gives a new task, never a lockout.
 5. Then “Slide to watch this video”. It covers that video only. The next one starts again from the top.
 
-- The wait doubles for each extra video that day: 1, 2, 4, then 8 minutes at most. It starts over the next day.
+- No waiting time: a forced wait makes people uninstall.
+- The task must be dull enough not to become a game: no score, no streak. The questions are in the extension, so nothing is fetched.
 - If the limit runs out with 5 minutes or less left of a video, it may finish. Otherwise the screen comes at that point, and the video continues from there afterwards.
 - **Save for tomorrow** keeps a short list, shown the next day. Many of the videos will not seem worth it by then, and that is the point.
 - Raising the limit in the settings counts from tomorrow. Lowering it counts at once.
@@ -126,7 +127,9 @@ Done when nobody can get past the limit with one click, and nobody needs to turn
 
 ## Statistics page
 
-Status: proposed, not built.
+Status: wanted, but on hold.
+
+The line that should hit: “You spent 3000 minutes on gaming last month. Did it better your life?”
 
 A page of its own, opened from the settings and from a small link in the panel next to the video. It answers one question: where did the time go? It is something to look at once a week, not a new feed.
 

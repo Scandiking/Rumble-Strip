@@ -131,10 +131,25 @@ const DEFAULT_BLOCK_LINES = [
   "Slow progress is still progress. This is not progress.",
   "Missed a day? Start again today."
 ].join("\n");
+// Between the videos in the feed, like the warnings on a pack of cigarettes.
+const DEFAULT_FEED_LINES = [
+  "This is called doomscrolling.",
+  "Is this the life you want?",
+  "How about a how-to video?",
+  "Scrolling seriously harms your evening.",
+  "You came here for something. What was it?",
+  "The feed has no end. Your day does.",
+  "Quitting now greatly reduces regret.",
+  "Which of the last ten do you remember?",
+  "Scrolling is highly addictive. Don't start.",
+  "Someone is paid to keep you here. You are not."
+].join("\n");
 const DEFAULTS = {
   model: "qwen3.5:4b", budgetMinutes: 20, allowChannels: "", blockChannels: "", nudges: DEFAULT_NUDGES,
   trustedChannels: DEFAULT_TRUSTED, blockTitle: "This is filler.", blockLines: DEFAULT_BLOCK_LINES,
   sites: DEFAULT_SITES, pauseMinutes: 5, showTime: "on", adultNudges: DEFAULT_ADULT_NUDGES,
+  feedLines: DEFAULT_FEED_LINES,
+  showStill: "off", // a frame from the video next to each title in YouTube's lists
   showChannel: "off", // the channel under each title in YouTube's lists
   theme: "flat", // flat | asphalt
   mode: "ask" // ask: the user sorts | auto: the AI, unless it is slow | model: always the AI
