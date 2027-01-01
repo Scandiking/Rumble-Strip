@@ -8,6 +8,25 @@ YouTube eats time through 30-second hopping. Ad-blocker filters have not kept Sh
 
 Proposed success test after two weeks: no Shorts watched, extension still enabled, fewer than 1 in 10 verdicts wrong.
 
+## Where we are (1 January 2027)
+
+Version 0.6.34 is on GitHub `main` (`6281d26`).
+
+**Next, in this order:**
+
+1. New pictures for the README and the store (`assets/`, `store/`). They are older than Office, the tags, Watch anyway, the calmer video page and the introduction.
+2. The statistics page, designed in Office first. Statistics are kept for 3 months, with 12 months or never delete as choices.
+3. An idea, not decided: short facts with sources that take turns with the messages on the stop screens. Defang users said they learned a lot from the tidbits, and an introduction is only seen once.
+
+**To check by hand:**
+
+- [ ] The two README links that could not be opened by a script: Quartz (70% of watch time) and Axios (the Sean Parker quote). The Quartz link is also in the introduction.
+- [ ] The profile menu in Office, while logged in. Only the logged-out menu has been seen.
+- [ ] Breaks after each episode on Netflix itself. Only tested on a home-made page.
+- [ ] Stills with channel names turned on. The size is calculated, but not seen on screen.
+
+**On ice:** Twitch, and a version for Chromium browsers.
+
 ## Scope
 
 | In v1 | Not in v1 |
@@ -87,7 +106,6 @@ Written for someone who knows ChatGPT from a browser and has never heard of Olla
 - YouTube's glow around the video (ambient mode) is hidden in both looks.
 - Asphalt: the progress line is solid. Played is yellow, the rest is white, a little fainter where it is not loaded yet. SponsorBlock's colours lie on top.
 - Asphalt: the play button is a traffic light. Green while playing, yellow on pause, blinking yellow while loading, red on errors, no connection, or 10 seconds of loading. The button is only the lit lamp, since a whole traffic light is too small there. A whole one flashes a little above the middle of the video on play and pause, and stays while the video is loading. Its lamps keep their places, so it works without colour vision.
-- To do: retake the pictures in `assets/` and `store/`.
 
 ## Other sites
 
