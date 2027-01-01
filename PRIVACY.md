@@ -30,7 +30,7 @@ The settings page has buttons for deleting the statistics, only the channels and
 
 ## Sent to Ollama on your own computer
 
-Nothing, unless you turn on the helper in the settings. If you do, the title, channel, category, tags and first 800 characters of the description of a video you open are sent to it at `127.0.0.1`. This also applies in private windows, if you allow the extension there. Rumble Strip refuses Ollama's cloud models. Ollama is a separate program with its own privacy terms, and downloads the model from its own servers when you ask for it.
+Nothing, unless you turn on the helper in the settings and say yes when the browser asks for permission. You can take the permission back in `about:addons`, and the helper then stops. If you turn it on, the title, channel, category, tags and first 800 characters of the description of a video you open are sent to it at `127.0.0.1`. This also applies in private windows, if you allow the extension there. Rumble Strip refuses Ollama's cloud models. Ollama is a separate program with its own privacy terms, and downloads the model from its own servers when you ask for it.
 
 ## Sent to YouTube
 

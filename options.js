@@ -199,9 +199,20 @@ byId("icon").addEventListener("change", () => {
 });
 
 // Who sorts. Stored as mode: ask (me) | auto (the AI, unless it is slow) | model (always the AI).
+// The helper runs outside the browser, so Firefox asks first. Same list as in background.js.
+const HELPER_DATA = { data_collection: ["websiteContent", "browsingActivity"] };
+
 async function saveMode() {
   const computer = document.querySelector('[name="who"]:checked').value === "computer";
-  await save({ mode: !computer ? "ask" : byId("force").checked ? "model" : "auto" });
+  // Firefox only asks right after a click, so nothing can be awaited before this.
+  if (computer && !await browser.permissions.request(HELPER_DATA).catch(() => false)) {
+    document.querySelector('[name="who"][value="me"]').checked = true;
+    await save({ mode: "ask" });
+    showSetup();
+    say("The helper is off, since it may not see the videos.");
+    return;
+  }
+  await save({ mode: !computer ? "ask" : byId("force").checked ? "model" : "auto", ...(computer ? { helperAsked: true } : {}) });
   showSetup();
 }
 document.querySelectorAll('[name="who"]').forEach((radio) => radio.addEventListener("change", saveMode));
@@ -264,6 +275,11 @@ const INSTALLERS = {
 
 // What the panel under "A helper on my computer" shows for each state from background.js.
 const SETUP = {
+  notAllowed: () => [
+    make("p", "The helper needs your permission. It reads the title, channel, category, tags and the start of the description of videos you open. It runs on this computer, but outside the browser, so your browser asks you first. It says “collect”, but nothing is sent to us or anyone else."),
+    make("p", UNTIL_THEN),
+    make("button", "Give permission", { className: "main", onclick: saveMode })
+  ],
   noOllama: ({ os }) => {
     const installer = INSTALLERS[os];
     return [

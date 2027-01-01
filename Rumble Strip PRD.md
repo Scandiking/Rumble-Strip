@@ -10,7 +10,7 @@ Proposed success test after two weeks: no Shorts watched, extension still enable
 
 ## Where we are (1 January 2027)
 
-Version 0.8.2: Office is the standard look. The settings have tabs. No channels are built in, the introduction asks who is worth your time, and the user decides which kinds of videos are filler. The statistics page and new pictures came in 0.7.0.
+Version 0.8.3: Office is the standard look. The settings have tabs. No channels are built in, the introduction asks who is worth your time, and the user decides which kinds of videos are filler. The statistics page and new pictures came in 0.7.0.
 
 **Next:**
 
@@ -81,6 +81,7 @@ Written for someone who knows ChatGPT from a browser and has never heard of Olla
 - Each tab has its own address, so other pages can link to it and the Back button works. In Asphalt they are direction signs.
 - Says why before it asks for anything: what the extension does, the three outcomes, then who sorts.
 - Screen words are Useful, In between and Filler. The code still says ALLOW, MIDDLE and BLOCK.
+- Firefox asks before the helper is turned on. Mozilla counts data that leaves the browser as shared, also when it stays on the computer, so `websiteContent` and `browsingActivity` are optional data permissions. Without them the user sorts, whatever the setting says. Whoever had the helper on from before is shown the button once.
 - Checks Ollama, the model and the speed by itself, and shows only the next step.
 - The model is picked from a list of what is on the computer, so a name cannot be mistyped.
 - Everything saves itself. Deleting, loading a copy and resetting the kinds take two clicks with a pause between them, so a double-click deletes nothing. Keeping statistics for a shorter time asks first, if there are older days. Technical choices are folded away.

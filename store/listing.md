@@ -35,7 +35,7 @@ Statistics: a page that tells you where the time went, in plain sentences and ba
 
 Three looks: Office in light grey, white and blue, Flat, which is plain and quiet, or Asphalt with road signs and metal knobs.
 
-Privacy: Social media companies make money by studying what holds your attention, and using it to keep you there. Rumble Strip has nothing to sell and no one to report to. Your answers, your reasons and your statistics never leave your computer. There is no server to send them to. No account, no analytics. If you turn on the helper, the title, channel, category, tags and start of the description of videos you open are sent to Ollama on your own computer. Descriptions are fetched from YouTube.
+Privacy: Social media companies make money by studying what holds your attention, and using it to keep you there. Rumble Strip has nothing to sell and no one to report to. Your answers, your reasons and your statistics never leave your computer. There is no server to send them to. No account, no analytics. If you turn on the helper and give permission, the title, channel, category, tags and start of the description of videos you open are sent to Ollama on your own computer. Descriptions are fetched from YouTube.
 
 ## Notes for reviewers
 
@@ -46,14 +46,15 @@ No account or Ollama is needed to test. By default the extension asks the user a
 3. Open youtube.com/shorts. You are sent to the home page.
 4. In the settings, open the tab "Other sites", turn on the switch next to tiktok.com and accept the browser's question, then open tiktok.com. A slider is shown first, and again after five minutes of use.
 
-To test the helper: install Ollama from ollama.com, choose "A helper on my computer" in the settings and click "Download the helper".
+To test the helper: install Ollama from ollama.com, choose "A helper on my computer" in the settings, accept the browser's question and click "Download the helper".
 
 Permissions:
 - `http://127.0.0.1/*`: talks to Ollama on the user's own computer. Cloud models are refused.
 - `webRequest`, `webRequestBlocking`: one listener, limited to `http://127.0.0.1/*` and to requests from this extension. It removes the Origin header, because Ollama rejects extension origins unless the user sets an environment variable. No other traffic is read or changed.
 - `*://*.youtube.com/*`: the main function.
+- `websiteContent`, `browsingActivity` (optional data permissions): asked for when the user turns on the helper. Without them, nothing is sent to Ollama.
 - `*://*/*` (optional): requested one site at a time, when the user turns on the switch next to a site in their list, or for the listed sites together with "Turn on for all sites in both lists".
 
-Data collection is declared as "none" because no data leaves the user's computer for the developer or any third-party service. The AI is optional and off by default. If the user has installed Ollama and turned the helper on, the title, channel, category, tags and start of the description of the opened video are sent to it at 127.0.0.1, where a local model sorts the video. The extension also requests video details from YouTube itself, on YouTube's own pages. If you consider the local Ollama connection to be data transmission, please tell us and we will add it as an optional data permission.
+No data is required, and none goes to the developer or to any server of ours. The AI is optional and off by default. Ollama is a separate program outside the browser, so the data it gets is declared as optional, `websiteContent` and `browsingActivity`, and Firefox asks when the user turns the helper on. If the user says yes and has installed Ollama, the title, channel, category, tags and start of the description of the opened video are sent to it at 127.0.0.1, where a local model sorts the video. The extension also requests video details from YouTube itself, on YouTube's own pages.
 
 Nothing is stored about activity in private windows. Time spent there is held in memory only. The code is not minified and has no dependencies.

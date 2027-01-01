@@ -178,7 +178,7 @@ The helper is a small AI model that sorts videos so you don't have to. It is **o
 
 What it does cost: about 5.5 GB of downloads on Windows (2.1 GB for Ollama, the free program that runs the model, and 3.3 GB for the model) and a fairly powerful computer.
 
-To turn it on, choose **A helper on my computer** in the settings. The page takes you through it with ordinary buttons: get the Ollama installer, run it, then click **Download the helper**. You do not need PowerShell or an Ollama account.
+To turn it on, choose **A helper on my computer** in the settings. Your browser asks if Rumble Strip may share website content and browsing activity. That is the details of the videos you open, and they only go to the helper on your own computer. Then the page takes you through it with ordinary buttons: get the Ollama installer, run it, then click **Download the helper**. You do not need PowerShell or an Ollama account.
 
 The settings page tests the speed by itself. If a video takes more than five seconds to sort, you are asked instead. The default model is `qwen3.5:4b`, developed with a graphics card with 8 GB of memory in mind.
 

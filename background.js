@@ -245,11 +245,16 @@ function runSpeedTest() {
   return testing;
 }
 
+// Ollama is outside the browser, so the user must let Firefox share the videos with it. Without
+// that, or if it is taken back in about:addons, the user sorts. Same list as in options.js.
+const HELPER_DATA = { data_collection: ["websiteContent", "browsingActivity"] };
+const mayUseHelper = () => browser.permissions.contains(HELPER_DATA).catch(() => false);
+
 async function getStatus() {
   const { mode } = await getSettings();
   const { speedTest } = await browser.storage.local.get("speedTest");
   const slow = !!speedTest && (!!speedTest.error || speedTest.seconds > SLOW_SECONDS);
-  return { speedTest, testing: !!testing, mode: mode === "auto" ? (slow ? "ask" : "model") : mode };
+  return { speedTest, testing: !!testing, mode: !await mayUseHelper() ? "ask" : mode === "auto" ? (slow ? "ask" : "model") : mode };
 }
 
 let pull = null; // download in progress: { done, total } or { error }
@@ -291,6 +296,7 @@ let wasUsable = false;
 
 // Everything the settings page needs to tell the user what to do next.
 async function getSetup() {
+  if (!await mayUseHelper()) return { state: "notAllowed", model: (await getSettings()).model, installed: null };
   const { model } = await getSettings();
   let installed = null; // null: Ollama does not answer
   try {
@@ -321,7 +327,7 @@ async function getSetup() {
 }
 
 async function firstRunCheck() {
-  const { speedTest, welcomed, mode: chosen } = await browser.storage.local.get(["speedTest", "welcomed", "mode"]);
+  const { speedTest, welcomed, mode: chosen, helperAsked } = await browser.storage.local.get(["speedTest", "welcomed", "mode", "helperAsked"]);
   // The AI used to be on by default. Whoever had it working then keeps it.
   if (!chosen && speedTest && !speedTest.error) await browser.storage.local.set({ mode: "auto" });
   if (!speedTest && !welcomed) {
@@ -330,6 +336,14 @@ async function firstRunCheck() {
   }
   const { model, mode } = await getSettings();
   if (mode === "ask") return; // the AI is only touched after the user has chosen it
+  if (!await mayUseHelper()) {
+    // The helper was turned on before Firefox had to be asked. Show where to do it, once.
+    if (!helperAsked) {
+      await browser.storage.local.set({ helperAsked: true });
+      browser.tabs.create({ url: browser.runtime.getURL("options.html#whoTitle") });
+    }
+    return;
+  }
   // Try again after a failure: Ollama may just not have been running.
   if (speedTest && !speedTest.error && speedTest.model === model) return;
   runSpeedTest();
