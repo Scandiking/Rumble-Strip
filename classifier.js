@@ -90,14 +90,18 @@ function parseAnswer(content) {
   return { category, verdict: CATEGORIES[category] };
 }
 
-const DEFAULT_TRUSTED = ["Wolfgang Wee Uncut", "Wolfgang Wee Uncut Extra", "Andrew Huberman", "Lex Fridman"].join("\n");
+// What counts as filler is up to the user. sorting holds only the kinds they have changed.
+function applySorting(answer, sorting) {
+  const own = sorting && Object.hasOwn(sorting, answer.category) ? sorting[answer.category] : "";
+  return ["ALLOW", "MIDDLE", "BLOCK"].includes(own) ? { ...answer, verdict: own } : answer;
+}
 
 function listed(list, channel) {
   const name = (channel || "").trim().toLowerCase();
   return !!name && list.split("\n").some((line) => line.trim().toLowerCase() === name);
 }
 
-// A trusted channel skips the gate, but what the model blocks stays blocked.
+// A trusted channel skips the gate, but what is sorted as filler stays blocked.
 function applyTrust(answer, trustedChannels, channel) {
   return answer.verdict === "MIDDLE" && listed(trustedChannels, channel)
     ? { ...answer, verdict: "ALLOW" } : answer;
@@ -109,7 +113,7 @@ function applyTrust(answer, trustedChannels, channel) {
 function applyLabels(answer, labels, video) {
   const own = labels.find((label) => label.id === video.id);
   if (own) return { ...answer, verdict: own.verdict };
-  if (!answer.category || CATEGORIES[answer.category] === "BLOCK") return answer;
+  if (!answer.category || answer.verdict === "BLOCK") return answer;
   const similar = labels.find((label) =>
     label.category === answer.category && label.channel && label.channel === video.channel);
   return similar ? { ...answer, verdict: similar.verdict } : answer;
@@ -124,4 +128,4 @@ function classifierVersion(model) {
   return `${model}#${hash.toString(36)}`;
 }
 
-if (typeof module !== "undefined") module.exports = { CATEGORIES, SYSTEM_PROMPT, FORMAT, buildRequest, parseAnswer, classifierVersion, DEFAULT_TRUSTED, applyTrust, applyLabels };
+if (typeof module !== "undefined") module.exports = { CATEGORIES, SYSTEM_PROMPT, FORMAT, buildRequest, parseAnswer, classifierVersion, applySorting, applyTrust, applyLabels };

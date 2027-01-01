@@ -44,6 +44,12 @@
 <p><b>About 5.5 GB of downloads on Windows, and it needs a fairly powerful computer.</b> It also gets some videos wrong.</p>
 <p>That is all. It costs $0 and needs no account. The sorting happens on your own computer, and Rumble Strip does not send any of it out.</p>
 </details>
+<details id="kinds">
+<summary>What is filler to you?</summary>
+<p>The helper finds out what kind of video it is. You decide what that means. A change also counts for videos it has sorted before, but not for videos you have sorted yourself.</p>
+<div id="kindList"></div>
+<p><button id="resetKinds">Back to how it was</button></p>
+</details>
 <details id="aiDetails">
 <summary>Settings for the helper</summary>
 <p><label>Model<select id="model"></select></label></p>
@@ -56,7 +62,7 @@
 
 <section>
 <h2>Channels you already know</h2>
-<p>These rules come before the sorting. Write one channel name per line, exactly as it is on YouTube.</p>
+<p>These rules come before the sorting. Write one channel name per line, exactly as it is on YouTube. The one in the middle only matters if you use the helper.</p>
 <p><label>Always play<textarea id="allowChannels" rows="3"></textarea></label></p>
 <p><label>Play, unless the video is filler<textarea id="trustedChannels" rows="5"></textarea></label></p>
 <p><label>Always stop<textarea id="blockChannels" rows="3"></textarea></label></p>
@@ -169,5 +175,6 @@
 </main>
 <div id="road" aria-hidden="true"><div id="knob"></div></div>
 <div id="saved" role="status"></div>
+<script src="classifier.js"></script>
 <script src="options.js"></script>
 </html>

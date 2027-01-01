@@ -18,7 +18,7 @@ browser.storage.local.get("showTags").then(({ showTags }) => setTags(showTags)).
 browser.storage.onChanged.addListener((changes) => {
   if (changes.showTags) setTags(changes.showTags.newValue);
   // A video or channel was sorted, so what the lists say may be out of date. describe() fills them in again.
-  if (["labels", "mode", "model", "allowChannels", "trustedChannels", "blockChannels"].some((key) => changes[key]) ||
+  if (["labels", "mode", "model", "allowChannels", "trustedChannels", "blockChannels", "sorting"].some((key) => changes[key]) ||
     Object.keys(changes).some((key) => key.startsWith("v:"))) {
     document.querySelectorAll(".dt-about").forEach((about) => { delete about.dataset.id; });
   }

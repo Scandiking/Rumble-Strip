@@ -10,7 +10,7 @@ Proposed success test after two weeks: no Shorts watched, extension still enable
 
 ## Where we are (1 January 2027)
 
-Version 0.7.0: the statistics page is built, and the pictures in `assets/` and `store/` are new.
+Version 0.7.5: no channels are built in, the introduction asks who is worth your time, and the user decides which kinds of videos are filler. The statistics page and new pictures came in 0.7.0.
 
 **Next:**
 
@@ -47,7 +47,9 @@ The video stays paused until it has a verdict. Sorting is by what the video give
 | Middle | News, popular science, productivity systems, style, self-help, podcasts and commentary on real subjects (health, science, politics), unsure | Type a reason, then spend from a 20 min daily budget |
 
 - The allow and block lists override the model.
-- Trusted channels play without a gate, unless the model blocks the video. An episode on food plays, one on a feud does not.
+- No channels are built in. Nobody should find someone else's favourites in an extension they just installed.
+- Each kind of video can be moved to Useful, In between or Filler in the settings. It is shown only with the helper, since nothing else knows the kind. The model is not changed, so it also counts for videos already sorted.
+- Trusted channels play without a gate, unless the video is sorted as filler. An episode on food plays, one on a feud does not.
 - Music (songs, mixes, mashups) only needs “Slide to listen”: no reason and no budget.
 - News is Middle on purpose. It is rarely useful, and what truly matters reaches you through people.
 - Useful podcasts are Middle, not Allow. They are long and work just as well as audio elsewhere.
@@ -89,7 +91,7 @@ Written for someone who knows ChatGPT from a browser and has never heard of Olla
 - After every tenth video on home and subscriptions comes a warning in the style of a cigarette pack. The lines can be edited in the settings.
 - No endless feed: home, subscriptions, search and channel videos show 50 at a time, then a “Show 50 more” button.
 - The search box has the same left edge and width as the list below it. Both are in the middle of the page.
-- A short introduction opens once after installing, and from the settings: why it exists, why it is hard to stop (with sources), a real slider to try, then the daily limit and the look. Four steps, can be skipped. Every claim in it and in the README has a source.
+- A short introduction opens once after installing, and from the settings: why it exists, why it is hard to stop (with sources), a real slider to try, channels that are always worth it, then the daily limit and the look. Five steps, can be skipped. Every claim in it and in the README has a source.
 - The panel next to the video asks for nothing. No tags, since the video is already picked, and changing the sorting is a small link, “Sorted wrong?”, that opens the three choices.
 - Under the video there is only the title. The rest is in a card that opens with “About this video”, and closes again with every new video.
 - Stills are as high as the text next to them, so each row has one lower edge.

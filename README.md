@@ -79,6 +79,8 @@ The video stays paused, and you are asked: "Does this seem useful to you?" If yo
 | **In between** | News, podcasts, self-help, entertainment | You write why you want to watch it, then slide to play. These videos share a daily limit of 20 minutes |
 | **Filler** | Pranks, drama, celebrity gossip, gaming, sport | Is stopped, with a small **Watch anyway** link |
 
+This is where it starts. With the helper, you decide what is filler: move gaming to Useful or news to Filler in the settings, if that is right for you.
+
 Videos are sorted by subject, never by political side. Music only needs a slide, and does not use the limit.
 
 **Watch anyway** is a hurdle, not a wall: turn a shape until it matches another, or name a capital, then slide. A wrong answer gives you a new task. It opens that one video, and the time counts towards the daily limit. The same link is there when the limit is used up.
@@ -106,7 +108,7 @@ You have the final word. Every filler screen has a **This is not filler** button
 - Shows only the title under the video. The channel, Save and the description open with **About this video**.
 - Shows a quiet panel next to the video with minutes left, time watched and videos you walked away from.
 - Has a [statistics page](#statistics) you can look at once a week.
-- Has lists for channels that always play, or are always stopped.
+- Has lists for channels that always play, or are always stopped. They are empty until you fill them in, and the introduction asks who is worth your time.
 
 **Three looks**
 
@@ -229,6 +231,10 @@ Check the result with Mozilla's linter: `npx web-ext lint --source-dir rumble-st
 ### Testing the statistics
 
 `node --test test/history.mjs` checks the sums. It needs nothing but Node.
+
+### Testing your own sorting
+
+`node --test test/sorting.mjs` checks how your choices, trusted channels and the model's answer work together. It needs nothing but Node.
 
 ### Testing the classifier
 

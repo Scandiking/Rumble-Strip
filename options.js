@@ -53,6 +53,7 @@ send("settings").then((settings) => {
   byId("force").checked = settings.mode === "model";
   document.querySelector(`[name="who"][value="${settings.mode === "ask" ? "me" : "computer"}"]`).checked = true;
   setTheme(["asphalt", "office"].includes(settings.theme) ? settings.theme : "flat");
+  showKinds(settings.sorting);
   settings.sites.forEach(addSiteRow);
   showSetup();
   setInterval(showSetup, 2000);
@@ -86,6 +87,42 @@ async function saveMode() {
 }
 document.querySelectorAll('[name="who"]').forEach((radio) => radio.addEventListener("change", saveMode));
 byId("force").addEventListener("change", saveMode);
+
+// The kinds the helper knows, in the order they are shown. What they count as from the start is in classifier.js.
+const KINDS = {
+  howto: "How-to: repair, cooking, cleaning, programming", course: "Lectures and lessons", documentary: "Documentaries",
+  popular_science: "Popular science", news: "News", serious_talk: "Podcasts and talks about a real subject",
+  productivity: "Planning and productivity", self_help: "Self-help and dating advice", style: "Clothes and style",
+  music: "Music", entertainment: "Comedy, films and vlogs", sport: "Sport", gaming: "Gaming",
+  talk_show: "Talk shows and celebrity interviews", gossip: "Celebrity gossip and YouTuber drama", feud: "Feuds and shouting matches",
+  conspiracy: "Conspiracy theories and UFOs", challenge: "Challenges and stunts", reaction: "Reaction videos", brainrot: "Memes, pranks and fails"
+};
+const SORTINGS = { ALLOW: "Useful", MIDDLE: "In between", BLOCK: "Filler" };
+
+function showKinds(sorting) {
+  byId("kindList").replaceChildren(...Object.entries(KINDS).map(([kind, text]) => {
+    const row = make("label", "", { className: "kind" });
+    const select = document.createElement("select");
+    select.dataset.kind = kind;
+    for (const [verdict, name] of Object.entries(SORTINGS)) {
+      // Music in between only asks for a slide, and does not use the limit.
+      select.append(new Option(kind === "music" && verdict === "MIDDLE" ? "Just a slide" : name, verdict));
+    }
+    select.value = applySorting({ category: kind, verdict: CATEGORIES[kind] }, sorting).verdict;
+    select.addEventListener("change", saveKinds);
+    row.append(make("span", text), select);
+    return row;
+  }));
+}
+
+// Only what differs is saved, so the rest follows along if the standard changes.
+const saveKinds = () => save({ sorting: Object.fromEntries([...document.querySelectorAll("#kindList select")]
+  .filter((select) => select.value !== CATEGORIES[select.dataset.kind]).map((select) => [select.dataset.kind, select.value])) });
+
+byId("resetKinds").addEventListener("click", () => {
+  showKinds({});
+  saveKinds();
+});
 
 function make(tag, text, props = {}) {
   return Object.assign(document.createElement(tag), { textContent: text }, props);
@@ -170,6 +207,7 @@ async function showSetup() {
   const computer = document.querySelector('[name="who"]:checked').value === "computer";
   byId("setup").hidden = !computer;
   byId("aiDetails").hidden = !computer;
+  byId("kinds").hidden = !computer;
   if (!computer) return; // leave Ollama alone until the user has chosen the helper
   if (!drawn) byId("setup").textContent = "Checking whether the helper is ready...";
   const setup = { ...await send("setup"), os: (await browser.runtime.getPlatformInfo()).os };
@@ -446,7 +484,7 @@ byId("exportReasons").addEventListener("click", async () => {
 });
 
 // Backup. Remembered answers and the speed test belong to this computer and are left out.
-const BACKUP_KEYS = [...TEXTS, ...NUMBERS, "model", "mode", "theme", ...SWITCHES, "statsMonths", "sites", "labels", "reasons", "stats", "personal", "siteStats", "usage"];
+const BACKUP_KEYS = [...TEXTS, ...NUMBERS, "sorting", "model", "mode", "theme", ...SWITCHES, "statsMonths", "sites", "labels", "reasons", "stats", "personal", "siteStats", "usage"];
 const LIST_KEYS = ["sites", "labels", "reasons"];
 // Copies saved before the rename from Defang Tube still load.
 const BACKUP_APPS = ["rumble-strip", "defang-tube"];
@@ -475,6 +513,7 @@ byId("importFile").addEventListener("change", async () => {
     for (const key of LIST_KEYS) {
       if (key in values && !Array.isArray(values[key])) throw new Error(`"${key}" is damaged`);
     }
+    if ("sorting" in values && (typeof values.sorting !== "object" || !values.sorting)) throw new Error('"sorting" is damaged');
     if (values.sites?.some((site) => cleanHost(String(site.host)) !== site.host)) throw new Error("the site list is damaged");
     await browser.storage.local.set(values);
     location.reload();

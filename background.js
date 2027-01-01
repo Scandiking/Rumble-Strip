@@ -149,7 +149,9 @@ const DEFAULT_FEED_LINES = [
 ].join("\n");
 const DEFAULTS = {
   model: "qwen3.5:4b", budgetMinutes: 20, allowChannels: "", blockChannels: "", nudges: DEFAULT_NUDGES,
-  trustedChannels: DEFAULT_TRUSTED, blockTitle: "This is filler.", blockLines: DEFAULT_BLOCK_LINES,
+  trustedChannels: "",
+  sorting: {}, // the kinds of videos the user has moved, such as { gaming: "MIDDLE" }
+  blockTitle: "This is filler.", blockLines: DEFAULT_BLOCK_LINES,
   sites: DEFAULT_SITES, pauseMinutes: 5, showTime: "on", adultNudges: DEFAULT_ADULT_NUDGES,
   feedLines: DEFAULT_FEED_LINES,
   showStill: "off", // a frame from the video next to each title in YouTube's lists
@@ -317,7 +319,16 @@ async function getSetup() {
   };
 }
 
+// Until 0.7.5 these were trusted for everyone. Whoever had them then keeps them; new users start with none.
+const OLD_TRUSTED = ["Wolfgang Wee Uncut", "Wolfgang Wee Uncut Extra", "Andrew Huberman", "Lex Fridman"].join("\n");
+async function keepOldTrusted() {
+  const saved = await browser.storage.local.get(["trustedChannels", "welcomed", "speedTest"]);
+  if (saved.trustedChannels !== undefined) return;
+  await browser.storage.local.set({ trustedChannels: saved.welcomed || saved.speedTest ? OLD_TRUSTED : "" });
+}
+
 async function firstRunCheck() {
+  await keepOldTrusted();
   const { speedTest, welcomed, mode: chosen } = await browser.storage.local.get(["speedTest", "welcomed", "mode"]);
   // The AI used to be on by default. Whoever had it working then keeps it.
   if (!chosen && speedTest && !speedTest.error) await browser.storage.local.set({ mode: "auto" });
@@ -354,9 +365,9 @@ async function known(video) {
   return adjust({ verdict: cached.verdict, category: cached.category }, video, settings, labels);
 }
 
-// The cache holds the model's own verdict, so changes to the trusted list apply at once.
+// The cache holds the model's own verdict, so changes to the kinds and the trusted list apply at once.
 const adjust = (answer, video, settings, labels) =>
-  applyLabels(applyTrust(answer, settings.trustedChannels, video.channel), labels, video);
+  applyLabels(applyTrust(applySorting(answer, settings.sorting), settings.trustedChannels, video.channel), labels, video);
 
 async function classify(video, isPrivate) {
   const answer = await known(video);

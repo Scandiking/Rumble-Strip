@@ -3,6 +3,9 @@
 import { readFileSync } from "node:fs";
 import classifier from "../classifier.js";
 
+// The labels were written with these as trusted channels. New users start with none.
+const TRUSTED = ["Wolfgang Wee Uncut", "Wolfgang Wee Uncut Extra", "Andrew Huberman", "Lex Fridman"].join("\n");
+
 const [set = "test", model = "qwen3.5:4b"] = process.argv.slice(2);
 const all = JSON.parse(readFileSync(new URL(`${set}.json`, import.meta.url), "utf8"));
 const videos = all.filter((video) => video.label);
@@ -24,7 +27,7 @@ for (const video of videos) {
     });
     if (!response.ok) throw new Error(`HTTP ${response.status} ${await response.text()}`);
     answer = classifier.applyTrust(
-      classifier.parseAnswer((await response.json()).message.content), classifier.DEFAULT_TRUSTED, video.channel);
+      classifier.parseAnswer((await response.json()).message.content), TRUSTED, video.channel);
   } catch (error) {
     answer = { verdict: "ERROR", category: error.message };
   }

@@ -41,7 +41,10 @@ byId("try").addEventListener("click", () => {
   slide.track.querySelector(".dt-thumb").focus();
 });
 
-browser.runtime.sendMessage({ type: "settings" }).then(({ budgetMinutes, theme }) => {
+browser.runtime.sendMessage({ type: "settings" }).then(({ budgetMinutes, theme, allowChannels }) => {
+  const channels = byId("allowChannels");
+  channels.value = allowChannels;
+  channels.addEventListener("input", () => browser.storage.local.set({ allowChannels: channels.value }));
   const limit = byId("budgetMinutes");
   limit.value = budgetMinutes;
   limit.addEventListener("change", () => {
