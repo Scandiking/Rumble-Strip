@@ -44,7 +44,7 @@ No account or Ollama is needed to test. By default the extension asks the user a
 1. Install. An introduction opens. Then click the toolbar icon to open the settings. Leave "Who sorts the videos?" on "Me".
 2. Open any YouTube video. It stays paused behind "Does this seem useful to you?". Choose Yes, write at least 15 characters and drag the slider to the end. The video plays.
 3. Open youtube.com/shorts. You are sent to the home page.
-4. In the settings, turn on the switch next to tiktok.com and accept the browser's question, then open tiktok.com. A slider is shown first, and again after five minutes of use.
+4. In the settings, open the tab "Other sites", turn on the switch next to tiktok.com and accept the browser's question, then open tiktok.com. A slider is shown first, and again after five minutes of use.
 
 To test the helper: install Ollama from ollama.com, choose "A helper on my computer" in the settings and click "Download the helper".
 

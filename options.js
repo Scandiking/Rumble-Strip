@@ -1,6 +1,37 @@
 "use strict";
 
 const byId = (id) => document.getElementById(id);
+
+// Tabs. Each has its own address, such as options.html#look, so links and the Back button work.
+// An address can also be something inside a tab, such as #privacy.
+const tabs = [...document.querySelectorAll('[role="tab"]')];
+function showTab() {
+  const name = location.hash.slice(1);
+  const target = name ? byId(name) : null;
+  const panel = byId(`panel-${name}`) || target?.closest('[role="tabpanel"]') || byId("panel-videos");
+  for (const tab of tabs) {
+    const chosen = tab.getAttribute("aria-controls") === panel.id;
+    tab.setAttribute("aria-selected", String(chosen));
+    tab.tabIndex = chosen ? 0 : -1;
+    byId(tab.getAttribute("aria-controls")).hidden = !chosen;
+  }
+  if (!target) return;
+  if (target.matches("details")) target.open = true;
+  target.scrollIntoView();
+}
+addEventListener("hashchange", showTab);
+document.querySelector('[role="tablist"]').addEventListener("keydown", (event) => {
+  const now = tabs.indexOf(event.target);
+  const next = { ArrowRight: now + 1, ArrowLeft: now - 1, Home: 0, End: tabs.length - 1, " ": now }[event.key];
+  if (now < 0 || next === undefined || event.ctrlKey || event.altKey || event.metaKey) return;
+  event.preventDefault();
+  const tab = tabs[(next + tabs.length) % tabs.length];
+  history.replaceState(null, "", tab.hash); // moving along the row does not fill up the Back button
+  showTab();
+  tab.focus();
+});
+showTab();
+
 const send = (type) => browser.runtime.sendMessage({ type });
 
 const TEXTS = ["allowChannels", "trustedChannels", "blockChannels", "blockTitle", "blockLines", "feedLines", "nudges", "adultNudges"];

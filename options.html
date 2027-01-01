@@ -13,20 +13,25 @@
 <svg class="logo" viewBox="0 0 96 96" width="56" height="56" aria-hidden="true"><rect width="96" height="96" rx="18" fill="#ffc800"/><g fill="#0f0f0f"><path d="M20 14H33V82H20Z"/><path d="M37 14H56A19.5 19.5 0 0 1 56 53H37V40H56A6.5 6.5 0 0 0 56 27H37Z"/><path d="M40.38 57H57.02L61.56 62.67H44.91ZM48.11 66.67H64.76L69.29 72.33H52.64ZM55.84 76.33H72.49L77.02 82H60.38Z"/></g></svg>
 <h1>Rumble Strip</h1>
 </header>
-<p>YouTube is built to keep you watching. Rumble Strip puts a short stop in front of each video, so you choose what to watch instead of sliding from one video to the next. It also removes Shorts and recommendations. <a href="welcome.html">Show the introduction</a></p>
+<p>A short stop in front of each video, so you choose what to watch. <a href="welcome.html">Show the introduction</a></p>
 
+<nav role="tablist" aria-label="Settings">
+<a role="tab" id="tab-videos" href="#videos" aria-controls="panel-videos">Videos</a>
+<a role="tab" id="tab-other-sites" href="#other-sites" aria-controls="panel-other-sites">Other sites</a>
+<a role="tab" id="tab-look" href="#look" aria-controls="panel-look">Look</a>
+<a role="tab" id="tab-messages" href="#messages" aria-controls="panel-messages">Messages</a>
+<a role="tab" id="tab-data" href="#data" aria-controls="panel-data">Your data</a>
+</nav>
+
+<div role="tabpanel" id="panel-videos" aria-labelledby="tab-videos">
 <section>
 <h2>Useful, in between or filler?</h2>
-<p>Every video is sorted as one of these three. That decides what happens when you open it.</p>
 <dl>
-<div><dt>Useful</dt><dd>You learn something or get something done. How-to videos, lectures, documentaries. <b>Plays right away.</b></dd></div>
-<div><dt>In between</dt><dd>Can be worth it, but easy to watch too much of. News, podcasts, self-help, entertainment. <b>You write why you want to watch it, then it plays.</b> These share a daily limit.</dd></div>
-<div><dt>Filler</dt><dd>Mostly passes the time. Pranks, drama, celebrity gossip, gaming, sport. <b>Is stopped, but a small task lets you watch anyway.</b></dd></div>
+<div><dt>Useful</dt><dd>How-to videos, lectures, documentaries. <b>Plays right away.</b></dd></div>
+<div><dt>In between</dt><dd>News, podcasts, self-help, entertainment. <b>You write why you want to watch it, then it plays.</b> These share a daily limit.</dd></div>
+<div><dt>Filler</dt><dd>Pranks, drama, celebrity gossip, gaming, sport. <b>Is stopped, but a small task lets you watch anyway.</b></dd></div>
 </dl>
-<h3>You have the final word</h3>
-<p>You can change how a video is sorted. Click <b>Sorted wrong?</b> next to the video, and then <b>Useful</b>, <b>In between</b> or <b>Filler</b>. You can do that while you watch or when the video is over, and change your mind later.</p>
-<p>Your choice is used from the next time you open the video. It can also count for similar videos from the same channel.</p>
-<p>Was a video stopped by mistake? Click <b>This is not filler</b> and write why you want to watch it. The three buttons appear when it plays.</p>
+<p>You have the final word. Click <b>Sorted wrong?</b> next to a video to change it. That counts from the next time you open it, and can also count for similar videos from the same channel. If a video was stopped by mistake, click <b>This is not filler</b>.</p>
 <p><label>Daily limit for in-between videos: <input id="budgetMinutes" type="number" min="0" max="1440" required> minutes</label></p>
 <p class="quiet">Music only asks you to slide a button, and does not use the limit.</p>
 </section>
@@ -68,6 +73,9 @@
 <p><label>Always stop<textarea id="blockChannels" rows="3"></textarea></label></p>
 </section>
 
+</div>
+
+<div role="tabpanel" id="panel-other-sites" aria-labelledby="tab-other-sites" hidden>
 <section>
 <h2>Other sites</h2>
 <p>TikTok, Instagram and similar sites are not sorted video by video. With <b>Breaks</b>, you slide a button to get in, and get a break every few minutes. You can always continue. <b>After each video</b> is for series and films: the break comes when an episode is over, however long it is. <b>Closed</b> shuts the site completely.</p>
@@ -99,6 +107,9 @@
 <p><label class="check"><input id="showTime" type="checkbox"> Show time spent today in the corner of these sites</label></p>
 </section>
 
+</div>
+
+<div role="tabpanel" id="panel-look" aria-labelledby="tab-look" hidden>
 <section>
 <h2 id="lookTitle">The look</h2>
 <p>For this page, the stop screens, and YouTube's top bar, menus, video lists, player and side panel.</p>
@@ -112,20 +123,23 @@
 <p><label class="check"><input id="showStill" type="checkbox"> Show a small still from each video in YouTube's lists. Not the thumbnail the channel made, but a frame from the video itself.</label></p>
 </section>
 
+</div>
+
+<div role="tabpanel" id="panel-messages" aria-labelledby="tab-messages" hidden>
 <section>
 <h2>The messages you see</h2>
 <p>Short texts on the stop screens. Change them to something that works on you.</p>
-<details>
-<summary>Change the messages</summary>
 <p><label>Heading when a video is filler<input id="blockTitle"></label></p>
 <p class="quiet">In the boxes below, write one message per line. One is picked at random each time. Leave a box empty for no message.</p>
 <p><label>When a video is filler<textarea id="blockLines" rows="8"></textarea></label></p>
 <p><label>Between every ten videos in the feed<textarea id="feedLines" rows="8"></textarea></label></p>
 <p><label>Things to do instead<textarea id="nudges" rows="12"></textarea></label></p>
 <p><label>On adult sites<textarea id="adultNudges" rows="8"></textarea></label></p>
-</details>
 </section>
 
+</div>
+
+<div role="tabpanel" id="panel-data" aria-labelledby="tab-data" hidden>
 <section>
 <h2>Statistics</h2>
 <p>Where did the time go? Look once a week, not every day. <a href="statistics.html">Open the statistics</a></p>
@@ -173,6 +187,7 @@
 <p>Nothing, unless you turn it on. Then it gets the title, channel, category, tags and the start of the description of videos you open. It runs in Ollama on this computer. Ollama is a separate program with its own privacy terms.</p>
 </details>
 </section>
+</div>
 </main>
 <div id="road" aria-hidden="true"><div id="knob"></div></div>
 <div id="saved" role="status"></div>

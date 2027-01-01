@@ -10,7 +10,7 @@ Proposed success test after two weeks: no Shorts watched, extension still enable
 
 ## Where we are (1 January 2027)
 
-Version 0.7.8: no channels are built in, the introduction asks who is worth your time, and the user decides which kinds of videos are filler. The statistics page and new pictures came in 0.7.0.
+Version 0.8.0: the settings have tabs. No channels are built in, the introduction asks who is worth your time, and the user decides which kinds of videos are filler. The statistics page and new pictures came in 0.7.0.
 
 **Next:**
 
@@ -77,6 +77,8 @@ The card follows YouTube's light or dark theme, has at least 7:1 text contrast a
 
 Written for someone who knows ChatGPT from a browser and has never heard of Ollama or local models.
 
+- Five tabs: Videos, Other sites, Look, Messages and Your data. The page had grown to more than six screens, and the settings are a place to change one thing and leave. No search box and no more levels.
+- Each tab has its own address, so other pages can link to it and the Back button works. In Asphalt they are direction signs.
 - Says why before it asks for anything: what the extension does, the three outcomes, then who sorts.
 - Screen words are Useful, In between and Filler. The code still says ALLOW, MIDDLE and BLOCK.
 - Checks Ollama, the model and the speed by itself, and shows only the next step.

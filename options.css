@@ -27,6 +27,14 @@ h3 + .notice, h3 + [hidden] + .notice { margin-top: 12px; }
 .notice ol { margin: 12px 0; padding-left: 24px; }
 kbd { padding: 1px 6px; border: 1px solid var(--line); font: inherit; white-space: nowrap; }
 
+/* Tabs. The page does not jump sideways when one of them is short enough to lose the scrollbar. */
+html { scrollbar-gutter: stable; }
+[role="tablist"] { display: flex; flex-wrap: wrap; gap: 4px 24px; margin-top: 32px; border-bottom: 1px solid var(--line); }
+[role="tab"] { padding: 8px 0; border-bottom: 4px solid transparent; color: var(--text); text-decoration: none; }
+[role="tab"]:hover { border-color: var(--line); }
+[role="tab"][aria-selected="true"] { border-color: var(--strong); color: var(--strong); font-weight: bold; }
+[role="tabpanel"] > section:first-child { border-top: 0; margin-top: 0; }
+
 dl { margin: 16px 0; }
 dl div { display: flex; gap: 16px; padding: 12px 16px; margin-bottom: 4px; background: var(--card); }
 dt { flex: 0 0 96px; color: var(--strong); font-weight: bold; }
@@ -117,6 +125,11 @@ html[data-dt-theme="office"] button.switch::before { border-radius: 50%; backgro
 html[data-dt-theme="office"] .site button.switch[aria-checked="true"] { border-color: var(--dt-brand-edge); background: var(--dt-brand); }
 html[data-dt-theme="office"] button.switch[aria-checked="true"]::before { background: #fff; }
 
+html[data-dt-theme="office"] [role="tablist"] { gap: 4px 8px; margin: 0 0 16px; border: 0; }
+html[data-dt-theme="office"] a[role="tab"] { padding: 8px 12px 5px; border-width: 3px; color: var(--dt-soft); }
+html[data-dt-theme="office"] a[role="tab"]:hover { border-color: var(--dt-stroke); }
+html[data-dt-theme="office"] a[role="tab"][aria-selected="true"] { border-color: var(--dt-brand-edge); color: var(--dt-ink); font-weight: 600; }
+
 /* Asphalt: each section is an enamel plate standing on the road. The grain and the metal come
    from asphalt.css. */
 html[data-dt-theme="asphalt"] {
@@ -136,6 +149,16 @@ html[data-dt-theme="asphalt"] header {
 /* The logo is painted straight on the sign */
 html[data-dt-theme="asphalt"] .logo { width: 88px; height: 88px; margin: -12px -8px -12px -16px; }
 html[data-dt-theme="asphalt"] .logo rect { display: none; }
+/* Direction signs: blue for the ways you can go, yellow for where you are */
+html[data-dt-theme="asphalt"] [role="tablist"] { gap: 12px; margin: 0 0 24px; border: 0; }
+html[data-dt-theme="asphalt"] [role="tab"] {
+  --sign: #22384c; --ink: #f2f4f5; flex: 1 0 auto; padding: 12px 16px; border: 0; border-radius: 8px; color: var(--ink); font-weight: bold; text-align: center;
+  background: linear-gradient(160deg, rgb(255 255 255 / 10%), transparent 45%), var(--sign);
+  box-shadow: inset 0 0 0 3px var(--sign), inset 0 0 0 5px var(--ink), 0 3px 8px rgb(0 0 0 / 45%);
+}
+html[data-dt-theme="asphalt"] [role="tab"]:hover { --sign: #2e4a63; }
+html[data-dt-theme="asphalt"] [role="tab"][aria-selected="true"] { --sign: light-dark(#ffc800, #e0ab00); --ink: #0f0f0f; }
+html[data-dt-theme="asphalt"] [role="tab"]:focus-visible { outline-color: light-dark(#0f0f0f, #fff); }
 html[data-dt-theme="asphalt"] :is(dl div, .choice) { border-radius: 6px; }
 html[data-dt-theme="asphalt"] :is(input:not([type]), textarea, select, input[type="number"]) {
   border-radius: 5px; box-shadow: inset 0 2px 4px rgb(0 0 0 / 35%);
