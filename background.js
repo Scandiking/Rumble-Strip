@@ -319,16 +319,7 @@ async function getSetup() {
   };
 }
 
-// Until 0.7.5 these were trusted for everyone. Whoever had them then keeps them; new users start with none.
-const OLD_TRUSTED = ["Wolfgang Wee Uncut", "Wolfgang Wee Uncut Extra", "Andrew Huberman", "Lex Fridman"].join("\n");
-async function keepOldTrusted() {
-  const saved = await browser.storage.local.get(["trustedChannels", "welcomed", "speedTest"]);
-  if (saved.trustedChannels !== undefined) return;
-  await browser.storage.local.set({ trustedChannels: saved.welcomed || saved.speedTest ? OLD_TRUSTED : "" });
-}
-
 async function firstRunCheck() {
-  await keepOldTrusted();
   const { speedTest, welcomed, mode: chosen } = await browser.storage.local.get(["speedTest", "welcomed", "mode"]);
   // The AI used to be on by default. Whoever had it working then keeps it.
   if (!chosen && speedTest && !speedTest.error) await browser.storage.local.set({ mode: "auto" });
