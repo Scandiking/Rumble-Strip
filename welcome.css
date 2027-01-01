@@ -1,0 +1,12 @@
+/* The introduction. The looks come from options.css. */
+main { padding-top: 64px; }
+section, html section { margin-top: 0; }
+html:not([data-dt-theme="asphalt"], [data-dt-theme="office"]) section { padding-top: 0; border-top: 0; }
+h1:focus { outline: 0; }
+nav { display: flex; align-items: center; gap: 16px; margin-top: 32px; }
+#step { flex: 1; }
+/* On the road there is no plate behind this row */
+html[data-dt-theme="asphalt"] nav > :is(span, a) { color: light-dark(#0f0f0f, #f1f1f1); }
+/* The knob that replaces the scrollbar is only on the settings page */
+html[data-dt-theme="asphalt"] { scrollbar-width: auto; }
+#budgetMinutes { margin-top: 8px; }

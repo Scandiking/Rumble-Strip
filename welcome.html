@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Welcome to Rumble Strip</title>
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="ui.css">
+<link rel="stylesheet" href="asphalt.css">
+<link rel="stylesheet" href="office.css">
+<link rel="stylesheet" href="options.css">
+<link rel="stylesheet" href="welcome.css">
+<main>
+<section>
+<h1 tabindex="-1">This is a bump, not a wall</h1>
+<p>The grooves along the edge of a motorway do not stop your car. They make noise, so you notice where you are heading. Rumble Strip does that before each video on YouTube.</p>
+<p>It does not lock you out. You can always watch, and you can remove Rumble Strip in two clicks. A wall makes you want to climb it. A bump makes you look up.</p>
+<p>Your answers and your statistics stay on this computer.</p>
+</section>
+
+<section hidden>
+<h1 tabindex="-1">Why is it so hard to stop?</h1>
+<p>It is not because you are weak. YouTube is very good at its job, and its job is to keep you there.</p>
+<dl>
+<div><dt>Picked for you</dt><dd>In 2018, YouTube said that 70% of the time people spend there comes from <a href="https://qz.com/1178125/youtubes-recommendations-drive-70-of-what-we-watch/" target="_blank" rel="noreferrer">videos it recommends</a>, not from what they search for.</dd></div>
+<div><dt>Time first</dt><dd>YouTube's engineers have written that videos are ranked mostly by <a href="https://research.google/pubs/deep-neural-networks-for-youtube-recommendations/" target="_blank" rel="noreferrer">how long you are expected to watch</a>. Not by what is good for you.</dd></div>
+<div><dt>No last page</dt><dd>A book has chapters. A feed has no end, and autoplay starts the next video. When people turned autoplay off on Netflix, they watched <a href="https://arxiv.org/abs/2412.16040" target="_blank" rel="noreferrer">about 21 minutes less a day</a>.</dd></div>
+</dl>
+<p>Each of these takes away a moment where you could have stopped. Rumble Strip puts one back.</p>
+</section>
+
+<section hidden>
+<h1 tabindex="-1">What happens when you open a video</h1>
+<p>You see the title and the description, and answer one question: does this seem useful to you?</p>
+<dl>
+<div><dt>Useful</dt><dd>You write what you will use it for, slide, and it plays.</dd></div>
+<div><dt>Filler</dt><dd>You go home. Or you solve a small task and watch it anyway.</dd></div>
+</dl>
+<p>Shorts, recommendations, comments and autoplay are gone.</p>
+<p><button id="try">Try the slider</button> <span id="tried" role="status"></span></p>
+</section>
+
+<section hidden>
+<h1 tabindex="-1">Make it yours</h1>
+<p><label>How long do you want to spend each day on videos that are not clearly useful?<br><input id="budgetMinutes" type="number" min="0" max="1440" required> minutes</label></p>
+<h3 id="lookTitle">The look</h3>
+<div role="radiogroup" aria-labelledby="lookTitle">
+<label class="choice"><input type="radio" name="theme" value="flat"><span><b>Flat</b><br>Plain and quiet.</span></label>
+<label class="choice"><input type="radio" name="theme" value="office"><span><b>Office</b><br>Light grey, white and blue, like the programs people use at work.</span></label>
+<label class="choice"><input type="radio" name="theme" value="asphalt"><span><b>Asphalt</b><br>Road signs, metal and tarmac.</span></label>
+</div>
+<p>TikTok, Instagram and other sites can have breaks too. That, and a helper that sorts videos for you, is in the <a href="options.html">settings</a>. To find them later, click the Rumble Strip icon in the toolbar.</p>
+</section>
+
+<nav>
+<button id="back">Back</button>
+<span id="step" class="quiet"></span>
+<a id="skip" href="options.html">Skip</a>
+<button id="next" class="main">Next</button>
+</nav>
+</main>
+<script src="ui.js"></script>
+<script src="welcome.js"></script>
+</html>

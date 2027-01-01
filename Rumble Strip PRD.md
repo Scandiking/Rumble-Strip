@@ -71,6 +71,7 @@ Written for someone who knows ChatGPT from a browser and has never heard of Olla
 - After every tenth video on home and subscriptions comes a warning in the style of a cigarette pack. The lines can be edited in the settings.
 - No endless feed: home, subscriptions, search and channel videos show 50 at a time, then a “Show 50 more” button.
 - The search box has the same left edge and width as the list below it. Both are in the middle of the page.
+- A short introduction opens once after installing, and from the settings: why it exists, why it is hard to stop (with sources), a real slider to try, then the daily limit and the look. Four steps, can be skipped. Every claim in it and in the README has a source.
 - The panel next to the video asks for nothing. No tags, since the video is already picked, and changing the sorting is a small link, “Sorted wrong?”, that opens the three choices.
 - Under the video there is only the title. The rest is in a card that opens with “About this video”, and closes again with every new video.
 - Stills are as high as the text next to them, so each row has one lower edge.

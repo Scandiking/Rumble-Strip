@@ -20,6 +20,7 @@ You do the sorting. There is no account, no subscription and no server. If you g
 <details>
 <summary><b>Table of contents</b></summary>
 
+- [Why Rumble Strip exists](#why-rumble-strip-exists)
 - [What happens when you open a video](#what-happens-when-you-open-a-video)
 - [What else it does](#what-else-it-does)
 - [Install](#install)
@@ -30,6 +31,43 @@ You do the sorting. There is no account, no subscription and no server. If you g
 - [License](#license)
 
 </details>
+
+## Why Rumble Strip exists
+
+You open YouTube to find out how to change a tap washer. Forty minutes later you are watching a stranger rank fast food, and the tap still drips. Most of us know the feeling, and most of us blame ourselves for it.
+
+It is not only you. In 2018, YouTube said that [70% of the time people spend there](https://qz.com/1178125/youtubes-recommendations-drive-70-of-what-we-watch/) comes from videos it recommends, not from what they search for. Its engineers have written that those videos are ranked mostly by [how long you are expected to watch](https://research.google/pubs/deep-neural-networks-for-youtube-recommendations/). Not by whether you learn something, or are glad afterwards. Time is what it measures, and time is what it gets.
+
+That is how the money is made. YouTube took in [more than $60 billion in 2025](https://blog.google/company-news/inside-google/message-ceo/alphabet-earnings-q4-2025/) from ads and subscriptions. More of your time means more ads. Sean Parker, Facebook's first president, has said that the question when they built it was ["How do we consume as much of your time and conscious attention as possible?"](https://www.axios.com/2017/12/15/sean-parker-facebook-was-designed-to-exploit-human-vulnerability-1513306782)
+
+### They removed the places where you would stop
+
+A newspaper has a last page. A TV show used to end, and you had to get up. Those small stops gave you a moment to ask if you wanted more. A lot of design work has gone into removing them:
+
+| What they do | What it does to you | What Rumble Strip does |
+|:---|:---|:---|
+| **Autoplay** | The next video starts unless you act. Doing nothing means watching more | Turns it off |
+| **Endless feed** | There is never a last page, so there is never a natural time to leave | Stops after 50 videos |
+| **Recommendations** | You came for one video and leave with five you never looked for | Removes them |
+| **Thumbnails** | Shocked faces and big arrows compete for your eye before you have read the title | Shows the title and description instead |
+| **Shorts** | The next one is a flick away, and you never know if it is the good one. Slot machines work the same way | Removes them |
+| **The bell** | Brings you back when you were doing something else | Removes it |
+
+It does matter. When 76 Netflix users took part in [an experiment with autoplay](https://arxiv.org/abs/2412.16040), those who turned it off watched about 21 minutes less a day.
+
+### Why a bump and not a wall
+
+Knowing all this does not help much at eleven in the evening. You don't decide to watch the sixth video. It just happens, and that is the point where something has to make a noise.
+
+A block is too much. It treats the lecture and the prank compilation alike, so sooner or later you turn it off. A short pause is often enough. In [a study of one sec](https://pmc.ncbi.nlm.nih.gov/articles/PMC9974409/), an app that stops you for a moment before you open another app, 280 people opened the apps they had chosen 57% less after six weeks. What helped most was not the waiting. It was being offered a way out. That is why every stop screen here has a **Go home** button.
+
+Two honest notes: one of the authors of that study made the app, and nobody has tested Rumble Strip in the same way.
+
+### What it cannot do
+
+Rumble Strip does not fix YouTube, and it does not fix the reason YouTube is like this. It works on one small thing: the moment between wanting to click and having clicked. What you do with that moment is up to you. Watch the video, if you want it. Or fix the tap.
+
+[Defang](https://github.com/Scandiking/Defang#philosophy) does the same for apps on Android phones, and says more about the thinking behind both.
 
 ## What happens when you open a video
 
@@ -159,13 +197,14 @@ Plain JavaScript and CSS. No dependencies and no build step beyond zipping the f
 | `sites.js` | Breaks on other sites |
 | `ui.js`, `ui.css` | The stop screen and slider, shared by all sites |
 | `options.*` | The settings page |
+| `welcome.*` | The introduction, shown once after installing |
 
 ### Build
 
 With [7-Zip](https://www.7-zip.org/) on your path:
 
 ```sh
-7z a -tzip rumble-strip.xpi manifest.json icon.svg grass.webp LICENSE THIRD-PARTY.txt fonts *.js *.css options.html
+7z a -tzip rumble-strip.xpi manifest.json icon.svg grass.webp LICENSE THIRD-PARTY.txt fonts *.js *.css *.html
 ```
 
 Check the result with Mozilla's linter: `npx web-ext lint --source-dir rumble-strip.xpi`.

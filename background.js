@@ -321,7 +321,7 @@ async function firstRunCheck() {
   if (!chosen && speedTest && !speedTest.error) await browser.storage.local.set({ mode: "auto" });
   if (!speedTest && !welcomed) {
     await browser.storage.local.set({ welcomed: true });
-    browser.runtime.openOptionsPage();
+    browser.tabs.create({ url: browser.runtime.getURL("welcome.html") });
   }
   const { model, mode } = await getSettings();
   if (mode === "ask") return; // the AI is only touched after the user has chosen it
