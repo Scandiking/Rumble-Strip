@@ -10,7 +10,7 @@ Proposed success test after two weeks: no Shorts watched, extension still enable
 
 ## Where we are (1 January 2027)
 
-Version 0.7.5: no channels are built in, the introduction asks who is worth your time, and the user decides which kinds of videos are filler. The statistics page and new pictures came in 0.7.0.
+Version 0.7.6: no channels are built in, the introduction asks who is worth your time, and the user decides which kinds of videos are filler. The statistics page and new pictures came in 0.7.0.
 
 **Next:**
 
@@ -81,7 +81,7 @@ Written for someone who knows ChatGPT from a browser and has never heard of Olla
 - Screen words are Useful, In between and Filler. The code still says ALLOW, MIDDLE and BLOCK.
 - Checks Ollama, the model and the speed by itself, and shows only the next step.
 - The model is picked from a list of what is on the computer, so a name cannot be mistyped.
-- Everything saves itself. Deleting takes two clicks. Technical choices are folded away.
+- Everything saves itself. Deleting, loading a copy and resetting the kinds take two clicks with a pause between them, so a double-click deletes nothing. Technical choices are folded away.
 
 ## Old-school look
 

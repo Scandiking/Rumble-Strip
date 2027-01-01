@@ -119,10 +119,10 @@ function showKinds(sorting) {
 const saveKinds = () => save({ sorting: Object.fromEntries([...document.querySelectorAll("#kindList select")]
   .filter((select) => select.value !== CATEGORIES[select.dataset.kind]).map((select) => [select.dataset.kind, select.value])) });
 
-byId("resetKinds").addEventListener("click", () => {
+confirmed("resetKinds", "Undo all your changes here?", async () => {
   showKinds({});
-  saveKinds();
-});
+  await saveKinds();
+}, "Every kind goes back to how it was from the start.");
 
 function make(tag, text, props = {}) {
   return Object.assign(document.createElement(tag), { textContent: text }, props);
@@ -232,24 +232,32 @@ byId("model").addEventListener("change", async () => {
   showSetup();
 });
 
-// Deleting takes two clicks, since it cannot be undone.
-function confirmed(id, action) {
+// Deleting takes two clicks, since it cannot be undone. The first one changes the button into a
+// question. A double-click or a key held down is not an answer: there must be a pause first.
+const ANSWER_PAUSE = 500;
+function confirmed(id, question, action, warning = "This cannot be undone.") {
   const button = byId(id);
   const text = button.textContent;
   let timer = 0;
+  let lastClick = 0;
   const reset = () => {
     clearTimeout(timer);
     timer = 0;
     button.textContent = text;
   };
   button.addEventListener("click", async () => {
+    const quick = performance.now() - lastClick < ANSWER_PAUSE;
+    lastClick = performance.now();
+    if (timer && quick) return;
     if (!timer) {
-      button.textContent = "Click again to confirm";
+      button.textContent = `${question} Click again`;
+      say(warning);
       timer = setTimeout(reset, 5000);
       return;
     }
     reset();
-    say(await action());
+    const done = await action();
+    if (done) say(done);
   });
 }
 
@@ -259,22 +267,22 @@ byId("clear").addEventListener("click", async () => {
   say("Done. Videos are sorted again when you open them.");
 });
 
-confirmed("clearLabels", async () => {
+confirmed("clearLabels", "Forget all your choices?", async () => {
   await browser.storage.local.remove("labels");
   return "Your choices are forgotten.";
 });
 
-confirmed("clearStats", async () => {
+confirmed("clearStats", "Delete all statistics?", async () => {
   await send("clearStats");
   return "Statistics deleted.";
 });
 
-confirmed("clearTags", async () => {
+confirmed("clearTags", "Delete all channels and tags?", async () => {
   await send("clearTags");
   return "Channels and tags deleted.";
 });
 
-confirmed("clearReasons", async () => {
+confirmed("clearReasons", "Delete all reasons?", async () => {
   await browser.storage.local.remove("reasons");
   await showReasons();
   return "Reasons deleted.";
@@ -501,7 +509,8 @@ byId("export").addEventListener("click", async () => {
   download("rumble-strip-backup.json", { app: "rumble-strip", data: await browser.storage.local.get(BACKUP_KEYS) });
 });
 
-byId("import").addEventListener("click", () => byId("importFile").click());
+// Asked before the file is chosen, since the browser only opens the file window right after a click.
+confirmed("import", "Replace what you have now?", () => byId("importFile").click(), "The copy replaces your settings, reasons, sorting and statistics.");
 byId("importFile").addEventListener("change", async () => {
   const [file] = byId("importFile").files;
   byId("importFile").value = "";
