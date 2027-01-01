@@ -10,7 +10,7 @@ Proposed success test after two weeks: no Shorts watched, extension still enable
 
 ## Where we are (1 January 2027)
 
-Version 0.8.0: the settings have tabs. No channels are built in, the introduction asks who is worth your time, and the user decides which kinds of videos are filler. The statistics page and new pictures came in 0.7.0.
+Version 0.8.1: the settings have tabs. No channels are built in, the introduction asks who is worth your time, and the user decides which kinds of videos are filler. The statistics page and new pictures came in 0.7.0.
 
 **Next:**
 
@@ -100,6 +100,7 @@ Written for someone who knows ChatGPT from a browser and has never heard of Olla
 - YouTube tests a layout with a rail to the right of the video (More videos, Description, Comments). The rail is hidden, and the description is shown as plain text in the card. Only seen once, in a logged-out browser.
 - YouTube squeezes the title under the video (YouTube Marquee, width 25). Rumble Strip sets it in a normal width: Ubuntu in Flat and Asphalt, Segoe UI in Office. Flat uses Ubuntu for all its text. The font comes from Canonical and is bundled, unmodified: converting it to a smaller format would need a new name under its licence.
 - Office is for use among other people: it looks like the programs at work. Values from Microsoft's Fluent UI (MIT), without its fonts, icons or name. Light grey page, white surfaces, thin lines, corners of 4 to 8 px and one blue. No blur or gradients. A frosted glass look was tried and dropped: too showy.
+- In Office, the settings move a little when used: switches, ticks, the site list, the line under the tabs, dropdown lists, and the message in the corner, where a ring shows how long it stays. Not if the computer is set to less movement. Dropdown lists are our own there (`dropdown.js`), since Firefox cannot animate its own. Flat stays still and doubles as the look for older computers.
 - YouTube's grey loading boxes are replaced in two looks: a spinning wheel in Asphalt and a ring in Office.
 - In Asphalt, the top bar is tarmac and each video is a yellow sign. On home and search the signs stand on a road with white lines and rumble strips, with grass outside.
 - YouTube's lists do not contain descriptions. They are fetched from YouTube for videos near the screen, without cookies.

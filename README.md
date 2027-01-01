@@ -216,6 +216,7 @@ Plain JavaScript and CSS. No dependencies and no build step beyond zipping the f
 | `sites.js` | Breaks on other sites |
 | `ui.js`, `ui.css` | The stop screen and slider, shared by all sites |
 | `options.*` | The settings page |
+| `dropdown.js` | Dropdown lists in the Office look of the settings |
 | `welcome.*` | The introduction, shown once after installing |
 
 ### Build

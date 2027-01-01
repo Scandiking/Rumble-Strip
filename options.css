@@ -95,7 +95,7 @@ button.switch[aria-checked="true"]::before { left: 25px; background: #ffc800; }
   position: fixed; right: 20px; bottom: 20px; max-width: calc(100% - 40px); padding: 10px 16px;
   background: var(--strong); color: var(--page);
 }
-#saved:empty { display: none; }
+#closeSaved { display: none; }
 
 /* Office: the colours come from office.css */
 html[data-dt-theme="office"] {
@@ -110,7 +110,27 @@ html[data-dt-theme="office"] :is(h1, h2, h3) { font-weight: 600; }
 html[data-dt-theme="office"] .logo rect { fill: #0f548c; }
 html[data-dt-theme="office"] .logo g { fill: #fff; }
 html[data-dt-theme="office"] :is(dl div, .choice, .notice, button, a.button, input:not([type="radio"], [type="checkbox"]), textarea, select) { border-radius: 4px; }
-html[data-dt-theme="office"] #saved { border-radius: 4px; }
+html[data-dt-theme="office"] #saved {
+  z-index: 2; display: flex; align-items: center; gap: 12px; padding: 8px 8px 8px 16px; border: 1px solid var(--dt-stroke); border-radius: 8px;
+  background: var(--dt-surface); color: var(--dt-ink); box-shadow: var(--dt-high);
+}
+/* The time left, as a ring around the close button */
+html[data-dt-theme="office"] #saved #closeSaved { display: block; flex: none; padding: 2px; border: 0; border-radius: 50%; background: none; line-height: 0; }
+html[data-dt-theme="office"] #saved #closeSaved:hover { background: var(--dt-subtle); }
+#closeSaved svg { fill: none; stroke: var(--dt-soft); stroke-width: 2.5; stroke-linecap: round; }
+#closeSaved circle { stroke: var(--dt-stroke); }
+#closeSaved #ring { stroke: var(--dt-brand-edge); stroke-dasharray: 100; stroke-linecap: butt; transform: rotate(-90deg); transform-origin: center; }
+@media (prefers-reduced-motion: reduce) { #closeSaved circle { display: none; } }
+
+/* Dropdown lists, see dropdown.js */
+.menu {
+  position: fixed; inset: auto; box-sizing: border-box; margin: 0; padding: 4px; overflow: auto; border: 1px solid var(--dt-stroke); border-radius: 8px; outline: 0;
+  background: var(--dt-surface); color: var(--dt-ink); box-shadow: var(--dt-high); font: inherit; cursor: default; user-select: none;
+}
+.menu [role="option"] { padding: 6px 12px; border-radius: 4px; white-space: nowrap; }
+.menu [aria-selected="true"] { background: var(--dt-tint); color: var(--dt-brand-ink); font-weight: 600; }
+.menu .active { background: var(--dt-subtle); box-shadow: inset 0 0 0 1px var(--dt-stroke); }
+html[data-dt-theme="office"] select.open { border-color: var(--dt-brand-edge); }
 html[data-dt-theme="office"] :is(input, textarea, select) { border-color: var(--dt-control); }
 html[data-dt-theme="office"] .site input:read-only { border-color: transparent; }
 html[data-dt-theme="office"] .notice { border-color: var(--dt-tint-edge); background: var(--dt-tint); }
@@ -126,9 +146,35 @@ html[data-dt-theme="office"] .site button.switch[aria-checked="true"] { border-c
 html[data-dt-theme="office"] button.switch[aria-checked="true"]::before { background: #fff; }
 
 html[data-dt-theme="office"] [role="tablist"] { gap: 4px 8px; margin: 0 0 16px; border: 0; }
-html[data-dt-theme="office"] a[role="tab"] { padding: 8px 12px 5px; border-width: 3px; color: var(--dt-soft); }
-html[data-dt-theme="office"] a[role="tab"]:hover { border-color: var(--dt-stroke); }
-html[data-dt-theme="office"] a[role="tab"][aria-selected="true"] { border-color: var(--dt-brand-edge); color: var(--dt-ink); font-weight: 600; }
+html[data-dt-theme="office"] a[role="tab"] { position: relative; padding: 8px 12px; border: 0; color: var(--dt-soft); }
+html[data-dt-theme="office"] a[role="tab"]::after { content: ""; position: absolute; bottom: 0; left: 0; width: 100%; height: 3px; }
+html[data-dt-theme="office"] a[role="tab"]:hover::after { background: var(--dt-stroke); }
+html[data-dt-theme="office"] a[role="tab"][aria-selected="true"] { color: var(--dt-ink); font-weight: 600; }
+html[data-dt-theme="office"] a[role="tab"][aria-selected="true"]::after { background: var(--dt-brand-edge); }
+
+/* Office moves a little when you touch it. Flat stays still, so it also suits older computers. */
+html[data-dt-theme="office"] button.switch[aria-checked="true"]::before { left: 3px; translate: 22px; }
+html[data-dt-theme="office"] .site.dragging { position: relative; z-index: 1; border-radius: 4px; outline: 0; background: var(--dt-surface); box-shadow: var(--dt-high), 0 0 0 1px var(--dt-stroke); }
+@media (forced-colors: none) {
+  html[data-dt-theme="office"] input:is([type="checkbox"], [type="radio"]) {
+    appearance: none; border: 1px solid var(--dt-control); background: var(--dt-surface) center / 0 no-repeat; cursor: pointer;
+  }
+  html[data-dt-theme="office"] input[type="checkbox"] {
+    border-radius: 3px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9.5 7.5 13 14 5.5'/%3E%3C/svg%3E");
+  }
+  html[data-dt-theme="office"] input[type="checkbox"]:checked { border-color: var(--dt-brand-edge); background-color: var(--dt-brand); background-size: 18px; }
+  html[data-dt-theme="office"] input[type="radio"] { border-radius: 50%; background-image: radial-gradient(circle closest-side, var(--dt-brand-edge) 92%, transparent); }
+  html[data-dt-theme="office"] input[type="radio"]:checked { border-color: var(--dt-brand-edge); background-size: 10px 10px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html[data-dt-theme="office"] button.switch::before,
+  html[data-dt-theme="office"] :is(button.switch, input:is([type="checkbox"], [type="radio"]), .choice, .site) {
+    transition: 150ms ease-out; transition-property: translate, background-color, background-size, border-color, box-shadow;
+  }
+  /* While it is held, the row follows the pointer without delay */
+  html[data-dt-theme="office"] .site { transition-property: box-shadow; }
+}
 
 /* Asphalt: each section is an enamel plate standing on the road. The grain and the metal come
    from asphalt.css. */

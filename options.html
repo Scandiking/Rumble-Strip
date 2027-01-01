@@ -114,7 +114,7 @@
 <h2 id="lookTitle">The look</h2>
 <p>For this page, the stop screens, and YouTube's top bar, menus, video lists, player and side panel.</p>
 <div role="radiogroup" aria-labelledby="lookTitle">
-<label class="choice"><input type="radio" name="theme" value="flat"><span><b>Flat</b><br>Plain and quiet.</span></label>
+<label class="choice"><input type="radio" name="theme" value="flat"><span><b>Flat</b><br>Plain and quiet, with the least movement. A good choice for an older computer.</span></label>
 <label class="choice"><input type="radio" name="theme" value="office"><span><b>Office</b><br>Light grey, white and blue, like the programs people use at work. Fits in at the office, on campus or in a café.</span></label>
 <label class="choice"><input type="radio" name="theme" value="asphalt"><span><b>Asphalt</b><br>Road signs, metal and tarmac. From when buttons looked like buttons.</span></label>
 </div>
@@ -190,8 +190,9 @@
 </div>
 </main>
 <div id="road" aria-hidden="true"><div id="knob"></div></div>
-<div id="saved" role="status"></div>
+<div id="saved" hidden><span id="savedText" role="status"></span><button id="closeSaved" aria-label="Close"><svg viewBox="0 0 36 36" width="28" height="28" aria-hidden="true"><circle cx="18" cy="18" r="15.9"/><circle id="ring" cx="18" cy="18" r="15.9" pathLength="100"/><path d="M13 13 23 23M23 13 13 23"/></svg></button></div>
 <script src="classifier.js"></script>
 <script src="history.js"></script>
 <script src="options.js"></script>
+<script src="dropdown.js"></script>
 </html>

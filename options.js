@@ -2,6 +2,12 @@
 
 const byId = (id) => document.getElementById(id);
 
+// Only Office moves, and not if the computer is set to less movement.
+const root = document.documentElement;
+const still = matchMedia("(prefers-reduced-motion: reduce)");
+const MOVE = { duration: 150, easing: "ease-out" };
+const moves = () => root.dataset.dtTheme === "office" && !still.matches;
+
 // Tabs. Each has its own address, such as options.html#look, so links and the Back button work.
 // An address can also be something inside a tab, such as #privacy.
 const tabs = [...document.querySelectorAll('[role="tab"]')];
@@ -9,11 +15,20 @@ function showTab() {
   const name = location.hash.slice(1);
   const target = name ? byId(name) : null;
   const panel = byId(`panel-${name}`) || target?.closest('[role="tabpanel"]') || byId("panel-videos");
+  const before = tabs.find((tab) => tab.getAttribute("aria-selected") === "true");
+  const from = before?.getBoundingClientRect();
   for (const tab of tabs) {
     const chosen = tab.getAttribute("aria-controls") === panel.id;
     tab.setAttribute("aria-selected", String(chosen));
     tab.tabIndex = chosen ? 0 : -1;
     byId(tab.getAttribute("aria-controls")).hidden = !chosen;
+  }
+  const after = tabs.find((tab) => tab.getAttribute("aria-selected") === "true");
+  if (before && after !== before && moves()) {
+    // The line under the name slides over from the last one
+    const to = after.getBoundingClientRect();
+    after.animate([{ translate: `${from.left - to.left}px ${from.bottom - to.bottom}px`, width: `${from.width}px` }, { translate: "0 0", width: `${to.width}px` }],
+      { duration: 250, easing: "cubic-bezier(.3, 0, .1, 1)", pseudoElement: "::after" });
   }
   if (!target) return;
   if (target.matches("details")) target.open = true;
@@ -38,13 +53,52 @@ const TEXTS = ["allowChannels", "trustedChannels", "blockChannels", "blockTitle"
 const NUMBERS = ["budgetMinutes", "pauseMinutes"];
 const SWITCHES = ["showTime", "showTags", "showChannel", "showStill", "saveTags"];
 
+// The message in the corner. In Office it flies in, a ring shows how long it stays, and it waits
+// while the pointer is on it.
+const MESSAGE_TIME = 4000;
 let hideSaved = 0;
+let ring = null;
+let fading = null;
 
 function say(text) {
-  byId("saved").textContent = text;
+  const box = byId("saved");
+  const isNew = box.hidden || fading;
   clearTimeout(hideSaved);
-  hideSaved = setTimeout(() => { byId("saved").textContent = ""; }, 4000);
+  ring?.cancel();
+  fading?.cancel();
+  ring = fading = null;
+  byId("savedText").textContent = text;
+  box.hidden = false;
+  if (!moves()) {
+    hideSaved = setTimeout(closeMessage, MESSAGE_TIME);
+    return;
+  }
+  if (isNew) box.animate([{ translate: "calc(100% + 24px) 0" }, { translate: "0 0" }], { duration: 300, easing: "cubic-bezier(.1, .9, .2, 1)" });
+  ring = byId("ring").animate([{ strokeDashoffset: 0 }, { strokeDashoffset: 100 }], { duration: MESSAGE_TIME, fill: "forwards" });
+  ring.onfinish = closeMessage;
+  if (box.matches(":hover")) ring.pause();
 }
+
+function closeMessage() {
+  const box = byId("saved");
+  const done = () => {
+    fading = null;
+    box.hidden = true;
+    byId("savedText").textContent = "";
+  };
+  ring?.pause();
+  if (!moves()) return done();
+  fading ??= box.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 250, fill: "forwards" });
+  fading.onfinish = () => {
+    const last = fading;
+    done();
+    last.cancel();
+  };
+}
+
+byId("saved").addEventListener("pointerenter", () => { if (!fading) ring?.pause(); });
+byId("saved").addEventListener("pointerleave", () => { if (!fading && ring?.playState === "paused") ring.play(); });
+byId("closeSaved").addEventListener("click", closeMessage);
 
 async function save(values) {
   await browser.storage.local.set(values);
@@ -437,32 +491,51 @@ function addSiteRow({ host = "", mode = "limit", kind = mode === "off" ? "limit"
   refresh();
 }
 
+// offsetTop is where a row belongs, also while it is on its way there.
+function glide(row, change) {
+  const before = row.offsetTop;
+  change();
+  if (moves() && row.offsetTop !== before) row.animate([{ translate: `0 ${before - row.offsetTop}px` }, { translate: "0 0" }], MOVE);
+}
+
 // Moves the neighbours past the dragged row, never the row itself: moving it would end the drag.
 function makeMovable(row, handle) {
   let dragging = false;
   let moved = false;
+  let grip = 0; // how far down on the row the pointer holds it
+  const topOf = (other) => other.parentElement.getBoundingClientRect().top + other.offsetTop - other.parentElement.offsetTop;
   handle.addEventListener("pointerdown", (event) => {
     if (event.button !== 0) return;
     dragging = true;
     moved = false;
+    grip = event.clientY - topOf(row);
     handle.setPointerCapture(event.pointerId);
     row.classList.add("dragging");
   });
   handle.addEventListener("pointermove", ({ clientY }) => {
     if (!dragging) return;
-    const middle = (other) => other.getBoundingClientRect().top + other.offsetHeight / 2;
+    const middle = (other) => topOf(other) + other.offsetHeight / 2;
     while (row.previousElementSibling && clientY < middle(row.previousElementSibling)) {
-      row.after(row.previousElementSibling);
+      const other = row.previousElementSibling;
+      glide(other, () => row.after(other));
       moved = true;
     }
     while (row.nextElementSibling && clientY > middle(row.nextElementSibling)) {
-      row.before(row.nextElementSibling);
+      const other = row.nextElementSibling;
+      glide(other, () => row.before(other));
       moved = true;
     }
+    if (!moves()) return;
+    // It stays inside the list
+    const list = row.parentElement;
+    const lowest = topOf(list.lastElementChild) + list.lastElementChild.offsetHeight - row.offsetHeight;
+    row.style.translate = `0 ${Math.min(lowest, Math.max(topOf(list.firstElementChild), clientY - grip)) - topOf(row)}px`;
   });
   handle.addEventListener("lostpointercapture", () => {
     dragging = false;
     row.classList.remove("dragging");
+    if (row.style.translate) row.animate([{ translate: row.style.translate }, { translate: "0 0" }], MOVE);
+    row.style.translate = "";
     if (moved) saveOrder();
   });
   handle.addEventListener("keydown", (event) => {
@@ -471,8 +544,7 @@ function makeMovable(row, handle) {
     const up = event.key === "ArrowUp";
     const other = up ? row.previousElementSibling : row.nextElementSibling;
     if (!other) return;
-    if (up) row.after(other);
-    else row.before(other);
+    glide(row, () => glide(other, () => { if (up) row.after(other); else row.before(other); }));
     saveOrder();
   });
 }
@@ -590,8 +662,6 @@ byId("importFile").addEventListener("change", async () => {
 const road = byId("road");
 const knob = byId("knob");
 const GROOVE = 36; // pixels from one groove to the next, as in asphalt.css
-const still = matchMedia("(prefers-reduced-motion: reduce)");
-const root = document.documentElement;
 let groove = 0;
 let shake = 1.5;
 let settle = 0;

@@ -1,7 +1,7 @@
 /* Office: looks like the programs on every other screen at work or on campus. Colours, corners
    and shadows are from Microsoft's Fluent UI (MIT, see THIRD-PARTY.txt), written by hand. Where
    Fluent's blue gives less than 7:1 against text, the next darker or lighter step is used.
-   No blur, no gradients, no movement. */
+   No blur, no gradients. On our own pages, switches and ticks move a little when used. */
 html[data-dt-theme="office"] {
   --dt-font: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
   --dt-title-font: var(--dt-font); --dt-title-weight: 600;
