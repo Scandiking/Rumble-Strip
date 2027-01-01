@@ -15,7 +15,7 @@ The grooves along the edge of a motorway do not stop your car. They make enough 
 
 You do the sorting. There is no account, no subscription and no server. If you get tired of answering, an [optional helper](#the-optional-helper) on your own computer can do it for you.
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="assets/asphalt_dark.jpg"><img src="assets/asphalt.jpg" alt="A yellow road sign on tarmac: &quot;In between. Have you been outside today?&quot; Below it, a metal slider: &quot;Slide to watch, 20 min left today&quot;"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/asphalt_dark.jpg"><img src="assets/asphalt.jpg" alt="A yellow road sign on tarmac: &quot;In between. Have you been outside today?&quot; Below it, a metal slider: &quot;Slide to watch, 12 min left today&quot;"></picture>
 
 <details>
 <summary><b>Table of contents</b></summary>
@@ -85,7 +85,9 @@ Videos are sorted by subject, never by political side. Music only needs a slide,
 
 You have the final word. Every filler screen has a **This is not filler** button, and next to each video you can mark it as Useful, In between or Filler. Your choice counts from the next time you open the video, and can also count for similar videos from the same channel.
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="assets/filler_dark.png"><img src="assets/filler.png" alt="The filler screen: &quot;This is filler. Aim for action. Have you been outside today?&quot;"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/filler_dark.png"><img src="assets/filler.png" alt="The filler screen: &quot;This is filler. Aim for action. Have you been outside today?&quot; The buttons are This is not filler, Go home and a small link, Watch anyway"></picture>
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/task_dark.png"><img src="assets/task.png" alt="The small task behind Watch anyway: turn the right shape until it matches the left one"></picture>
 
 | In between | The question |
 |:---:|:---:|
@@ -103,6 +105,7 @@ You have the final word. Every filler screen has a **This is not filler** button
 - Removes the glow YouTube puts around the video in dark theme.
 - Shows only the title under the video. The channel, Save and the description open with **About this video**.
 - Shows a quiet panel next to the video with minutes left, time watched and videos you walked away from.
+- Has a [statistics page](#statistics) you can look at once a week.
 - Has lists for channels that always play, or are always stopped.
 
 **Three looks**
@@ -110,6 +113,10 @@ You have the final word. Every filler screen has a **This is not filler** button
 **Flat** is plain and quiet. **Office** is light grey, white and blue, so it fits in at work, on campus or in a café. **Asphalt** is road signs, metal knobs and tarmac, from when buttons looked like buttons. It covers the stop screens, YouTube's top bar, the video lists, the player, the panel and the settings page, where the scrollbar is a knob that rattles over the grooves. All three have a light and a dark version.
 
 In Asphalt, videos on home and search are yellow signs on a road, with rumble strips along the edges and grass outside. In the player, a traffic light replaces the play and pause icons: green when playing, yellow when paused, blinking yellow while loading and red when the connection is lost. While a page loads, a wheel spins instead of YouTube's grey boxes.
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/office-player_dark.jpg"><img src="assets/office-player.jpg" alt="YouTube in the Office look: a paused video with a blue progress line, and a white panel next to it with minutes left today"></picture>
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/office-feed_dark.jpg"><img src="assets/office-feed.jpg" alt="A video list in the Office look: white cards on light grey with title, channel, description and tags. Between two of them is a warning: &quot;This is called doomscrolling.&quot;"></picture>
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="assets/asphalt-feed_dark.jpg"><img src="assets/asphalt-feed.jpg" alt="A video list in the Asphalt look: yellow signs on a road with white lines, rumble strips and grass. Between two of them is a warning: &quot;This is called doomscrolling.&quot;"></picture>
 
@@ -122,6 +129,14 @@ TikTok, Instagram and any site you add can have **Breaks**: slide to get in, the
 <picture><source media="(prefers-color-scheme: dark)" srcset="assets/break_dark.png"><img src="assets/break.png" alt="The break screen: &quot;Time for a break. Here today: 25 min.&quot;"></picture>
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="assets/asphalt-sites_dark.jpg"><img src="assets/asphalt-sites.jpg" alt="The list of other sites in the settings, in the Asphalt look. Each site has a choice between Breaks and Closed, and a yellow switch"></picture>
+
+### Statistics
+
+Where did the time go? The statistics page says it in a sentence or two, then shows it: useful or filler, subjects, time of day, weekdays, week by week, what you walked away from, and time on other sites. You are only compared with your own earlier weeks. There are no points, streaks or notifications.
+
+The page opens from the settings, and from the panel next to the video. Numbers are kept for 3 months. You can choose 12 months, or to never delete them. Time per channel and tag is only counted if you turn it on.
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/statistics_dark.png"><img src="assets/statistics.png" alt="The statistics page in the Office look, with example numbers: &quot;You spent 407 minutes on gaming in the last 30 days. Did it better your life?&quot; Below it, bars for useful, in between, filler and music"></picture>
 
 You can change the limits, the sites and nearly all the messages in the settings. The stop screens follow YouTube's light or dark theme, and your browser's theme on other sites.
 
@@ -189,6 +204,8 @@ Plain JavaScript and CSS. No dependencies and no build step beyond zipping the f
 | `background.js` | Settings, storage, timers and the connection to Ollama |
 | `classifier.js` | The prompt, the categories and the rules around them |
 | `content.js`, `content.css` | The stop screens and the panel on YouTube, and what is hidden there |
+| `history.js` | The sums behind the statistics |
+| `statistics.*` | The statistics page |
 | `hurdle.js` | The small tasks behind "Watch anyway" |
 | `classic.js`, `classic.css` | Video lists as plain text, 50 videos at a time |
 | `asphalt.css`, `grass.webp` | The Asphalt look |
@@ -208,6 +225,10 @@ With [7-Zip](https://www.7-zip.org/) on your path:
 ```
 
 Check the result with Mozilla's linter: `npx web-ext lint --source-dir rumble-strip.xpi`.
+
+### Testing the statistics
+
+`node --test test/history.mjs` checks the sums. It needs nothing but Node.
 
 ### Testing the classifier
 

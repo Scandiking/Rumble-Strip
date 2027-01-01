@@ -6,6 +6,8 @@ let currentVideo = null; // title and channel for the reason log
 let currentCategory = "other";
 let currentVerdict = null; // null when nobody has sorted the video yet
 let unsavedSeconds = 0; // watched, but not yet added to the statistics
+let openedAs = "MIDDLE"; // for the statistics: ALLOW | MIDDLE | BLOCK | MUSIC
+let countedId = null; // a video counts once, also when it is stopped and opened again
 let state = "idle"; // idle | checking | blocked | gate | allowed | budgeted | anyway
 const isPlaying = () => ["allowed", "budgeted", "anyway"].includes(state);
 const usesLimit = () => ["budgeted", "anyway"].includes(state);
@@ -69,26 +71,41 @@ function showOverlay(heading, ...children) {
   drawOverlay(heading, nudge, [...children, home]);
 }
 
-function sendStats(kind, seconds) {
-  return browser.runtime.sendMessage({ type: "stats", kind, category: currentCategory, seconds }).catch(() => {});
+function sendStats(kind, more = {}) {
+  const video = currentVideo?.id === currentId ? currentVideo : {};
+  const event = { kind, subject: subjectKey(currentCategory, video.category), sorting: openedAs, channel: video.channel, tags: video.tags, ...more };
+  return browser.runtime.sendMessage({ type: "stats", event }).catch(() => {});
 }
 
 function saveWatched() {
-  if (unsavedSeconds) sendStats("watched", unsavedSeconds);
+  if (unsavedSeconds) sendStats("watched", { seconds: unsavedSeconds, anyway: state === "anyway" });
   unsavedSeconds = 0;
+}
+
+// The one way from a screen to the video.
+function play(newState, sorting) {
+  state = newState;
+  if (countedId !== currentId) {
+    countedId = currentId;
+    openedAs = sorting;
+    sendStats("opened");
+  }
+  removeOverlay();
+  player()?.play();
 }
 
 async function saveSkipped() {
   if (!["blocked", "gate"].includes(state) || currentVideo?.id !== currentId) return;
-  await sendStats("skipped", Math.max(0, currentVideo.seconds - (player()?.currentTime || 0)));
+  await sendStats("skipped", { seconds: Math.max(0, currentVideo.seconds - (player()?.currentTime || 0)) });
 }
 
 function block(id) {
   state = "blocked";
+  sendStats("stopped");
   const appeal = element("button", "This is not filler");
   appeal.addEventListener("click", () => gate(id));
   showOverlay(blockTitle, appeal);
-  addWatchAnyway(id);
+  addWatchAnyway(id, "filler");
   if (!blockLine) return;
   const line = element("p", blockLine);
   line.className = "dt-line";
@@ -97,7 +114,7 @@ function block(id) {
 
 // A stop screen is a hurdle, not a wall: a small link, one task, and then the slider.
 // It opens this one video, also past the daily limit. The time still counts.
-function addWatchAnyway(id) {
+function addWatchAnyway(id, why) {
   const link = element("button", "Watch anyway");
   link.className = "dt-link";
   link.addEventListener("click", () => {
@@ -105,9 +122,8 @@ function addWatchAnyway(id) {
     showOverlay("One small task first.", element("p", "Then you can watch this one video."), smallTask(() => {
       const slide = slider("Slide to watch this video", () => {
         save(id, "anyway", "");
-        state = "anyway";
-        removeOverlay();
-        player()?.play();
+        sendStats("anyway", { why });
+        play("anyway", why === "filler" ? "BLOCK" : "MIDDLE");
       });
       slide.enable(true);
       showOverlay("Still want to watch it?", slide.track);
@@ -135,7 +151,7 @@ async function gate(id, note, question = "Why are you watching this?") {
   state = "gate";
   if (left !== null && left <= 0) {
     showOverlay("That was today's limit. Go do something else.");
-    addWatchAnyway(id);
+    addWatchAnyway(id, "limit");
     return;
   }
   const input = element("input");
@@ -143,9 +159,7 @@ async function gate(id, note, question = "Why are you watching this?") {
   const reason = () => input.value.trim();
   const slide = slider(left === null ? "Slide to watch" : `Slide to watch (${Math.ceil(left / 60)} min left today)`, () => {
     save(id, "watched", reason()).then((saved) => { if (!saved) showNotice("Your reason could not be saved."); });
-    state = "budgeted";
-    removeOverlay();
-    player()?.play();
+    play("budgeted", "MIDDLE");
   });
   slide.enable(false);
   input.addEventListener("input", () => slide.enable(reason().length >= 15));
@@ -157,9 +171,7 @@ async function gate(id, note, question = "Why are you watching this?") {
 function musicGate(id) {
   state = "gate";
   const slide = slider("Slide to listen", () => {
-    state = "allowed";
-    removeOverlay();
-    player()?.play();
+    play("allowed", "MUSIC");
   });
   slide.enable(true);
   showOverlay("Music", element("p", "Is it on Spotify? Play it there instead."), slide.track);
@@ -267,9 +279,7 @@ async function check(id) {
   }
 
   if (result.verdict === "ALLOW") {
-    state = "allowed";
-    removeOverlay();
-    player()?.play();
+    play("allowed", "ALLOW");
   } else if (result.verdict === "BLOCK") {
     block(id);
   } else if (result.verdict === "ASK") {
@@ -292,6 +302,7 @@ function route() {
   if (id === currentId) return;
   saveWatched();
   currentId = id;
+  countedId = null;
   currentCategory = "other";
   currentVerdict = null;
   sorting = false;
@@ -314,34 +325,17 @@ document.addEventListener("play", (event) => {
   if (mustPause()) event.target.pause?.();
 }, true);
 
-const CATEGORY_NAMES = {
-  howto: "how-to", course: "lectures", documentary: "documentaries", popular_science: "popular science",
-  news: "news", productivity: "productivity", style: "style", self_help: "self-help",
-  serious_talk: "talks", music: "music", entertainment: "entertainment", unsure: "unsorted",
-  feud: "feuds", conspiracy: "conspiracies", gossip: "gossip", gaming: "gaming", sport: "sport", talk_show: "celebrity shows",
-  challenge: "challenges", reaction: "reactions", brainrot: "brainrot", other: "unsorted"
-};
-
-function duration(seconds) {
-  const minutes = Math.round(seconds / 60);
-  if (minutes < 1) return "under a minute";
-  if (minutes < 60) return `${minutes} min`;
-  return `${Math.floor(minutes / 60)} h ${minutes % 60} min`;
-}
-
 function total(days, kind) {
   const sums = {};
   for (const day of days) {
     for (const [category, seconds] of Object.entries(day[kind])) {
-      const name = CATEGORY_NAMES[category] || CATEGORY_NAMES.other;
+      const name = subjectName(category);
       sums[name] = (sums[name] || 0) + seconds;
     }
   }
   const sorted = Object.entries(sums).sort((a, b) => b[1] - a[1]);
   return { seconds: sorted.reduce((sum, [, seconds]) => sum + seconds, 0), sorted };
 }
-
-const LABELS = { ALLOW: "Useful", MIDDLE: "In between", BLOCK: "Filler" };
 
 // How the video is sorted, what kind it is, and a few of the tags the channel gave it.
 // Tags that only repeat the title or the channel say nothing new.
@@ -432,6 +426,10 @@ async function drawDashboard() {
 
   // Choices made in private windows are not saved, so do not offer any.
   if (!browser.extension.inIncognitoContext) {
+    const more = element("button", "All statistics");
+    more.className = "dt-link";
+    more.addEventListener("click", () => browser.runtime.sendMessage({ type: "openStats" }).catch(() => {}));
+    panel.append(more);
     const wrong = element("button", "Sorted wrong?");
     wrong.className = "dt-link";
     wrong.setAttribute("aria-expanded", String(sorting));
@@ -513,7 +511,10 @@ setInterval(async () => {
   } finally {
     ticking = false;
   }
-  if (seconds >= budgetSeconds && state === "budgeted") gate(currentId);
+  if (seconds >= budgetSeconds && state === "budgeted") {
+    saveWatched();
+    gate(currentId);
+  }
 }, 1000);
 
 browser.runtime.sendMessage({ type: "warm" }).catch(() => {});

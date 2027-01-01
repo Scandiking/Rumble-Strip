@@ -74,6 +74,7 @@ html[dark] #dt-dashboard { --dt-card: #272727; --dt-strong: #f1f1f1; --dt-text: 
   font: inherit; cursor: pointer;
 }
 #dt-dashboard button.dt-link { margin: 16px 0 4px; padding: 0; border: 0; text-decoration: underline; text-underline-offset: 2px; }
+#dt-dashboard .dt-link + .dt-link { margin-left: 16px; }
 #dt-dashboard button[aria-pressed="true"] { background: var(--dt-strong); color: var(--dt-card); }
 #dt-dashboard button:focus-visible { outline: 2px solid var(--dt-strong); outline-offset: 2px; }
 

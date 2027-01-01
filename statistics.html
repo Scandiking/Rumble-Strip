@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Statistics - Rumble Strip</title>
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="ui.css">
+<link rel="stylesheet" href="asphalt.css">
+<link rel="stylesheet" href="office.css">
+<link rel="stylesheet" href="options.css">
+<link rel="stylesheet" href="statistics.css">
+<main>
+<section id="short">
+<h1>Where did the time go?</h1>
+<div class="periods" role="radiogroup" aria-label="Show">
+<label><input type="radio" name="period" value="7"> Last 7 days</label>
+<label><input type="radio" name="period" value="30" checked> Last 30 days</label>
+<label><input type="radio" name="period" value="0"> Everything saved</label>
+</div>
+<div id="sentences" aria-live="polite"></div>
+</section>
+<div id="parts"></div>
+<section>
+<h2>About these numbers</h2>
+<p>They are saved as sums per day, on this computer only. Private windows are never counted, so the real numbers are higher if you use them.</p>
+<p>How long they are kept, and how to delete them, is in the <a href="options.html">settings</a>.</p>
+</section>
+</main>
+<script src="ui.js"></script>
+<script src="history.js"></script>
+<script src="statistics.js"></script>
+</html>

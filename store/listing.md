@@ -31,6 +31,8 @@ Other sites: TikTok, Instagram and sites you add can have a break every few minu
 
 The helper is a small AI model, and it is off until you choose it. It runs on your own computer and costs nothing: no account, no API key, no subscription. It needs Ollama, a free separate program, about 5.5 GB of downloads in all on Windows and a fairly powerful computer.
 
+Statistics: a page that tells you where the time went, in plain sentences and bars. No points, streaks or notifications. Kept for 3 months, or longer if you choose.
+
 Three looks: Flat, Office in light grey, white and blue, or Asphalt with road signs and metal knobs.
 
 Privacy: Social media companies make money by studying what holds your attention, and using it to keep you there. Rumble Strip has nothing to sell and no one to report to. Your answers, your reasons and your statistics never leave your computer. There is no server to send them to. No account, no analytics. If you turn on the helper, the title, channel, category, tags and start of the description of videos you open are sent to Ollama on your own computer. Descriptions are fetched from YouTube.
@@ -39,7 +41,7 @@ Privacy: Social media companies make money by studying what holds your attention
 
 No account or Ollama is needed to test. By default the extension asks the user about each video. Ollama is not contacted until the user chooses the helper.
 
-1. Install. The settings page opens. Leave "Who sorts the videos?" on "Me".
+1. Install. An introduction opens. Then click the toolbar icon to open the settings. Leave "Who sorts the videos?" on "Me".
 2. Open any YouTube video. It stays paused behind "Does this seem useful to you?". Choose Yes, write at least 15 characters and drag the slider to the end. The video plays.
 3. Open youtube.com/shorts. You are sent to the home page.
 4. In the settings, turn on the switch next to tiktok.com and accept the browser's question, then open tiktok.com. A slider is shown first, and again after five minutes of use.

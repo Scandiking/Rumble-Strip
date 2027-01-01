@@ -5,6 +5,7 @@ const send = (type) => browser.runtime.sendMessage({ type });
 
 const TEXTS = ["allowChannels", "trustedChannels", "blockChannels", "blockTitle", "blockLines", "feedLines", "nudges", "adultNudges"];
 const NUMBERS = ["budgetMinutes", "pauseMinutes"];
+const SWITCHES = ["showTime", "showTags", "showChannel", "showStill", "saveTags"];
 
 let hideSaved = 0;
 
@@ -47,10 +48,8 @@ send("settings").then((settings) => {
     byId(id).value = settings[id];
     autosave(byId(id), NUMBERS.includes(id) ? Number : String);
   }
-  byId("showTime").checked = settings.showTime === "on";
-  byId("showStill").checked = settings.showStill === "on";
-  byId("showChannel").checked = settings.showChannel === "on";
-  byId("showTags").checked = settings.showTags === "on";
+  for (const id of SWITCHES) byId(id).checked = settings[id] === "on";
+  byId("statsMonths").value = settings.statsMonths;
   byId("force").checked = settings.mode === "model";
   document.querySelector(`[name="who"][value="${settings.mode === "ask" ? "me" : "computer"}"]`).checked = true;
   setTheme(["asphalt", "office"].includes(settings.theme) ? settings.theme : "flat");
@@ -64,7 +63,9 @@ byId("pauseMinutes").addEventListener("change", () => {
   document.querySelectorAll(".site input[type=number]").forEach((field) => { field.placeholder = byId("pauseMinutes").value; });
 });
 
-for (const id of ["showTime", "showTags", "showChannel", "showStill"]) {
+byId("statsMonths").addEventListener("change", () => save({ statsMonths: Number(byId("statsMonths").value) }));
+
+for (const id of SWITCHES) {
   byId(id).addEventListener("change", () => save({ [id]: byId(id).checked ? "on" : "off" }));
 }
 
@@ -223,6 +224,16 @@ byId("clear").addEventListener("click", async () => {
 confirmed("clearLabels", async () => {
   await browser.storage.local.remove("labels");
   return "Your choices are forgotten.";
+});
+
+confirmed("clearStats", async () => {
+  await send("clearStats");
+  return "Statistics deleted.";
+});
+
+confirmed("clearTags", async () => {
+  await send("clearTags");
+  return "Channels and tags deleted.";
 });
 
 confirmed("clearReasons", async () => {
@@ -435,7 +446,7 @@ byId("exportReasons").addEventListener("click", async () => {
 });
 
 // Backup. Remembered answers and the speed test belong to this computer and are left out.
-const BACKUP_KEYS = [...TEXTS, ...NUMBERS, "model", "mode", "theme", "showTime", "showTags", "showChannel", "showStill", "sites", "labels", "reasons", "stats", "siteStats", "usage"];
+const BACKUP_KEYS = [...TEXTS, ...NUMBERS, "model", "mode", "theme", ...SWITCHES, "statsMonths", "sites", "labels", "reasons", "stats", "personal", "siteStats", "usage"];
 const LIST_KEYS = ["sites", "labels", "reasons"];
 // Copies saved before the rename from Defang Tube still load.
 const BACKUP_APPS = ["rumble-strip", "defang-tube"];

@@ -10,19 +10,18 @@ Proposed success test after two weeks: no Shorts watched, extension still enable
 
 ## Where we are (1 January 2027)
 
-Version 0.6.34 is on GitHub `main` (`6281d26`).
+Version 0.7.0: the statistics page is built, and the pictures in `assets/` and `store/` are new.
 
-**Next, in this order:**
+**Next:**
 
-1. New pictures for the README and the store (`assets/`, `store/`). They are older than Office, the tags, Watch anyway, the calmer video page and the introduction.
-2. The statistics page, designed in Office first. Statistics are kept for 3 months, with 12 months or never delete as choices.
-3. An idea, not decided: short facts with sources that take turns with the messages on the stop screens. Defang users said they learned a lot from the tidbits, and an introduction is only seen once.
+1. An idea, not decided: short facts with sources that take turns with the messages on the stop screens. Defang users said they learned a lot from the tidbits, and an introduction is only seen once.
 
 **To check by hand:**
 
 - [ ] The two README links that could not be opened by a script: Quartz (70% of watch time) and Axios (the Sean Parker quote). The Quartz link is also in the introduction.
 - [ ] The profile menu in Office, while logged in. Only the logged-out menu has been seen.
 - [ ] Breaks after each episode on Netflix itself. Only tested on a home-made page.
+- [ ] The statistics page after a week of real use. So far it is tested with made-up numbers and a few seconds of video.
 - [ ] Stills with channel names turned on. The size is calculated, but not seen on screen.
 
 **On ice:** Twitch, and a version for Chromium browsers.
@@ -157,7 +156,9 @@ Done when nobody can get past the limit with one click, and nobody needs to turn
 
 ## Statistics page
 
-Status: wanted, but on hold.
+Status: built in 0.7.0 (`statistics.*`, sums in `history.js`).
+
+Choices made while building: music has its own row, since it does not use the limit. “Days within the limit” counts only days with something watched. Weekdays use everything that is saved. Time of day is saved as four parts of the day, not as hours.
 
 The line that should hit: “You spent 3000 minutes on gaming last month. Did it better your life?”
 
@@ -183,14 +184,13 @@ A page of its own, opened from the settings and from a small link in the panel n
 - No points, badges, streaks, red numbers or notifications.
 - Follows the Flat, Office and Asphalt looks, light and dark. Office is the look to design it in first: tables and simple bars are at home there.
 
-**What must change in the data**
+**The data**
 
-- Now, only the last 7 days are kept, as seconds per category. Tags, channels, time of day and Useful, In between or Filler are not in the statistics.
-- When the user sorts the videos, no category is saved, so those videos have no subject. Use YouTube's own category for them.
-- Save sums per day, not a list of videos. Keep them for 3 months, then delete. A setting can change this to 12 months, or to never delete.
+- When the user sorts the videos, there is no category from the helper. YouTube's own is used for them.
+- Sums per day, not a list of videos. Kept for 3 months, then deleted. A setting can change this to 12 months, or to never delete.
 - Tags and channels say a lot about a person. They are saved only if the user turns that on, and can be deleted separately.
 - Private windows are never counted. The page says so, since the numbers will then be too low.
-- Update the privacy notice in the settings and `PRIVACY.md` before release. Nothing leaves the computer.
+- Days from before 0.7.0 have only time per category. The page says from which day the rest is counted.
 
 ## Categories and popup messages
 

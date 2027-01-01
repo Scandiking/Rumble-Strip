@@ -155,6 +155,8 @@ const DEFAULTS = {
   showStill: "off", // a frame from the video next to each title in YouTube's lists
   showChannel: "off", // the channel under each title in YouTube's lists
   showTags: "on", // sorting, subject and tags in YouTube's lists and in the side panel
+  statsMonths: 3, // how long statistics are kept: 3 | 12 | 0 (never deleted)
+  saveTags: "off", // time per channel and tag in the statistics
   theme: "flat", // flat | asphalt | office
   mode: "ask" // ask: the user sorts | auto: the AI, unless it is slow | model: always the AI
 };
@@ -393,7 +395,8 @@ function saveReason(entry) {
 }
 
 const MAX_LABELS = 500;
-const STATS_DAYS = 7;
+const STATS_DAYS = 7; // in the panel next to the video
+const MAX_STATS_TAGS = 10; // per video
 const dateKey = (daysAgo = 0) => {
   const date = new Date();
   date.setDate(date.getDate() - daysAgo);
@@ -406,16 +409,48 @@ function saveLabel(entry) {
     [entry, ...labels.filter((label) => label.id !== entry.id)].slice(0, MAX_LABELS));
 }
 
-// kind is "watched" or "skipped". Seconds are kept per day and category.
-function addStats(kind, category, seconds) {
-  return change("stats", {}, (stats) => {
-    const oldest = dateKey(STATS_DAYS - 1);
-    const kept = Object.fromEntries(Object.entries(stats).filter(([day]) => day >= oldest));
-    const day = kept[dateKey()] ??= { watched: {}, skipped: {}, skippedCount: 0 };
-    day[kind][category] = (day[kind][category] || 0) + seconds;
-    if (kind === "skipped") day.skippedCount++;
+// Sums per day, see record() in history.js. Old days are removed at the same time.
+async function addStats(event) {
+  const { statsMonths, saveTags, budgetMinutes } = await getSettings();
+  const oldest = oldestDay(dateKey(), statsMonths);
+  if (event.kind === "anyway" || (event.kind === "watched" && event.anyway)) {
+    const { usage } = await browser.storage.local.get("usage");
+    const over = (usage?.date === dateKey() ? usage.seconds : 0) - budgetMinutes * 60;
+    event.usedUp = over >= 0;
+    event.past = Math.min(event.seconds || 0, Math.max(0, over));
+  }
+  const write = change("stats", {}, (stats) => {
+    const kept = keepFrom(stats, oldest);
+    record(kept[dateKey()] ??= newDay(), event, new Date().getHours());
     return kept;
   });
+  if (event.kind !== "watched" || saveTags !== "on") return write;
+  await write;
+  return change("personal", {}, (personal) => {
+    const kept = keepFrom(personal, oldest);
+    const day = kept[dateKey()] ??= { tags: {}, channels: {} };
+    if (event.channel) addTo(day.channels, event.channel, event.seconds);
+    const tags = new Set((event.tags || []).slice(0, MAX_STATS_TAGS).map((tag) => tag.trim().toLowerCase()).filter(Boolean));
+    for (const tag of tags) addTo(day.tags, tag, event.seconds);
+    return kept;
+  });
+}
+
+// Also when nothing is watched, and when the user chooses a shorter time.
+async function removeOldStats() {
+  const oldest = oldestDay(dateKey(), (await getSettings()).statsMonths);
+  for (const key of ["stats", "personal"]) {
+    if ((await browser.storage.local.get(key))[key]) await change(key, {}, (days) => keepFrom(days, oldest));
+  }
+}
+browser.storage.onChanged.addListener((changes) => { if (changes.statsMonths) removeOldStats(); });
+removeOldStats();
+
+// In the same queue as the writing, so a deleted day is not written back.
+function clearStats(keys) {
+  const removal = lastWrite.then(() => browser.storage.local.remove(keys));
+  lastWrite = removal.catch(() => {});
+  return removal;
 }
 
 // Nothing from private windows is written to disk. Time spent there is only kept in
@@ -445,7 +480,7 @@ async function useSecond(isPrivate) {
 async function getDashboard(id) {
   const { stats = {}, labels = [] } = await browser.storage.local.get(["stats", "labels"]);
   return {
-    today: stats[dateKey()] || { watched: {}, skipped: {}, skippedCount: 0 },
+    today: stats[dateKey()] || newDay(),
     week: Object.entries(stats).filter(([day]) => day >= dateKey(STATS_DAYS - 1)).map(([, day]) => day),
     label: labels.find((label) => label.id === id)?.verdict,
     used: await usedSeconds()
@@ -473,6 +508,7 @@ const siteKey = (site) => site.adult ? "adult" : site.host;
 function saveSiteSeconds(key) {
   const seconds = unsavedSiteSeconds[key];
   unsavedSiteSeconds[key] = 0;
+  addStats({ kind: "site", site: key, seconds }).catch(() => {});
   return change("siteStats", {}, (stats) => {
     const today = stats.date === dateKey() ? stats : { date: dateKey(), seconds: {} };
     today.seconds[key] = (today.seconds[key] || 0) + seconds;
@@ -596,7 +632,10 @@ browser.runtime.onMessage.addListener((message, sender) => {
   if (message.type === "siteOpen") return siteOpen(message.host);
   if (message.type === "siteLeave") return siteLeave(sender.tab);
   if (message.type === "label") return saveLabel(message.entry);
-  if (message.type === "stats") return addStats(message.kind, message.category, message.seconds);
+  if (message.type === "stats") return addStats(message.event);
+  if (message.type === "clearStats") return clearStats(["stats", "personal"]);
+  if (message.type === "clearTags") return clearStats(["personal"]);
+  if (message.type === "openStats") return browser.tabs.create({ url: browser.runtime.getURL("statistics.html") }).then(() => {});
   if (message.type === "dashboard") return getDashboard(message.id);
   if (message.type === "reason") return saveReason(message.entry);
   if (message.type === "classify") return classify(message.video, isPrivate);
