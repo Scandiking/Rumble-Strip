@@ -130,7 +130,8 @@
 <h2>Statistics</h2>
 <p>Where did the time go? Look once a week, not every day. <a href="statistics.html">Open the statistics</a></p>
 <p><label>Keep them for <select id="statsMonths"><option value="3">3 months</option><option value="12">12 months</option><option value="0">as long as Rumble Strip is installed</option></select></label></p>
-<p class="quiet">Older days are deleted at once when you choose a shorter time.</p>
+<div id="olderDays" class="notice" role="status" hidden></div>
+<p class="quiet">Older days are deleted. If there are any when you choose a shorter time, you are asked first.</p>
 <p><label class="check"><input id="saveTags" type="checkbox"> Also count time per channel and tag. They can say a lot about you, so this is off until you turn it on.</label></p>
 <p><button id="clearTags">Delete channels and tags</button> <button id="clearStats">Delete all statistics</button></p>
 </section>
@@ -176,5 +177,6 @@
 <div id="road" aria-hidden="true"><div id="knob"></div></div>
 <div id="saved" role="status"></div>
 <script src="classifier.js"></script>
+<script src="history.js"></script>
 <script src="options.js"></script>
 </html>

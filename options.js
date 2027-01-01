@@ -64,7 +64,30 @@ byId("pauseMinutes").addEventListener("change", () => {
   document.querySelectorAll(".site input[type=number]").forEach((field) => { field.placeholder = byId("pauseMinutes").value; });
 });
 
-byId("statsMonths").addEventListener("change", () => save({ statsMonths: Number(byId("statsMonths").value) }));
+// A shorter time deletes days, so it is only saved after a yes. Leaving the page is a no.
+byId("statsMonths").addEventListener("change", async () => {
+  const months = Number(byId("statsMonths").value);
+  const { stats = {}, personal = {} } = await browser.storage.local.get(["stats", "personal"]);
+  const oldest = oldestDay(new Date().toLocaleDateString("sv-SE"), months);
+  const old = new Set([...Object.keys(stats), ...Object.keys(personal)].filter((day) => day < oldest));
+  const box = byId("olderDays");
+  box.hidden = !old.size;
+  if (!old.size) return save({ statsMonths: months });
+  const since = new Date(`${oldest}T12:00:00`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+  box.replaceChildren(
+    make("p", `This deletes the statistics for ${old.size} day${old.size === 1 ? "" : "s"} before ${since}. It cannot be undone.`),
+    make("button", "Delete them", { onclick: async () => {
+      box.hidden = true;
+      await save({ statsMonths: months });
+      byId("statsMonths").focus();
+    } }), " ",
+    make("button", "Keep them", { onclick: async () => {
+      box.hidden = true;
+      byId("statsMonths").value = (await send("settings")).statsMonths;
+      byId("statsMonths").focus();
+    } })
+  );
+});
 
 for (const id of SWITCHES) {
   byId(id).addEventListener("change", () => save({ [id]: byId(id).checked ? "on" : "off" }));
