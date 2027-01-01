@@ -198,7 +198,7 @@ The model returns a category as well as a verdict. Each category has its own pop
 
 | Category | Verdict | Popup |
 | --- | --- | --- |
-| Social and dating self-help (Psych Diamond, Francesca Psychology) | Middle, max 1 video a day (proposed) | “You don’t need 10 tips. Look people in the eye and smile. What will you try?” |
+| Social and dating self-help | Middle, max 1 video a day (proposed) | “You don’t need 10 tips. Look people in the eye and smile. What will you try?” |
 | Clothing and style | Middle | “Why this one?” |
 | Brainrot and gossip | Block | “This is filler.” and a line, both editable |
 | Commentary on a real subject | Middle | “Why this one?” |
@@ -228,7 +228,7 @@ The block screen offers one practical skill from a list, with a YouTube search l
 
 The test for a video is whether it gives something to do or learn, not whether it is agreeable.
 
-- **Comfort commentary** (e.g. Asmongold TV): Middle when it is about a real subject, Block when it is a feud or outrage. Middle popup: “You probably agree already. What’s new here?”
+- **Comfort commentary** (someone giving opinions on the news of the day): Middle when it is about a real subject, Block when it is a feud or outrage. Middle popup: “You probably agree already. What’s new here?”
 - **Self-help:** the model flags sales pitches (course, coaching or book funnels). Helpful videos without a pitch rank higher. A sales link alone does not block.
 - **Small creators:** under 100k subscribers (proposed) is a plus, never a requirement. Finding new creators is not in v1.
 
