@@ -60,9 +60,10 @@ You have the final word. Every filler screen has a **This is not filler** button
 - Turns video lists into plain text: one title and a description per line, no thumbnails.
 - Ends the endless feed. Home, subscriptions, search and channel pages stop after 50 videos, with a button if you want 50 more.
 - Puts a warning after every tenth video on home and subscriptions, like the ones on a pack of cigarettes: "This is called doomscrolling." You can write your own.
-- Shows tags in video lists and next to the video: how it is sorted, if you or the helper have done that, the subject, and up to three of the channel's own tags. You can turn them off.
+- Shows tags in video lists: how it is sorted, if you or the helper have done that, the subject, and up to three of the channel's own tags. You can turn them off.
 - Can show who each video is from, and a small still. The still is a frame from the video itself, not the thumbnail the channel made. These two are off until you turn them on.
 - Removes the glow YouTube puts around the video in dark theme.
+- Shows only the title under the video. The channel, Save and the description open with **About this video**.
 - Shows a quiet panel next to the video with minutes left, time watched and videos you walked away from.
 - Has lists for channels that always play, or are always stopped.
 
@@ -127,7 +128,7 @@ Because some of it is worth watching. The lecture and the washing machine repair
 Easily. It is your browser, and you can remove the extension in two clicks. The point is to make you notice the choice, not to take it away.
 
 **The helper got it wrong. What now?**
-Click **This is not filler**, or change the sorting next to the video. If it does not answer at all, the video is treated as In between, so nothing is stopped because of an error.
+Click **This is not filler**, or click **Sorted wrong?** next to the video. If it does not answer at all, the video is treated as In between, so nothing is stopped because of an error.
 
 **Does it work in private windows?**
 Yes, but browsers keep extensions off there until you allow them. Press Ctrl + Shift + A, click **Rumble Strip** and set **Run in Private Windows** to **Allow**. Nothing you do there is saved.
@@ -153,6 +154,7 @@ Plain JavaScript and CSS. No dependencies and no build step beyond zipping the f
 | `hurdle.js` | The small tasks behind "Watch anyway" |
 | `classic.js`, `classic.css` | Video lists as plain text, 50 videos at a time |
 | `asphalt.css`, `grass.webp` | The Asphalt look |
+| `fonts` | The Ubuntu font, with its licence |
 | `office.css` | The Office look |
 | `sites.js` | Breaks on other sites |
 | `ui.js`, `ui.css` | The stop screen and slider, shared by all sites |
@@ -163,7 +165,7 @@ Plain JavaScript and CSS. No dependencies and no build step beyond zipping the f
 With [7-Zip](https://www.7-zip.org/) on your path:
 
 ```sh
-7z a -tzip rumble-strip.xpi manifest.json icon.svg grass.webp LICENSE THIRD-PARTY.txt *.js *.css options.html
+7z a -tzip rumble-strip.xpi manifest.json icon.svg grass.webp LICENSE THIRD-PARTY.txt fonts *.js *.css options.html
 ```
 
 Check the result with Mozilla's linter: `npx web-ext lint --source-dir rumble-strip.xpi`.
@@ -182,5 +184,7 @@ Needs Node and a running Ollama.
 [GPLv3](LICENSE)
 
 The Office look uses colours, corners and shadows from Microsoft's [Fluent UI](https://github.com/microsoft/fluentui), under the MIT license in [THIRD-PARTY.txt](THIRD-PARTY.txt). Rumble Strip is not made or endorsed by Microsoft.
+
+The Flat look, and the title under the video in Asphalt, use the [Ubuntu font](https://design.ubuntu.com/font) from Canonical, unmodified, under the Ubuntu Font Licence in [fonts/LICENCE.txt](fonts/LICENCE.txt). It is part of Rumble Strip, so nothing is fetched from the web.
 
 The grass is [Grass004](https://ambientcg.com/view?id=Grass004) from ambientCG, [CC0](https://docs.ambientcg.com/license/).

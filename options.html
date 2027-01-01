@@ -4,6 +4,7 @@
 <meta name="viewport" content="width=device-width">
 <title>Rumble Strip</title>
 <link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="ui.css">
 <link rel="stylesheet" href="asphalt.css">
 <link rel="stylesheet" href="office.css">
 <link rel="stylesheet" href="options.css">
@@ -23,7 +24,7 @@
 <div><dt>Filler</dt><dd>Mostly passes the time. Pranks, drama, celebrity gossip, gaming, sport. <b>Is stopped, but a small task lets you watch anyway.</b></dd></div>
 </dl>
 <h3>You have the final word</h3>
-<p>You can change how a video is sorted. Click <b>Useful</b>, <b>In between</b> or <b>Filler</b> next to the video. You can do that while you watch or when the video is over, and change your mind later.</p>
+<p>You can change how a video is sorted. Click <b>Sorted wrong?</b> next to the video, and then <b>Useful</b>, <b>In between</b> or <b>Filler</b>. You can do that while you watch or when the video is over, and change your mind later.</p>
 <p>Your choice is used from the next time you open the video. It can also count for similar videos from the same channel.</p>
 <p>Was a video stopped by mistake? Click <b>This is not filler</b> and write why you want to watch it. The three buttons appear when it plays.</p>
 <p><label>Daily limit for in-between videos: <input id="budgetMinutes" type="number" min="0" max="1440" required> minutes</label></p>
@@ -94,13 +95,13 @@
 
 <section>
 <h2 id="lookTitle">The look</h2>
-<p>For this page, the stop screens, and YouTube's top bar, video lists, player and side panel.</p>
+<p>For this page, the stop screens, and YouTube's top bar, menus, video lists, player and side panel.</p>
 <div role="radiogroup" aria-labelledby="lookTitle">
 <label class="choice"><input type="radio" name="theme" value="flat"><span><b>Flat</b><br>Plain and quiet.</span></label>
 <label class="choice"><input type="radio" name="theme" value="office"><span><b>Office</b><br>Light grey, white and blue, like the programs people use at work. Fits in at the office, on campus or in a café.</span></label>
 <label class="choice"><input type="radio" name="theme" value="asphalt"><span><b>Asphalt</b><br>Road signs, metal and tarmac. From when buttons looked like buttons.</span></label>
 </div>
-<p><label class="check"><input id="showTags" type="checkbox"> Show tags in YouTube's lists and next to the video: how it is sorted, if that is known, the subject, and a few of the channel's own tags</label></p>
+<p><label class="check"><input id="showTags" type="checkbox"> Show tags in YouTube's lists: how it is sorted, if that is known, the subject, and a few of the channel's own tags</label></p>
 <p><label class="check"><input id="showChannel" type="checkbox"> Show who each video is from in YouTube's lists</label></p>
 <p><label class="check"><input id="showStill" type="checkbox"> Show a small still from each video in YouTube's lists. Not the thumbnail the channel made, but a frame from the video itself.</label></p>
 </section>

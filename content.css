@@ -60,7 +60,7 @@ ytd-masthead yt-searchbox * { border-radius: 0 !important; }
 #dt-dashboard {
   --dt-card: #f2f2f2; --dt-strong: #0f0f0f; --dt-text: #4a4a4a;
   margin-bottom: 24px; padding: 16px 20px; border-radius: 0;
-  background: var(--dt-card); color: var(--dt-text); font: 14px/1.5 Roboto, Arial, sans-serif;
+  background: var(--dt-card); color: var(--dt-text); font: 14px/1.5 var(--dt-text-font, Roboto, Arial, sans-serif);
 }
 html[dark] #dt-dashboard { --dt-card: #272727; --dt-strong: #f1f1f1; --dt-text: #c0c0c0; }
 #dt-dashboard :is(p, h2) { margin: 0; font-size: inherit; }
@@ -68,14 +68,55 @@ html[dark] #dt-dashboard { --dt-card: #272727; --dt-strong: #f1f1f1; --dt-text: 
 #dt-dashboard .dt-panel-nudge { margin-top: 16px; font-size: 16px; color: var(--dt-strong); }
 #dt-dashboard .dt-heading { margin-top: 16px; font-weight: 500; color: var(--dt-strong); }
 #dt-dashboard .dt-sub { padding-left: 12px; }
-#dt-dashboard .dt-tags { --dt-ink: var(--dt-text); --dt-paper: var(--dt-card); margin-top: 12px; }
 #dt-dashboard .dt-labels { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
 #dt-dashboard button {
   padding: 6px 14px; border: 1px solid currentColor; border-radius: 0; background: none; color: inherit;
   font: inherit; cursor: pointer;
 }
+#dt-dashboard button.dt-link { margin: 16px 0 4px; padding: 0; border: 0; text-decoration: underline; text-underline-offset: 2px; }
 #dt-dashboard button[aria-pressed="true"] { background: var(--dt-strong); color: var(--dt-card); }
 #dt-dashboard button:focus-visible { outline: 2px solid var(--dt-strong); outline-offset: 2px; }
+
+/* Under the video there is only the title. The channel, Save and the description are in a card
+   that content.js opens and closes. Nothing is hidden unless the button for it is there. */
+ytd-watch-metadata { --dt-fold-card: #f2f2f2; --dt-fold-line: transparent; --dt-fold-ink: #0f0f0f; --dt-fold-corner: 0px; }
+html[dark] ytd-watch-metadata { --dt-fold-card: #272727; --dt-fold-ink: #f1f1f1; }
+html ytd-watch-metadata .dt-fold {
+  display: flex; align-items: center; justify-content: space-between; box-sizing: border-box; width: 100%; margin: 12px 0 0; padding: 10px 16px;
+  border: 1px solid var(--dt-fold-line); border-radius: var(--dt-fold-corner) !important; background: var(--dt-fold-card); color: var(--dt-fold-ink);
+  font: 500 14px/1.4 var(--dt-text-font, Roboto, Arial, sans-serif); cursor: pointer;
+}
+ytd-watch-metadata .dt-fold::after { content: ""; width: 7px; height: 7px; margin: -4px 3px 0; border: solid currentColor; border-width: 0 1.5px 1.5px 0; rotate: 45deg; }
+ytd-watch-metadata .dt-fold[aria-expanded="true"]::after { margin-top: 4px; rotate: 225deg; }
+ytd-watch-metadata .dt-fold:focus-visible { outline: 2px solid var(--dt-fold-ink); outline-offset: 2px; }
+ytd-watch-metadata .dt-fold[aria-expanded="false"] ~ * { display: none !important; }
+ytd-watch-metadata .dt-fold[aria-expanded="true"] { border-bottom: 0; border-radius: var(--dt-fold-corner) var(--dt-fold-corner) 0 0 !important; }
+ytd-watch-metadata .dt-fold ~ * {
+  box-sizing: border-box; width: auto !important; margin: 0 !important; padding: 0 16px !important;
+  border: solid var(--dt-fold-line); border-width: 0 1px; background: var(--dt-fold-card);
+}
+ytd-watch-metadata .dt-fold ~ #top-row { padding: 6px 16px 12px !important; }
+ytd-watch-metadata .dt-fold ~ #bottom-row { padding-bottom: 16px !important; border-bottom-width: 1px; border-radius: 0 0 var(--dt-fold-corner) var(--dt-fold-corner) !important; }
+ytd-watch-metadata .dt-fold ~ #bottom-row #description { margin: 0 !important; }
+/* Some layouts put views and date next to the title */
+ytd-watch-metadata:has(.dt-fold) #title-row > :not(#title, h1) { display: none !important; }
+/* The description as plain text, where YouTube has moved its own to the rail below */
+ytd-watch-metadata .dt-fold ~ #bottom-row:has(~ .dt-fold-text) { display: none !important; }
+html ytd-watch-metadata .dt-fold ~ .dt-fold-text {
+  padding: 0 16px 16px !important; border-bottom-width: 1px; border-radius: 0 0 var(--dt-fold-corner) var(--dt-fold-corner) !important;
+  color: var(--dt-fold-ink); font: 14px/1.5 var(--dt-text-font, Roboto, Arial, sans-serif); white-space: pre-wrap; overflow-wrap: anywhere;
+}
+
+/* A rail to the right in a layout YouTube is testing: More videos, Description, Comments */
+ytd-watch-flexy #fixed-side-menu,
+.ytSideRailViewModelHost { display: none !important; }
+ytd-watch-flexy[show-fixed-side-menu] { --ytd-watch-flexy-fixed-side-menu-width: 0px !important; }
+
+/* The title, and the name on channel pages. YouTube sets them in a font squeezed to a quarter
+   of its width. */
+:is(ytd-watch-metadata, yt-page-header-renderer) :is(h1, h1 *) {
+  font-family: var(--dt-title-font, Roboto, Arial, sans-serif) !important; font-weight: var(--dt-title-weight, 500) !important; font-variation-settings: normal !important;
+}
 
 /* Stop screens: YouTube's own theme, not the browser's. */
 html:not([dark]) :is(#dt-overlay, .dt-overlay-out) { color-scheme: light; }

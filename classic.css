@@ -102,11 +102,11 @@ yt-horizontal-list-renderer #right-arrow { display: none !important; }
 ytd-app #frosted-glass { height: 56px !important; }
 .dt-about {
   margin: 4px 0 0; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
-  color: #606060; font: 14px/1.4 Roboto, Arial, sans-serif;
+  color: #606060; font: 14px/1.4 var(--dt-text-font, Roboto, Arial, sans-serif);
 }
 html[dark] .dt-about { color: #aaa; }
 /* Who the video is from: a setting. Not on a channel's own page, where they are all the same. */
-.dt-channel { margin: 4px 0 0; color: #4a4a4a; font: 500 14px/1.4 Roboto, Arial, sans-serif; }
+.dt-channel { margin: 4px 0 0; color: #4a4a4a; font: 500 14px/1.4 var(--dt-text-font, Roboto, Arial, sans-serif); }
 html[dark] .dt-channel { color: #c0c0c0; }
 html:not([data-dt-channels="on"]) .dt-channel,
 .dt-channel:empty,
@@ -114,21 +114,27 @@ ytd-browse[page-subtype="channels"] .dt-channel { display: none; }
 /* Tags: how the video is sorted is filled in, the rest only has a line around it */
 .dt-tags {
   --dt-ink: #4a4a4a; --dt-paper: #fff;
-  display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 0; padding: 0; list-style: none; font: 14px/1.4 Roboto, Arial, sans-serif;
+  display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 0; padding: 0; list-style: none; font: 14px/1.4 var(--dt-text-font, Roboto, Arial, sans-serif);
 }
 html[dark] .dt-tags { --dt-ink: #c0c0c0; --dt-paper: #0f0f0f; }
 .dt-tags li { padding: 1px 8px; border: 1px solid var(--dt-ink); color: var(--dt-ink); }
 .dt-tags .dt-sort { background: var(--dt-ink); color: var(--dt-paper); font-weight: 500; }
 html[data-dt-tags="off"] .dt-tags,
 .dt-tags:empty { display: none; }
+/* Titles in the same font as the text under them */
+html[data-dt-theme="flat"] :is(yt-lockup-view-model, ytd-video-renderer, ytd-playlist-video-renderer):has(> .dt-about) :is(h3, h3 a, h3 span, #video-title) { font-family: var(--dt-text-font) !important; }
 /* Titles a little softer than YouTube's black on white */
 html:not([dark]) :is(yt-lockup-view-model, ytd-video-renderer, ytd-playlist-video-renderer) :is(h3, h3 a, #video-title) { color: #333 !important; }
 
 /* A small still from the video: a setting */
 :is(yt-lockup-view-model, ytd-video-renderer, ytd-playlist-video-renderer):has(> .dt-still) {
-  position: relative; display: block !important; box-sizing: border-box; min-height: 90px; padding-left: 176px !important;
+  position: relative; display: block !important; box-sizing: border-box;
+  min-height: var(--dt-still-height); padding-left: calc(var(--dt-still-width) + 16px) !important;
 }
-.dt-still { position: absolute; top: 0; left: 0; width: 160px; height: 90px; overflow: hidden; background: rgb(128 128 128 / 25%); }
+/* As high as the text next to it, from the title to the tags: 97px, or 121px with the channel */
+html { --dt-still-height: 97px; --dt-still-width: 172px; }
+html[data-dt-channels="on"] :is(ytd-browse:not([page-subtype="channels"]), ytd-search) { --dt-still-height: 121px; --dt-still-width: 215px; }
+.dt-still { position: absolute; top: 0; left: 0; width: var(--dt-still-width); height: var(--dt-still-height); overflow: hidden; background: rgb(128 128 128 / 25%); }
 .dt-still img { display: block; width: 100%; height: 100%; object-fit: cover; }
 
 /* The warning between the videos, as on a pack of cigarettes */
@@ -140,7 +146,7 @@ html[dark] .dt-warning { border-color: #000; outline: 1px solid #666; background
 
 /* 50 videos at a time (see classic.js) */
 [data-dt-over] { display: none !important; }
-.dt-more { box-sizing: border-box; width: 100%; max-width: 900px; align-self: center; margin: 0 auto; padding: 8px 24px 48px; color: #4a4a4a; font: 16px/1.5 Roboto, Arial, sans-serif; }
+.dt-more { box-sizing: border-box; width: 100%; max-width: 900px; align-self: center; margin: 0 auto; padding: 8px 24px 48px; color: #4a4a4a; font: 16px/1.5 var(--dt-text-font, Roboto, Arial, sans-serif); }
 ytd-search .dt-more { max-width: 852px; padding-left: 0; padding-right: 0; }
 html[dark] .dt-more { color: #c0c0c0; }
 .dt-more p { margin: 0 0 12px; }

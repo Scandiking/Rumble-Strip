@@ -4,6 +4,7 @@
    No blur, no gradients, no movement. */
 html[data-dt-theme="office"] {
   --dt-font: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --dt-title-font: var(--dt-font); --dt-title-weight: 600;
   --dt-canvas: light-dark(#f5f5f5, #141414); --dt-surface: light-dark(#fff, #292929); --dt-subtle: light-dark(#f5f5f5, #333);
   --dt-ink: light-dark(#242424, #fff); --dt-soft: light-dark(#424242, #d6d6d6);
   --dt-stroke: light-dark(#e0e0e0, #525252); --dt-control: light-dark(#616161, #adadad);
@@ -50,13 +51,39 @@ html[data-dt-theme="office"] ytd-masthead .ytSearchboxComponentSearchButton :is(
 html[data-dt-theme="office"] ytd-app :is(.ytSpecButtonShapeNextHost, .yt-spec-button-shape-next, .ytChipShapeChip, yt-chip-cloud-chip-renderer, ytd-guide-entry-renderer, ytd-guide-entry-renderer tp-yt-paper-item, ytd-mini-guide-entry-renderer, #description) { border-radius: 4px !important; }
 html[data-dt-theme="office"] ytd-app :is(#avatar, #avatar-btn, #avatar-btn *, yt-img-shadow, yt-img-shadow img, yt-avatar-shape, yt-avatar-shape *) { border-radius: 50% !important; }
 
+/* Menu on the left. The page you are on is marked with a fill, not a stripe. */
+html[data-dt-theme="office"] :is(#guide-content.ytd-app, ytd-mini-guide-renderer, ytd-mini-guide-entry-renderer) { background: var(--dt-surface) !important; }
+html[data-dt-theme="office"] #guide-content.ytd-app { box-sizing: border-box; border-right: 1px solid var(--dt-stroke); }
+html[data-dt-theme="office"] ytd-guide-section-renderer { border-color: var(--dt-stroke) !important; }
+html[data-dt-theme="office"] :is(ytd-guide-renderer, ytd-mini-guide-renderer) :is(yt-formatted-string, .title, a, span) { font-family: var(--dt-font) !important; }
+html[data-dt-theme="office"] ytd-guide-renderer :is(tp-yt-paper-item, .title) { color: var(--dt-ink) !important; }
+html[data-dt-theme="office"] ytd-guide-renderer :is(#guide-section-title, #footer *) { color: var(--dt-soft) !important; }
+html[data-dt-theme="office"] ytd-guide-entry-renderer[active] :is(#endpoint, tp-yt-paper-item) { border-radius: 4px !important; background: var(--dt-tint) !important; }
+html[data-dt-theme="office"] ytd-guide-entry-renderer[active] :is(.title, yt-icon) { color: var(--dt-brand-ink) !important; font-weight: 600 !important; }
+
+/* The menu under the profile picture, and the other menus that drop down */
+html[data-dt-theme="office"] ytd-popup-container :is(ytd-multi-page-menu-renderer, ytd-menu-popup-renderer, yt-sheet-view-model, .ytContextualSheetLayoutHost) {
+  border: 1px solid var(--dt-stroke) !important; border-radius: 8px !important; background: var(--dt-surface) !important; box-shadow: var(--dt-high) !important; backdrop-filter: none !important;
+}
+html[data-dt-theme="office"] ytd-popup-container tp-yt-iron-dropdown { border-radius: 8px !important; box-shadow: none !important; }
+html[data-dt-theme="office"] ytd-multi-page-menu-renderer :is(#container, #sections, #header, ytd-active-account-header-renderer, ytd-simple-menu-header-renderer) { background: none !important; }
+html[data-dt-theme="office"] ytd-multi-page-menu-renderer :is(yt-multi-page-menu-section-renderer, ytd-active-account-header-renderer, ytd-simple-menu-header-renderer) { border-color: var(--dt-stroke) !important; }
+html[data-dt-theme="office"] ytd-popup-container :is(ytd-multi-page-menu-renderer, ytd-menu-popup-renderer, yt-sheet-view-model) :is(yt-formatted-string, span, a, #label) { font-family: var(--dt-font) !important; }
+html[data-dt-theme="office"] ytd-popup-container :is(ytd-compact-link-renderer, ytd-toggle-theme-compact-link-renderer) :is(#label, yt-icon) { color: var(--dt-ink) !important; }
+html[data-dt-theme="office"] ytd-popup-container :is(ytd-compact-link-renderer, ytd-toggle-theme-compact-link-renderer) :is(#secondary, #subtitle, #secondary-icon) { color: var(--dt-soft) !important; }
+html[data-dt-theme="office"] ytd-popup-container :is(tp-yt-paper-item, ytd-menu-service-item-renderer) { border-radius: 4px !important; }
+html[data-dt-theme="office"] ytd-popup-container :is(tp-yt-paper-item, ytd-menu-service-item-renderer):hover { background: var(--dt-subtle) !important; }
+html[data-dt-theme="office"] ytd-active-account-header-renderer :is(#account-name, #channel-handle, #email) { color: var(--dt-ink) !important; }
+html[data-dt-theme="office"] ytd-active-account-header-renderer :is(#account-name) { font-weight: 600 !important; }
+html[data-dt-theme="office"] ytd-active-account-header-renderer #manage-account a { color: var(--dt-brand-ink) !important; }
+
 /* Video lists */
 html[data-dt-theme="office"] :is(ytd-rich-item-renderer, ytd-video-renderer, ytd-search yt-lockup-view-model) { margin-bottom: 8px !important; }
 html[data-dt-theme="office"] :is(yt-lockup-view-model, ytd-video-renderer, ytd-playlist-video-renderer):has(> .dt-about) {
   display: block !important; box-sizing: border-box; padding: 12px 16px !important; border: 1px solid var(--dt-stroke); border-radius: 6px !important; background: var(--dt-surface) !important;
 }
 html[data-dt-theme="office"] :is(yt-lockup-view-model, ytd-video-renderer, ytd-playlist-video-renderer):has(> .dt-about) :is(h3, h3 a, #video-title) { color: var(--dt-ink) !important; font-family: var(--dt-font) !important; font-weight: 600 !important; }
-html[data-dt-theme="office"] :is(yt-lockup-view-model, ytd-video-renderer, ytd-playlist-video-renderer):has(> .dt-about):has(> .dt-still) { min-height: 116px; padding-left: 192px !important; }
+html[data-dt-theme="office"] :is(yt-lockup-view-model, ytd-video-renderer, ytd-playlist-video-renderer):has(> .dt-about):has(> .dt-still) { min-height: calc(var(--dt-still-height) + 26px); padding-left: calc(var(--dt-still-width) + 32px) !important; }
 html[data-dt-theme="office"] .dt-still { top: 12px; left: 16px; border-radius: 4px !important; }
 html[data-dt-theme="office"] :is(.dt-about, .dt-channel, .dt-more) { color: var(--dt-soft); font-family: var(--dt-font); }
 html[data-dt-theme="office"] .dt-tags { font-family: var(--dt-font); }
@@ -73,9 +100,15 @@ html[data-dt-theme="office"] #dt-dashboard {
   border: 1px solid var(--dt-stroke); border-radius: 6px !important; box-shadow: var(--dt-low); font-family: var(--dt-font);
 }
 html[data-dt-theme="office"] #dt-dashboard :is(.dt-big, .dt-heading) { font-weight: 600; }
-html[data-dt-theme="office"] #dt-dashboard button { border-color: light-dark(#d1d1d1, #666); border-radius: 4px !important; color: var(--dt-ink); font-weight: 600; }
-html[data-dt-theme="office"] #dt-dashboard button:hover { background: var(--dt-subtle); }
-html[data-dt-theme="office"] #dt-dashboard button[aria-pressed="true"] { border-color: var(--dt-brand-edge); background: var(--dt-brand); color: #fff; }
+html[data-dt-theme="office"] #dt-dashboard button:not(.dt-link) { border-color: light-dark(#d1d1d1, #666); border-radius: 4px !important; color: var(--dt-ink); font-weight: 600; }
+html[data-dt-theme="office"] #dt-dashboard button:not(.dt-link):hover { background: var(--dt-subtle); }
+html[data-dt-theme="office"] #dt-dashboard button:not(.dt-link)[aria-pressed="true"] { border-color: var(--dt-brand-edge); background: var(--dt-brand); color: #fff; }
+
+/* What is folded away under the title of the video */
+html[data-dt-theme="office"] ytd-watch-metadata { --dt-fold-card: var(--dt-surface); --dt-fold-line: var(--dt-stroke); --dt-fold-ink: var(--dt-ink); --dt-fold-corner: 6px; }
+html[data-dt-theme="office"] ytd-watch-metadata .dt-fold { font-family: var(--dt-font); font-weight: 600; }
+html[data-dt-theme="office"] ytd-watch-metadata .dt-fold ~ .dt-fold-text { font-family: var(--dt-font); }
+html[data-dt-theme="office"] ytd-watch-metadata #description { background: var(--dt-subtle) !important; }
 
 /* Player. Dark in both themes, since it lies on the video. SponsorBlock keeps its colours. */
 html[data-dt-theme="office"] #movie_player { --dt-yellow: #479ef5; --dt-black: #1f1f1f; --dt-grey: #3d3d3d; }

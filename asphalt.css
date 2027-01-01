@@ -35,13 +35,13 @@ html[data-dt-theme="asphalt"] #dt-overlay .dt-box {
 html[data-dt-theme="asphalt"] #dt-overlay .dt-nudge { font-weight: bold; }
 html[data-dt-theme="asphalt"] #dt-overlay input { box-shadow: inset 0 2px 5px rgb(0 0 0 / 45%); }
 html[data-dt-theme="asphalt"] #dt-overlay button,
-html[data-dt-theme="asphalt"] #dt-dashboard button {
+html[data-dt-theme="asphalt"] #dt-dashboard button:not(.dt-link) {
   border: 1px solid #4a4a4e; border-radius: 5px; background: var(--dt-metal); color: #0f0f0f;
   box-shadow: inset 0 1px #fff, 0 2px 3px rgb(0 0 0 / 50%);
 }
 html[data-dt-theme="asphalt"] #dt-overlay button:active,
-html[data-dt-theme="asphalt"] #dt-dashboard button:active,
-html[data-dt-theme="asphalt"] #dt-dashboard button[aria-pressed="true"] {
+html[data-dt-theme="asphalt"] #dt-dashboard button:not(.dt-link):active,
+html[data-dt-theme="asphalt"] #dt-dashboard button:not(.dt-link)[aria-pressed="true"] {
   background: #bdbdc2; color: #0f0f0f; box-shadow: inset 0 2px 5px rgb(0 0 0 / 60%);
 }
 html[data-dt-theme="asphalt"] #dt-overlay button.dt-link { border: 0; background: none; box-shadow: none; color: var(--dt-quiet); }
@@ -158,7 +158,7 @@ html[data-dt-theme="asphalt"] :is(yt-lockup-view-model, ytd-video-renderer, ytd-
 }
 html[data-dt-theme="asphalt"][dark] :is(yt-lockup-view-model, ytd-video-renderer, ytd-playlist-video-renderer):has(> .dt-about) { --dt-sign: #e0ab00; }
 html[data-dt-theme="asphalt"] :is(yt-lockup-view-model, ytd-video-renderer, ytd-playlist-video-renderer):has(> .dt-about) :is(h3, h3 a, #video-title) { color: #0f0f0f !important; }
-html[data-dt-theme="asphalt"] :is(yt-lockup-view-model, ytd-video-renderer, ytd-playlist-video-renderer):has(> .dt-about):has(> .dt-still) { min-height: 126px; padding-left: 198px !important; }
+html[data-dt-theme="asphalt"] :is(yt-lockup-view-model, ytd-video-renderer, ytd-playlist-video-renderer):has(> .dt-about):has(> .dt-still) { min-height: calc(var(--dt-still-height) + 36px); padding-left: calc(var(--dt-still-width) + 38px) !important; }
 html[data-dt-theme="asphalt"] .dt-still { top: 18px; left: 22px; box-shadow: 0 0 0 1px #0f0f0f; }
 html[data-dt-theme="asphalt"] :is(.dt-about, .dt-channel) { color: #262200; }
 html[data-dt-theme="asphalt"] .dt-about ~ .dt-tags { --dt-ink: #262200; --dt-paper: #ffc800; }

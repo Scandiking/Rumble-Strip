@@ -71,6 +71,11 @@ Written for someone who knows ChatGPT from a browser and has never heard of Olla
 - After every tenth video on home and subscriptions comes a warning in the style of a cigarette pack. The lines can be edited in the settings.
 - No endless feed: home, subscriptions, search and channel videos show 50 at a time, then a “Show 50 more” button.
 - The search box has the same left edge and width as the list below it. Both are in the middle of the page.
+- The panel next to the video asks for nothing. No tags, since the video is already picked, and changing the sorting is a small link, “Sorted wrong?”, that opens the three choices.
+- Under the video there is only the title. The rest is in a card that opens with “About this video”, and closes again with every new video.
+- Stills are as high as the text next to them, so each row has one lower edge.
+- YouTube tests a layout with a rail to the right of the video (More videos, Description, Comments). The rail is hidden, and the description is shown as plain text in the card. Only seen once, in a logged-out browser.
+- YouTube squeezes the title under the video (YouTube Marquee, width 25). Rumble Strip sets it in a normal width: Ubuntu in Flat and Asphalt, Segoe UI in Office. Flat uses Ubuntu for all its text. The font comes from Canonical and is bundled, unmodified: converting it to a smaller format would need a new name under its licence.
 - Office is for use among other people: it looks like the programs at work. Values from Microsoft's Fluent UI (MIT), without its fonts, icons or name. Light grey page, white surfaces, thin lines, corners of 4 to 8 px and one blue. No blur or gradients. A frosted glass look was tried and dropped: too showy.
 - YouTube's grey loading boxes are replaced in two looks: a spinning wheel in Asphalt and a ring in Office.
 - In Asphalt, the top bar is tarmac and each video is a yellow sign. On home and search the signs stand on a road with white lines and rumble strips, with grass outside.

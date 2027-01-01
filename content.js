@@ -1,6 +1,7 @@
 "use strict";
 
 let currentId = null;
+let sorting = false; // the question about how the video is sorted is open
 let currentVideo = null; // title and channel for the reason log
 let currentCategory = "other";
 let currentVerdict = null; // null when nobody has sorted the video yet
@@ -293,6 +294,9 @@ function route() {
   currentId = id;
   currentCategory = "other";
   currentVerdict = null;
+  sorting = false;
+  document.querySelector(".dt-fold")?.setAttribute("aria-expanded", "false");
+  document.querySelector(".dt-fold-text")?.remove();
   document.getElementById("dt-dashboard")?.remove();
   if (id) {
     check(id);
@@ -412,8 +416,6 @@ async function drawDashboard() {
   };
   line(`${Math.max(0, Math.ceil((budgetSeconds - used) / 60))} min left today`, "dt-big");
   line(usesLimit() ? "This video counts." : "This video does not count.");
-  const tags = tagList(label || currentVerdict, currentCategory, currentVideo?.id === id ? currentVideo : {});
-  if (tags.children.length) panel.append(tags);
   if (nudge) line(nudge, "dt-panel-nudge");
 
   const watched = total([day], "watched");
@@ -430,9 +432,20 @@ async function drawDashboard() {
 
   // Choices made in private windows are not saved, so do not offer any.
   if (!browser.extension.inIncognitoContext) {
-    line("What should this video be?", "dt-heading");
-    panel.append(labelButtons(id, label));
-    line(label ? "Saved. Used from the next time you open it." : "Your answer also counts for similar videos from this channel.");
+    const wrong = element("button", "Sorted wrong?");
+    wrong.className = "dt-link";
+    wrong.setAttribute("aria-expanded", String(sorting));
+    wrong.addEventListener("click", () => {
+      sorting = !sorting;
+      drawDashboard().catch(() => {});
+    });
+    panel.append(wrong);
+    if (sorting) {
+      const now = LABELS[label || currentVerdict];
+      line(`${now ? `This video is sorted as "${now}". ` : ""}What should it be?`);
+      panel.append(labelButtons(id, label));
+      line(label ? "Saved. Used from the next time you open it." : "Your answer also counts for similar videos from this channel.");
+    }
   }
 
   // The panel is replaced while in use, so keyboard focus must move to the new button.
@@ -441,6 +454,29 @@ async function drawDashboard() {
   old?.remove();
   place.prepend(panel);
   if (focused >= 0) panel.querySelectorAll("button")[focused].focus({ preventScroll: true });
+}
+
+// Under the video, only the title shows. The rest opens with a button.
+function foldDetails() {
+  const box = document.querySelector("ytd-watch-metadata #above-the-fold");
+  const title = box?.querySelector(":scope > #title-row, :scope > #title");
+  if (!title || box.querySelector(":scope > .dt-fold")) return;
+  const button = element("button", "About this video");
+  button.className = "dt-fold";
+  button.setAttribute("aria-expanded", "false");
+  button.addEventListener("click", () => {
+    button.setAttribute("aria-expanded", String(button.getAttribute("aria-expanded") !== "true"));
+    box.querySelector(":scope > .dt-fold-text")?.remove();
+    const open = button.getAttribute("aria-expanded") === "true";
+    if (!open || box.querySelector("#description")?.checkVisibility()) return;
+    // In one of YouTube's layouts the description is not here.
+    const text = currentVideo?.id === currentId && currentVideo.description;
+    if (!text) return;
+    const description = element("p", text);
+    description.className = "dt-fold-text";
+    box.append(description);
+  });
+  title.after(button);
 }
 
 let ticks = 0;
@@ -466,6 +502,7 @@ setInterval(async () => {
   const video = player();
   if (isPlaying() && video && !video.paused && ++unsavedSeconds >= 10) saveWatched();
   updateDashboard();
+  foldDetails();
   if (!usesLimit() || !video || video.paused || ticking) return;
   ticking = true;
   let seconds = 0;

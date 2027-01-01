@@ -8,7 +8,7 @@
 }
 * { box-sizing: border-box; border-radius: 0; }
 [hidden] { display: none !important; }
-body { margin: 0; background: var(--page); color: var(--text); font: 16px/1.5 system-ui, sans-serif; }
+body { margin: 0; background: var(--page); color: var(--text); font: 16px/1.5 var(--dt-text-font, system-ui, sans-serif); }
 main { max-width: 680px; margin: 0 auto; padding: 40px 20px 96px; }
 header { display: flex; align-items: center; gap: 16px; margin-bottom: 16px; }
 h1, h2 { margin: 0; color: var(--strong); line-height: 1.25; }
