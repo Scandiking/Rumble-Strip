@@ -15,7 +15,7 @@ The grooves along the edge of a motorway do not stop your car. They make enough 
 
 You do the sorting. There is no account, no subscription and no server. If you get tired of answering, an [optional helper](#the-optional-helper) on your own computer can do it for you.
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="assets/asphalt_dark.jpg"><img src="assets/asphalt.jpg" alt="A yellow road sign on tarmac: &quot;In between. Have you been outside today?&quot; Below it, a metal slider: &quot;Slide to watch, 12 min left today&quot;"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/office_dark.png"><img src="assets/office.png" alt="A white card on light grey: &quot;In between. Have you been outside today?&quot; Below it, a reason is written in the field, and a blue slider says &quot;Slide to watch, 12 min left today&quot;"></picture>
 
 <details>
 <summary><b>Table of contents</b></summary>
@@ -110,19 +110,9 @@ You have the final word. Every filler screen has a **This is not filler** button
 - Has a [statistics page](#statistics) you can look at once a week.
 - Has lists for channels that always play, or are always stopped. They are empty until you fill them in, and the introduction asks who is worth your time.
 
-**Three looks**
-
-**Flat** is plain and quiet. **Office** is light grey, white and blue, so it fits in at work, on campus or in a café. **Asphalt** is road signs, metal knobs and tarmac, from when buttons looked like buttons. It covers the stop screens, YouTube's top bar, the video lists, the player, the panel and the settings page, where the scrollbar is a knob that rattles over the grooves. All three have a light and a dark version.
-
-In Asphalt, videos on home and search are yellow signs on a road, with rumble strips along the edges and grass outside. In the player, a traffic light replaces the play and pause icons: green when playing, yellow when paused, blinking yellow while loading and red when the connection is lost. While a page loads, a wheel spins instead of YouTube's grey boxes.
-
 <picture><source media="(prefers-color-scheme: dark)" srcset="assets/office-player_dark.jpg"><img src="assets/office-player.jpg" alt="YouTube in the Office look: a paused video with a blue progress line, and a white panel next to it with minutes left today"></picture>
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="assets/office-feed_dark.jpg"><img src="assets/office-feed.jpg" alt="A video list in the Office look: white cards on light grey with title, channel, description and tags. Between two of them is a warning: &quot;This is called doomscrolling.&quot;"></picture>
-
-<picture><source media="(prefers-color-scheme: dark)" srcset="assets/asphalt-feed_dark.jpg"><img src="assets/asphalt-feed.jpg" alt="A video list in the Asphalt look: yellow signs on a road with white lines, rumble strips and grass. Between two of them is a warning: &quot;This is called doomscrolling.&quot;"></picture>
-
-<picture><source media="(prefers-color-scheme: dark)" srcset="assets/asphalt-player_dark.jpg"><img src="assets/asphalt-player.jpg" alt="YouTube in the Asphalt look: a paused video with a traffic light showing yellow, a tarmac control bar, and a dark blue sign with minutes left today next to the video"></picture>
 
 **On other sites**
 
@@ -130,7 +120,31 @@ TikTok, Instagram and any site you add can have **Breaks**: slide to get in, the
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="assets/break_dark.png"><img src="assets/break.png" alt="The break screen: &quot;Time for a break. Here today: 25 min.&quot;"></picture>
 
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/sites_dark.png"><img src="assets/sites.png" alt="The list of other sites in the settings. Each site has a choice between Breaks, After each video and Closed, and a switch"></picture>
+
+### Looks
+
+There are three looks, each with a light and a dark version. They cover the stop screens, YouTube's top bar, the video lists, the player, the panel and the settings. You choose one in the introduction, and can change it in the settings at any time.
+
+**Office** is the one you start with, and the one in the other pictures here. It is light grey, white and blue, so it fits in at work, on campus or in a café.
+
+**Flat** is plain and quiet, with the least movement. It is a good choice for an older computer.
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/flat_dark.png"><img src="assets/flat.png" alt="The in-between screen in the Flat look: black text straight on a white page, with a plain slider"></picture>
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/flat-player_dark.jpg"><img src="assets/flat-player.jpg" alt="YouTube in the Flat look: a paused video, and a plain panel next to it with minutes left today"></picture>
+
+**Asphalt** is road signs, metal knobs and tarmac, from when buttons looked like buttons. Videos on home and search are yellow signs on a road, with rumble strips along the edges and grass outside. In the player, a traffic light replaces the play and pause icons: green when playing, yellow when paused, blinking yellow while loading and red when the connection is lost. While a page loads, a wheel spins instead of YouTube's grey boxes. In the settings, the scrollbar is a knob that rattles over the grooves.
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/asphalt_dark.jpg"><img src="assets/asphalt.jpg" alt="A yellow road sign on tarmac: &quot;In between. Have you been outside today?&quot; Below it, a metal slider: &quot;Slide to watch, 12 min left today&quot;"></picture>
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/asphalt-feed_dark.jpg"><img src="assets/asphalt-feed.jpg" alt="A video list in the Asphalt look: yellow signs on a road with white lines, rumble strips and grass. Between two of them is a warning: &quot;This is called doomscrolling.&quot;"></picture>
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/asphalt-player_dark.jpg"><img src="assets/asphalt-player.jpg" alt="YouTube in the Asphalt look: a paused video with a traffic light showing yellow, a tarmac control bar, and a dark blue sign with minutes left today next to the video"></picture>
+
 <picture><source media="(prefers-color-scheme: dark)" srcset="assets/asphalt-sites_dark.jpg"><img src="assets/asphalt-sites.jpg" alt="The list of other sites in the settings, in the Asphalt look. Each site has a choice between Breaks and Closed, and a yellow switch"></picture>
+
+The Rumble Strip icon in the toolbar follows the look: blue in Office, yellow in the other two. If you would rather have the other colour, choose it in the settings under **Look**.
 
 ### Statistics
 
@@ -213,6 +227,7 @@ Plain JavaScript and CSS. No dependencies and no build step beyond zipping the f
 | `asphalt.css`, `grass.webp` | The Asphalt look |
 | `fonts` | The Ubuntu font, with its licence |
 | `office.css` | The Office look |
+| `icon.svg`, `icon-blue.svg` | The icon in yellow and blue |
 | `sites.js` | Breaks on other sites |
 | `ui.js`, `ui.css` | The stop screen and slider, shared by all sites |
 | `options.*` | The settings page |
@@ -224,7 +239,7 @@ Plain JavaScript and CSS. No dependencies and no build step beyond zipping the f
 With [7-Zip](https://www.7-zip.org/) on your path:
 
 ```sh
-7z a -tzip rumble-strip.xpi manifest.json icon.svg grass.webp LICENSE THIRD-PARTY.txt fonts *.js *.css *.html
+7z a -tzip rumble-strip.xpi manifest.json icon.svg icon-blue.svg grass.webp LICENSE THIRD-PARTY.txt fonts *.js *.css *.html
 ```
 
 Check the result with Mozilla's linter: `npx web-ext lint --source-dir rumble-strip.xpi`.

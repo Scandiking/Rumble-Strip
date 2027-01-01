@@ -33,7 +33,7 @@ The helper is a small AI model, and it is off until you choose it. It runs on yo
 
 Statistics: a page that tells you where the time went, in plain sentences and bars. No points, streaks or notifications. Kept for 3 months, or longer if you choose.
 
-Three looks: Flat, Office in light grey, white and blue, or Asphalt with road signs and metal knobs.
+Three looks: Office in light grey, white and blue, Flat, which is plain and quiet, or Asphalt with road signs and metal knobs.
 
 Privacy: Social media companies make money by studying what holds your attention, and using it to keep you there. Rumble Strip has nothing to sell and no one to report to. Your answers, your reasons and your statistics never leave your computer. There is no server to send them to. No account, no analytics. If you turn on the helper, the title, channel, category, tags and start of the description of videos you open are sent to Ollama on your own computer. Descriptions are fetched from YouTube.
 

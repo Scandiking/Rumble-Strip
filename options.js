@@ -137,7 +137,8 @@ send("settings").then((settings) => {
   byId("statsMonths").value = settings.statsMonths;
   byId("force").checked = settings.mode === "model";
   document.querySelector(`[name="who"][value="${settings.mode === "ask" ? "me" : "computer"}"]`).checked = true;
-  setTheme(["asphalt", "office"].includes(settings.theme) ? settings.theme : "flat");
+  setTheme(["flat", "asphalt"].includes(settings.theme) ? settings.theme : "office");
+  setIcon(["yellow", "blue"].includes(settings.icon) ? settings.icon : "look");
   showKinds(settings.sorting);
   settings.sites.forEach(addSiteRow);
   showSetup();
@@ -186,6 +187,16 @@ document.querySelectorAll('[name="theme"]').forEach((radio) => radio.addEventLis
   setTheme(radio.value);
   save({ theme: radio.value });
 }));
+
+// The logo on this page shows the choice. background.js changes the one in the toolbar.
+function setIcon(icon) {
+  root.dataset.dtIcon = icon;
+  byId("icon").value = icon;
+}
+byId("icon").addEventListener("change", () => {
+  setIcon(byId("icon").value);
+  save({ icon: byId("icon").value });
+});
 
 // Who sorts. Stored as mode: ask (me) | auto (the AI, unless it is slow) | model (always the AI).
 async function saveMode() {
@@ -618,7 +629,7 @@ byId("exportReasons").addEventListener("click", async () => {
 });
 
 // Backup. Remembered answers and the speed test belong to this computer and are left out.
-const BACKUP_KEYS = [...TEXTS, ...NUMBERS, "sorting", "model", "mode", "theme", ...SWITCHES, "statsMonths", "sites", "labels", "reasons", "stats", "personal", "siteStats", "usage"];
+const BACKUP_KEYS = [...TEXTS, ...NUMBERS, "sorting", "model", "mode", "theme", "icon", ...SWITCHES, "statsMonths", "sites", "labels", "reasons", "stats", "personal", "siteStats", "usage"];
 const LIST_KEYS = ["sites", "labels", "reasons"];
 // Copies saved before the rename from Defang Tube still load.
 const BACKUP_APPS = ["rumble-strip", "defang-tube"];

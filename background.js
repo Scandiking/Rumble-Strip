@@ -159,7 +159,8 @@ const DEFAULTS = {
   showTags: "on", // sorting, subject and tags in YouTube's lists and in the side panel
   statsMonths: 3, // how long statistics are kept: 3 | 12 | 0 (never deleted)
   saveTags: "off", // time per channel and tag in the statistics
-  theme: "flat", // flat | asphalt | office
+  theme: "office", // office | flat | asphalt
+  icon: "look", // look (blue in Office, yellow in the others) | yellow | blue
   mode: "ask" // ask: the user sorts | auto: the AI, unless it is slow | model: always the AI
 };
 const SLOW_SECONDS = 5;
@@ -622,6 +623,15 @@ browser.storage.onChanged.addListener((changes) => { if (changes.sites) register
 browser.permissions.onAdded.addListener(registerSites);
 browser.permissions.onRemoved.addListener(registerSites);
 registerSites();
+
+// The icon in the toolbar. The one in the browser's list of extensions cannot change.
+async function showIcon() {
+  const { icon, theme } = await getSettings();
+  const blue = icon === "blue" || (icon !== "yellow" && !["flat", "asphalt"].includes(theme));
+  await browser.browserAction.setIcon({ path: blue ? "icon-blue.svg" : "icon.svg" });
+}
+browser.storage.onChanged.addListener((changes) => { if (changes.icon || changes.theme) showIcon(); });
+showIcon();
 
 browser.browserAction.onClicked.addListener(() => browser.runtime.openOptionsPage());
 

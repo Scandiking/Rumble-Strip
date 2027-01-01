@@ -107,8 +107,8 @@ html[data-dt-theme="office"] :is(header, main > p, section) {
   margin: 0 0 16px; padding: 24px; border: 1px solid var(--dt-stroke); border-radius: 8px; background: var(--dt-surface);
 }
 html[data-dt-theme="office"] :is(h1, h2, h3) { font-weight: 600; }
-html[data-dt-theme="office"] .logo rect { fill: #0f548c; }
-html[data-dt-theme="office"] .logo g { fill: #fff; }
+html:is([data-dt-icon="blue"], [data-dt-theme="office"]:not([data-dt-icon="yellow"])) .logo rect { fill: #0f548c; }
+html:is([data-dt-icon="blue"], [data-dt-theme="office"]:not([data-dt-icon="yellow"])) .logo g { fill: #fff; }
 html[data-dt-theme="office"] :is(dl div, .choice, .notice, button, a.button, input:not([type="radio"], [type="checkbox"]), textarea, select) { border-radius: 4px; }
 html[data-dt-theme="office"] #saved {
   z-index: 2; display: flex; align-items: center; gap: 12px; padding: 8px 8px 8px 16px; border: 1px solid var(--dt-stroke); border-radius: 8px;
@@ -192,9 +192,9 @@ html[data-dt-theme="asphalt"] :is(header, main > p, section) {
 html[data-dt-theme="asphalt"] header {
   --plate: light-dark(#ffc800, #e0ab00); --edge: #0f0f0f; --strong: #0f0f0f;
 }
-/* The logo is painted straight on the sign */
-html[data-dt-theme="asphalt"] .logo { width: 88px; height: 88px; margin: -12px -8px -12px -16px; }
-html[data-dt-theme="asphalt"] .logo rect { display: none; }
+/* The yellow logo is painted straight on the sign */
+html[data-dt-theme="asphalt"]:not([data-dt-icon="blue"]) .logo { width: 88px; height: 88px; margin: -12px -8px -12px -16px; }
+html[data-dt-theme="asphalt"]:not([data-dt-icon="blue"]) .logo rect { display: none; }
 /* Direction signs: blue for the ways you can go, yellow for where you are */
 html[data-dt-theme="asphalt"] [role="tablist"] { gap: 12px; margin: 0 0 24px; border: 0; }
 html[data-dt-theme="asphalt"] [role="tab"] {
